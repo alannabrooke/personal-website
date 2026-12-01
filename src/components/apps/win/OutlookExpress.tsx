@@ -79,7 +79,7 @@ export function OutlookExpress() {
             <WinToolSep />
             <WinTool text icon="save" label="Close" onClick={() => { setComposing(false); showFolder("drafts"); }} />
             <WinTool text icon="delete" label="Discard" onClick={() => { deleteDraft(current.id); setComposing(false); showFolder("inbox"); }} />
-            <WinTool text icon="addressBook" label="Addresses" onClick={() => openApp("contacts")} className="max-[380px]:hidden" />
+            <WinTool text icon="addressBook" label="Addresses" onClick={() => openApp("contacts")} className="@max-[380px]:hidden!" />
           </WinToolbar>
         }
         status={<WinStatus><WinStatusField grow>Saved to Drafts as you type. Send opens your own e-mail program.</WinStatusField></WinStatus>}
@@ -150,7 +150,7 @@ export function OutlookExpress() {
           <WinTool text icon="open" label="Open" disabled={!pickedDraft} onClick={() => pickedDraft && openDraft(pickedDraft.id)} />
           <WinTool text icon="delete" label="Delete" disabled={!pickedDraft} onClick={() => pickedDraft && setConfirmDelete(pickedDraft.id)} />
           <WinToolSep />
-          <WinTool text icon="addressBook" label="Addresses" onClick={() => openApp("contacts")} className="max-[400px]:hidden" />
+          <WinTool text icon="addressBook" label="Addresses" onClick={() => openApp("contacts")} className="@max-[400px]:hidden!" />
         </WinToolbar>
       }
       status={

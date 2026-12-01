@@ -163,7 +163,7 @@ export function Explorer({ payload }: AppProps) {
           <WinTool text icon="forward" label="Forward" disabled={index === history.length - 1} onClick={() => step(index + 1)} />
           <WinTool text icon="up" label="Up" disabled={atRoot} onClick={up} />
           <WinToolSep />
-          <WinTool text icon="panes" label="Folders" pressed={folders} onClick={() => setFolders(!folders)} className="max-[420px]:hidden" />
+          <WinTool text icon="panes" label="Folders" pressed={folders} onClick={() => setFolders(!folders)} className="@max-[420px]:hidden!" />
           <WinTool text icon="properties" label="Properties" disabled={!target} onClick={() => target && setProperties(target.id)} />
           <WinTool
             text
@@ -182,7 +182,7 @@ export function Explorer({ payload }: AppProps) {
             </span>
           </label>
           {!current && (
-            <label className="win-address max-w-40 max-[420px]:hidden">
+            <label className="win-address max-w-40 @max-[420px]:hidden!">
               <span>F<u>i</u>nd</span>
               <span className="win-sunken">
                 <input ref={findInput} type="search" className="win-plain" value={query} onChange={(event) => { setQuery(event.target.value); setSelected(null); }} aria-label="Find projects" />

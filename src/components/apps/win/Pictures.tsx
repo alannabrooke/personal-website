@@ -87,7 +87,7 @@ export function Pictures({ payload }: AppProps) {
           <WinToolSep />
           <WinTool text icon="previous" label="Previous" disabled={!viewing || index <= 0} onClick={() => move(-1)} />
           <WinTool text icon="next" label="Next" disabled={!viewing || index === pages.length - 1} onClick={() => move(1)} />
-          <WinTool text icon={zoomed ? "zoomOut" : "zoomIn"} label="Zoom" disabled={!viewing} pressed={zoomed} onClick={() => setZoomed(!zoomed)} className="max-[420px]:hidden" />
+          <WinTool text icon={zoomed ? "zoomOut" : "zoomIn"} label="Zoom" disabled={!viewing} pressed={zoomed} onClick={() => setZoomed(!zoomed)} className="@max-[420px]:hidden!" />
           <WinToolSep />
           <WinTool text icon="heart" label="Favorite" disabled={!target} pressed={Boolean(target && favourites.includes(target.id))} onClick={() => target && toggleFavourite(target.id)} />
           <WinTool text icon="open" label={importing ? "Importing" : "Import"} disabled={importing} onClick={showFilePicker} />
