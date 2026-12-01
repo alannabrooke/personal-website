@@ -673,6 +673,8 @@
   flex-direction: column;
   gap: 14px;
   width: 268px;
+  /* Scales the whole column (cards, text and gaps) down together. */
+  zoom: 0.9;
 }
 
 /* Too short or narrow to share the screen with windows and icons. */
