@@ -257,11 +257,17 @@ export function SafariApp({ payload }: { payload?: string }) {
   const [sidebar, setSidebar] = useState(false);
   const { page } = browser;
   const wiki = useWikipedia(page, browser.loadKey);
-  // Websites that have finished loading, by tab and address. They stay in the window
-  // while another tab is in front, so coming back does not load them again.
+  // Websites that have finished loading, by tab visit and address. They stay in the
+  // window while another tab is in front, so coming back does not load them again.
   const [arrived, setArrived] = useState<Record<string, string>>({});
   const siteKey = (loadKey: string, target: Page) => `${loadKey} ${pageAddress(target)}`;
   const here = siteKey(browser.loadKey, page);
+  const live = new Set(browser.tabs.map((tab) => siteKey(tab.loadKey, tab.page)));
+  /** Records a loaded site, and forgets the ones no tab is showing any more. */
+  const landed = (key: string, src: string) => setArrived((sites) => key in sites ? sites : {
+    ...Object.fromEntries(Object.entries(sites).filter(([site]) => live.has(site))),
+    [key]: src,
+  });
   const frame = useFrameCheck(page, browser.loadKey, !(here in arrived));
   const loading = wiki.status === "loading" || frame.status === "checking" || frame.status === "frame";
   const outside = externalHref(page);
@@ -344,23 +350,25 @@ export function SafariApp({ payload }: { payload?: string }) {
       {!isMobile && tabStrip}
       <div className="sf-body">
         {sidebar && <SafariSidebar shelf={shelf} page={page} open={open} />}
-        {browser.tabs.map((tab) => {
-          const front = tab.id === browser.activeId;
-          const key = siteKey(tab.loadKey, tab.page);
-          // Only a website that finished loading is worth keeping behind the front tab.
-          if (!front && !(key in arrived)) return null;
-          const shown: FrameState = key in arrived ? { status: "frame", src: arrived[key] } : frame;
-          const { page: at } = tab;
-          return (
-            <div className="sf-page" data-kind={at.kind} data-background={!front || undefined} key={tab.loadKey}>
-              {at.kind === "web" ? <WebPage url={at.url} frame={shown} onLoad={() => setArrived((sites) => key in sites ? sites : { ...sites, [key]: shown.status === "frame" ? shown.src : at.url })} />
-                : at.kind === "home" ? <StartPage shelf={shelf} open={open} />
-                : at.kind === "favorites" ? <div className="sf-start"><section aria-labelledby="sf-favorites"><h2 id="sf-favorites">Favorites</h2><FavoriteGrid shelf={shelf} open={open} /></section></div>
-                : at.kind === "project" ? <ProjectPage id={at.id} open={open} />
-                : <WikiPage page={at} wiki={wiki} open={open} />}
-            </div>
-          );
-        })}
+        <div className="sf-pages">
+          {browser.tabs.map((tab) => {
+            const front = tab.id === browser.activeId;
+            const key = siteKey(tab.loadKey, tab.page);
+            // Only a website that finished loading is worth keeping behind the front tab.
+            if (!front && !(key in arrived)) return null;
+            const shown: FrameState = key in arrived ? { status: "frame", src: arrived[key] } : frame;
+            const { page: at } = tab;
+            return (
+              <div className="sf-page" data-kind={at.kind} data-background={!front || undefined} key={tab.loadKey}>
+                {at.kind === "web" ? <WebPage url={at.url} frame={shown} onLoad={() => landed(key, shown.status === "frame" ? shown.src : at.url)} />
+                  : at.kind === "home" ? <StartPage shelf={shelf} open={open} />
+                  : at.kind === "favorites" ? <div className="sf-start"><section aria-labelledby="sf-favorites"><h2 id="sf-favorites">Favorites</h2><FavoriteGrid shelf={shelf} open={open} /></section></div>
+                  : at.kind === "project" ? <ProjectPage id={at.id} open={open} />
+                  : <WikiPage page={at} wiki={wiki} open={open} />}
+              </div>
+            );
+          })}
+        </div>
       </div>
       {isMobile && (
         <div className="sf-phone-bar">

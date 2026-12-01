@@ -382,7 +382,6 @@
   }
 
   .sf-body {
-    position: relative;
     display: flex;
     min-height: 0;
     flex: 1;
@@ -408,6 +407,15 @@
       border-right-width: 1px;
       border-bottom-width: 0;
     }
+  }
+
+  /* Holds the page of every tab, so a site waiting behind the front tab gets the same box. */
+  .sf-pages {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
   }
 
   .sf-page {

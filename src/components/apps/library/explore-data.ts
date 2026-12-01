@@ -223,10 +223,11 @@ export function useBrowserShelf() {
   };
 }
 
-type Tab = { id: string; pages: Page[]; cursor: number; reloads: number };
-const firstTab: Tab = { id: "first", pages: [homePage], cursor: 0, reloads: 0 };
-/** Changes whenever the tab's page should be fetched again: a new page, back, forward or reload. */
-const tabKey = (tab: Tab) => `${tab.id}:${tab.cursor}:${tab.reloads}`;
+/** `loads` counts every visit the tab makes: a new page, back, forward or reload. */
+type Tab = { id: string; pages: Page[]; cursor: number; loads: number };
+const firstTab: Tab = { id: "first", pages: [homePage], cursor: 0, loads: 0 };
+/** Different for every visit, so a page is fetched again each time the tab arrives at it. */
+const tabKey = (tab: Tab) => `${tab.id}:${tab.loads}`;
 
 /**
  * The browser's documents: each tab keeps its own back and forward history.
@@ -239,8 +240,11 @@ export function useBrowser(start?: Page) {
   const tab = tabs.find((item) => item.id === activeId) ?? tabs[0];
   const page = tab.pages[tab.cursor];
   const change = (update: (tab: Tab) => Tab) => setTabs((items) => items.map((item) => item.id === tab.id ? update(item) : item));
-  const move = (step: number) => change((item) => ({ ...item, cursor: Math.min(item.pages.length - 1, Math.max(0, item.cursor + step)) }));
-  const reload = () => change((item) => ({ ...item, reloads: item.reloads + 1 }));
+  const move = (step: number) => change((item) => {
+    const cursor = Math.min(item.pages.length - 1, Math.max(0, item.cursor + step));
+    return cursor === item.cursor ? item : { ...item, cursor, loads: item.loads + 1 };
+  });
+  const reload = () => change((item) => ({ ...item, loads: item.loads + 1 }));
 
   return {
     tabs: tabs.map((item) => ({ id: item.id, page: item.pages[item.cursor], loadKey: tabKey(item) })),
@@ -253,7 +257,7 @@ export function useBrowser(start?: Page) {
     go: (next: Page) => {
       record(next);
       if (pageAddress(next) === pageAddress(page)) return reload();
-      change((item) => ({ ...item, pages: [...item.pages.slice(0, item.cursor + 1), next], cursor: item.cursor + 1 }));
+      change((item) => ({ ...item, pages: [...item.pages.slice(0, item.cursor + 1), next], cursor: item.cursor + 1, loads: item.loads + 1 }));
     },
     back: () => move(-1),
     forward: () => move(1),
@@ -261,7 +265,7 @@ export function useBrowser(start?: Page) {
     selectTab: setActiveId,
     newTab: (first: Page = homePage) => {
       const id = crypto.randomUUID();
-      setTabs((items) => [...items, { id, pages: [first], cursor: 0, reloads: 0 }]);
+      setTabs((items) => [...items, { id, pages: [first], cursor: 0, loads: 0 }]);
       setActiveId(id);
     },
     closeTab: (id: string) => {
