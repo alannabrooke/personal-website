@@ -52,7 +52,7 @@ export function Photos({ payload }: AppProps) {
     >
       <Toolbar inset className="border-b border-[var(--app-line)] bg-[var(--app-chrome)]">
         {selected && <ToolButton label="Photo Library" onClick={() => setSelectedId(null)}><LayoutGrid className="size-4" /></ToolButton>}
-        <h1 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#263449]">
+        <h1 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#1d1d1f]">
           {selected?.title ?? views.find((item) => item.id === view)?.title}
         </h1>
         {selected && (
@@ -65,7 +65,7 @@ export function Photos({ payload }: AppProps) {
           </div>
         )}
         {!selected && <label className="relative hidden w-40 @min-[610px]:block">
-          <Search aria-hidden="true" className="absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-[#697789]" />
+          <Search aria-hidden="true" className="absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-[#6e6e73]" />
           <input className={`${field} pl-7`} aria-label="Search photos" placeholder="Search" value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>}
         <button
@@ -74,7 +74,7 @@ export function Photos({ payload }: AppProps) {
           title="Import Photos"
           disabled={importing}
           onClick={showFilePicker}
-          className="flex h-7 shrink-0 items-center gap-1 rounded-md bg-[#dce8fb] px-2 text-[12px] font-medium text-[#2b5ca5] enabled:hover:bg-[#cddff8] disabled:opacity-50"
+          className="flex h-7 shrink-0 items-center gap-1 rounded-md bg-[#dce9fc] px-2 text-[12px] font-medium text-[#0a59c4] enabled:hover:bg-[#c9defa] disabled:opacity-50"
         >
           <Plus className="size-3.5" />
           <span className="max-[360px]:hidden">{importing ? "Importing…" : "Import"}</span>
@@ -83,11 +83,11 @@ export function Photos({ payload }: AppProps) {
       </Toolbar>
       {importError && <p role="alert" className="border-b border-[#ead3cc] bg-[#fff4ef] px-4 py-2 text-[12px] text-[#7c342b]">{importError}</p>}
       {selected ? (
-        <div ref={focusViewer} tabIndex={0} className="flex min-h-0 flex-1 flex-col bg-[#171f2c] outline-none">
+        <div ref={focusViewer} tabIndex={0} className="flex min-h-0 flex-1 flex-col bg-[#1c1c1e] outline-none">
           <figure className="flex min-h-0 flex-1 items-center justify-center p-4">
             <PhotoImage photo={selected} className="max-h-full max-w-full object-contain" />
           </figure>
-          <p className="shrink-0 border-t border-white/10 px-4 py-2 text-center text-[12px] text-[#c8d3e7]">
+          <p className="shrink-0 border-t border-white/10 px-4 py-2 text-center text-[12px] text-[#d1d1d6]">
             {index + 1} of {pages.length}
           </p>
         </div>
@@ -108,16 +108,16 @@ export function Photos({ payload }: AppProps) {
                   type="button"
                   aria-label={photo.title}
                   onClick={() => setSelectedId(photo.id)}
-                  className="group relative block aspect-square w-full overflow-hidden rounded-sm text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2b61bb]"
+                  className="group relative block aspect-square w-full overflow-hidden rounded-sm text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0a64dc]"
                 >
-                  <PhotoImage photo={photo} className="size-full bg-[#e5ebf4] object-cover" decorative />
+                  <PhotoImage photo={photo} className="size-full bg-[#ececef] object-cover" decorative />
                   {favourites.includes(photo.id) && <Heart aria-hidden="true" className="absolute right-1.5 bottom-1.5 size-3.5 fill-white text-white drop-shadow" />}
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 truncate bg-black/60 p-1.5 text-[11px] text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">{photo.title}</span>
                 </button>
               </li>
               ))}
             </ul>
-            <footer className="shrink-0 border-t border-[#e0e6ef] py-1.5 text-center text-[11px] text-[#52627b]">
+            <footer className="shrink-0 border-t border-[#e5e5ea] py-1.5 text-center text-[11px] text-[#6e6e73]">
               {results.length} {results.length === 1 ? "photo" : "photos"}
             </footer>
           </div>

@@ -8,7 +8,7 @@ export function LinkedInBrowser() {
   return (
     <div className="flex h-full flex-col bg-[#f4f6f8]">
       <div data-drag-region className="shrink-0 border-b border-black/10 bg-[#f6f7f9] px-4 pb-3 pt-2">
-        <div className="mx-auto flex max-w-[400px] items-center justify-center gap-2 rounded-md bg-[#e9edf1] px-3 py-1.5 text-xs text-[#465565]">
+        <div className="mx-auto flex max-w-[400px] items-center justify-center gap-2 rounded-md bg-[#e9edf1] px-3 py-1.5 text-xs text-[#6e6e73]">
           <Globe aria-hidden="true" className="size-3 shrink-0" />
           <span data-no-drag className="min-w-0 select-text truncate">{profileAddress}</span>
         </div>
@@ -21,9 +21,9 @@ export function LinkedInBrowser() {
             <div aria-hidden="true" className="-mt-7 mb-2 size-14 rounded-[14px] bg-white p-1 ring-1 ring-black/5">
               <LinkedInIcon />
             </div>
-            <p className="text-xs font-medium text-[#526170]">LinkedIn profile preview</p>
+            <p className="text-xs font-medium text-[#6e6e73]">LinkedIn profile preview</p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight">{profile.name}</h2>
-            <p className="mt-1.5 text-sm text-[#465565]">Design and development · Agency Accolade</p>
+            <p className="mt-1.5 text-sm text-[#6e6e73]">Design and development · Agency Accolade</p>
             <a
               href={linkedinLink.href}
               target="_blank"

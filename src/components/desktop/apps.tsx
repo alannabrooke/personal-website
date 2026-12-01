@@ -86,11 +86,11 @@ export const APPS: Record<AppId, AppDef> = {
   mail: {
     id: "mail",
     name: "Mail",
-    title: "New Message",
+    title: "Inbox",
     Icon: MailIcon,
     Component: MailApp,
     Win: dynamic(() => import("@/components/apps/win/OutlookExpress").then((module) => module.OutlookExpress)),
-    size: { w: 580, h: 500 },
+    size: { w: 820, h: 520 },
     minSize: { w: 420, h: 340 },
     chrome: "toolbar",
   },

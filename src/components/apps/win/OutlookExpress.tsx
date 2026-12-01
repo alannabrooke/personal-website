@@ -6,7 +6,7 @@ import { PixelIcon } from "@/components/desktop/win98/icons";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { profile } from "@/data/content";
-import { inbox, useMailDrafts } from "../mailDrafts";
+import { inbox, useMailDrafts, useReadMail } from "../mailDrafts";
 import {
   WIN_SEP, WinApp, WinButton, WinDetails, WinDialog, WinGlyph, WinStatus, WinStatusField, WinTool, WinToolbar, WinToolSep,
   useExitItem, useHelpMenu, type WinMenu,
@@ -23,7 +23,7 @@ export function OutlookExpress() {
   const [selected, setSelected] = useState<string | null>(inbox[0].id);
   const [composing, setComposing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [read, setRead] = useState<string[]>([inbox[0].id]);
+  const [read, markRead] = useReadMail();
 
   const message = folder === "inbox" ? inbox.find((item) => item.id === selected) : undefined;
   const pickedDraft = folder === "drafts" ? drafts.find((draft) => draft.id === selected) : undefined;
@@ -40,7 +40,7 @@ export function OutlookExpress() {
   };
   const select = (id: string) => {
     setSelected(id);
-    if (folder === "inbox" && !read.includes(id)) setRead([...read, id]);
+    if (folder === "inbox") markRead(id);
   };
   const showFolder = (next: Folder) => {
     setFolder(next);

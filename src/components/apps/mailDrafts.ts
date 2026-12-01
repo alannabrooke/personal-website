@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { profile, socials } from "@/data/content";
+import { useLibraryStorage } from "./library/storage";
 
 /** Message drafts, kept in this browser. Shared by Mail (Mac) and Outlook Express (Windows). */
 export type Draft = { id: string; subject: string; body: string };
@@ -70,6 +71,15 @@ export function useMailDrafts() {
   };
 
   return { drafts, current, activeId, setActiveId, compose, updateDraft, deleteDraft, send };
+}
+
+const nothingRead: string[] = [];
+
+/** Which inbox messages have been opened, remembered in this browser. */
+export function useReadMail() {
+  const [read, setRead] = useLibraryStorage("mail-read", nothingRead);
+  const markRead = (id: string) => setRead((ids) => ids.includes(id) ? ids : [...ids, id]);
+  return [read, markRead] as const;
 }
 
 const firstName = profile.name.split(" ")[0];

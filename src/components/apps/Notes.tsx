@@ -68,25 +68,30 @@ export function Notes({ payload }: AppProps) {
   });
 
   const activeId = personal?.id ?? note.id;
-  const noteRow = (id: string, title: string) => (
+  const noteRow = (id: string, title: string, date: string, snippet: string) => (
     <li key={id}>
       <button
         type="button"
         aria-current={id === activeId || undefined}
         onClick={() => openNote(id)}
         className={cx(
-          "w-full rounded-md px-2.5 py-2 text-left text-[13px] leading-[18px] font-medium break-words text-[#302824] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#336cc0]",
-          id === activeId ? "bg-[#f0d39a]" : "hover:bg-black/5",
+          "block w-full rounded-lg px-3 py-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0a64dc]",
+          id === activeId ? "bg-[#fbdf8c]" : "hover:bg-black/5",
         )}
       >
-        {title}
+        <span className="block truncate text-[13px] leading-[18px] font-semibold text-[#1d1d1f]">{title}</span>
+        <span className="flex gap-1.5 text-[12px] leading-[17px] text-[#6e6a63]">
+          <span className="shrink-0 text-[#3a3733]">{date}</span>
+          <span className="truncate">{snippet}</span>
+        </span>
       </button>
     </li>
   );
+  const shortDate = (time: number) => new Date(time).toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "2-digit" });
 
   return (
-    <div className="app-ref @container flex h-full flex-col [--app-accent:#82581b] [--app-rail:#f3eee4]">
-      <Toolbar inset className="border-b border-[#e4ded6] bg-[#f3f0ec] pr-3.5">
+    <div className="app-ref @container flex h-full flex-col [--app-accent:#b8860b] [--app-rail:#f2f1ee]">
+      <Toolbar inset className="border-b border-[#e3e1dc] bg-[#f6f5f2] pr-3.5">
         <ToolButton
           label={listVisible ? "Hide note list" : "Show note list"}
           pressed={listVisible}
@@ -108,7 +113,7 @@ export function Notes({ payload }: AppProps) {
               if (event.key === "Escape") setSearch(null);
             }}
             placeholder="Search notes"
-            className="ml-auto h-7 w-36 min-w-0 rounded-md border border-black/10 bg-white/80 px-2 text-[13px] text-[#242329] focus-visible:outline-2 focus-visible:outline-[#336cc0]"
+            className="ml-auto h-7 w-36 min-w-0 rounded-md border border-black/10 bg-white/80 px-2 text-[13px] text-[#242329] focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
           />
         )}
         <ToolButton
@@ -150,8 +155,8 @@ export function Notes({ payload }: AppProps) {
           <aside
             aria-label="Note list"
             className={cx(
-              "shrink-0 overflow-y-auto bg-[#faf7f0] px-2.5 py-4",
-              isMobile ? "w-full" : "w-[24%] min-w-[176px] max-w-[224px] border-r border-black/10",
+              "shrink-0 overflow-y-auto bg-[#fbfaf8] px-2 py-3",
+              isMobile ? "w-full" : "w-[27%] min-w-[190px] max-w-[250px] border-r border-black/10",
             )}
           >
             <label className={cx("mb-3 flex items-center justify-between gap-2 px-2.5 text-xs font-semibold text-[#655542]", !isMobile && "@min-[720px]:hidden")}>
@@ -162,14 +167,14 @@ export function Notes({ payload }: AppProps) {
             </label>
             {visibleNotes.length > 0 && (
               <>
-                <h2 className="px-2.5 pb-2 text-[13px] font-semibold text-[#55504c]">Portfolio</h2>
-                <ul className="space-y-0.5">{visibleNotes.map((n) => noteRow(n.id, n.title))}</ul>
+                <h2 className="px-2.5 pb-2 text-[11px] font-semibold text-[#8a857d]">Portfolio</h2>
+                <ul className="space-y-0.5">{visibleNotes.map((n) => noteRow(n.id, n.title, n.date, n.body[0] ?? ""))}</ul>
               </>
             )}
             {visiblePersonal.length > 0 && (
               <>
-                <h2 className="px-2.5 pt-4 pb-2 text-[13px] font-semibold text-[#55504c]">On This Browser</h2>
-                <ul className="space-y-0.5">{visiblePersonal.map((n) => noteRow(n.id, n.title || "Untitled Note"))}</ul>
+                <h2 className="px-2.5 pt-4 pb-2 text-[11px] font-semibold text-[#8a857d]">On This Browser</h2>
+                <ul className="space-y-0.5">{visiblePersonal.map((n) => noteRow(n.id, n.title || "New Note", shortDate(n.updated), n.body.trim().split("\n")[0] || "No additional text"))}</ul>
               </>
             )}
             {visibleNotes.length === 0 && visiblePersonal.length === 0 && (

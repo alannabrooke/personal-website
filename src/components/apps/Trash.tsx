@@ -11,11 +11,11 @@ export function Trash() {
   const [confirmEmpty, setConfirmEmpty] = useState(false);
 
   return (
-    <div className="flex h-full flex-col bg-[#fbfcfe]">
-      <Toolbar inset className="border-b border-[#d8deea] bg-[#f1f4fa]">
-        <h2 className="mr-auto text-[15px] font-semibold text-[#263449]">Trash</h2>
+    <div className="flex h-full flex-col bg-[#ffffff]">
+      <Toolbar inset className="border-b border-[#e2e2e6] bg-[#f6f6f7]">
+        <h2 className="mr-auto text-[15px] font-semibold text-[#1d1d1f]">Trash</h2>
         {deleted.length > 0 && (
-          <button type="button" onClick={() => setConfirmEmpty(true)} className="rounded-md border border-[#d8deea] bg-white px-2.5 py-1 text-[12px] shadow-sm hover:bg-[#f5f7fb]">
+          <button type="button" onClick={() => setConfirmEmpty(true)} className="rounded-md border border-[#e2e2e6] bg-white px-2.5 py-1 text-[12px] shadow-sm hover:bg-[#f2f2f4]">
             Empty Trash
           </button>
         )}
@@ -28,17 +28,17 @@ export function Trash() {
         </div>
       )}
       {deleted.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-[#52627b]">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-[#6e6e73]">
           <span className="block size-14"><TrashIcon /></span>
           <p className="text-[14px] font-medium">Trash is empty</p>
         </div>
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto p-3">
           {deleted.map((note) => (
-            <li key={note.id} className="flex items-center gap-2.5 rounded-md px-3 py-2 odd:bg-[#edf2fa]">
+            <li key={note.id} className="flex items-center gap-2.5 rounded-md px-3 py-2 odd:bg-[#f2f2f4]">
               <StickyNote aria-hidden="true" className="size-4 shrink-0 text-[#8a6125]" />
               <span className="min-w-0 flex-1 truncate text-[13px]">{note.title || "Untitled Note"}</span>
-              <button type="button" onClick={() => { updatePersonalNote(note.id, { deleted: false }); setConfirmEmpty(false); }} className="shrink-0 rounded-md px-2 py-1 text-[12px] font-medium text-[#275ba9] hover:bg-[#dce7fa]">
+              <button type="button" onClick={() => { updatePersonalNote(note.id, { deleted: false }); setConfirmEmpty(false); }} className="shrink-0 rounded-md px-2 py-1 text-[12px] font-medium text-[#0a59c4] hover:bg-[#dce9fc]">
                 Put Back
               </button>
             </li>

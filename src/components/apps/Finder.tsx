@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   FolderOpen,
+  HardDrive,
   LayoutGrid,
   Images,
   List,
@@ -20,7 +21,7 @@ import { useDesktop } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { FolderIcon } from "@/components/desktop/icons";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
-import { projects, type Project } from "@/data/content";
+import { profile, projects, type Project } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { SidebarHeading, SidebarItem, ToolButton, Toolbar } from "./ui";
 
@@ -98,7 +99,7 @@ export function Finder({ payload }: AppProps) {
   return (
     <div className="flex h-full">
       {!isMobile && (
-        <aside className="flex w-[176px] shrink-0 flex-col border-r border-[#d8deea] bg-[#e9eef7]">
+        <aside className="flex w-[176px] shrink-0 flex-col border-r border-[#e2e2e6] bg-[#f0f0f2]">
           <div data-drag-region className="h-[52px] shrink-0" />
           <div className="flex-1 overflow-y-auto px-2.5 pb-3">
             <SidebarHeading>Favorites</SidebarHeading>
@@ -135,7 +136,7 @@ export function Finder({ payload }: AppProps) {
       )}
 
       <section className="relative flex min-w-0 flex-1 flex-col bg-white">
-        <Toolbar inset={isMobile} className="border-b border-[#d8deea] bg-[#f1f4fa]">
+        <Toolbar inset={isMobile} className="border-b border-[#e2e2e6] bg-[#f6f6f7]">
           <ToolButton label="Back" disabled={index === 0} onClick={() => navigate(index - 1)}>
             <ChevronLeft className="size-5" />
           </ToolButton>
@@ -226,7 +227,7 @@ export function Finder({ payload }: AppProps) {
                   aria-pressed={selected === p.id}
                   onClick={() => (isMobile ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
                   onDoubleClick={isMobile ? undefined : () => go({ kind: "project", id: p.id })}
-                  className="flex flex-col items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-[#2b61bb]"
+                  className="flex flex-col items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
                 >
                   <span className={cx("flex h-[70px] w-[84px] items-center justify-center rounded-md p-1.5", selected === p.id && "bg-black/[0.08]")}>
                     <FolderIcon color={p.color} />
@@ -234,7 +235,7 @@ export function Finder({ payload }: AppProps) {
                   <span
                     className={cx(
                       "max-w-[104px] truncate rounded px-1.5 text-[12px] leading-[18px]",
-                      selected === p.id ? "bg-[#2f6ee6] text-white" : "text-black/85",
+                      selected === p.id ? "bg-[#0a64dc] text-white" : "text-black/85",
                     )}
                   >
                     {p.name}
@@ -243,11 +244,11 @@ export function Finder({ payload }: AppProps) {
               ))}
             </div>
           ) : layout === "gallery" && galleryProject ? (
-            <div className="flex min-h-full flex-col bg-[#f8faff]">
+            <div className="flex min-h-full flex-col bg-[#fafafa]">
               <div className="flex flex-1 items-center justify-center">
                 <ProjectDetail project={galleryProject} />
               </div>
-              <div aria-label="Gallery projects" className="flex shrink-0 gap-2 overflow-x-auto border-t border-[#d8deea] bg-[#eef2f9] px-3 py-2.5">
+              <div aria-label="Gallery projects" className="flex shrink-0 gap-2 overflow-x-auto border-t border-[#e2e2e6] bg-[#f2f2f4] px-3 py-2.5">
                 {visible.map((p) => (
                   <button
                     key={p.id}
@@ -256,7 +257,7 @@ export function Finder({ payload }: AppProps) {
                     aria-pressed={p.id === galleryProject.id}
                     onClick={() => setSelected(p.id)}
                     onDoubleClick={() => go({ kind: "project", id: p.id })}
-                    className={cx("flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border border-transparent p-1.5 text-[11px]", p.id === galleryProject.id && "border-[#769bd7] bg-[#dce8fa]")}
+                    className={cx("flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border border-transparent p-1.5 text-[11px]", p.id === galleryProject.id && "border-[#8ab4f5] bg-[#dce9fc]")}
                   >
                     <span className="block h-11 w-[47px]"><FolderIcon color={p.color} /></span>
                     <span className="max-w-full truncate">{p.name}</span>
@@ -283,8 +284,8 @@ export function Finder({ payload }: AppProps) {
                     onClick={() => setSelected(p.id)}
                     onDoubleClick={() => go({ kind: "project", id: p.id })}
                     className={cx(
-                      "cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2b61bb]",
-                      selected === p.id ? "bg-[#2f6ee6] text-white" : i % 2 ? "bg-[#f4f4f6]" : "",
+                      "cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0a64dc]",
+                      selected === p.id ? "bg-[#0a64dc] text-white" : i % 2 ? "bg-[#f4f4f6]" : "",
                     )}
                   >
                     <td className="flex items-center gap-2 py-1 pl-5">
@@ -302,13 +303,27 @@ export function Finder({ payload }: AppProps) {
           )}
         </div>
 
-        {!current && (
-          <footer className="shrink-0 border-t border-black/10 py-1 text-center text-[11px] text-black/45">
-            {visible.length} {visible.length === 1 ? "item" : "items"}
-          </footer>
-        )}
+        <footer className="shrink-0 border-t border-black/10 bg-[#fafafa] text-[11px] text-black/55">
+          <nav aria-label="Path" className="flex items-center gap-1 overflow-hidden px-3 py-[5px] whitespace-nowrap">
+            <HardDrive aria-hidden="true" className="size-3 shrink-0" />
+            <span className="max-sm:hidden">Macintosh HD</span>
+            <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-black/30 max-sm:hidden" />
+            <span className="max-sm:hidden">Users</span>
+            <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-black/30 max-sm:hidden" />
+            <span className="max-sm:hidden">{profile.handle}</span>
+            <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-black/30" />
+            <button type="button" onClick={() => go({ kind: "all" })} className="rounded px-0.5 hover:bg-black/[0.06]">Projects</button>
+            {view.kind !== "all" && (
+              <>
+                <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-black/30" />
+                <span className="truncate text-black/80">{title}</span>
+              </>
+            )}
+            {!current && <span className="ml-auto shrink-0 pl-3">{visible.length} {visible.length === 1 ? "item" : "items"}</span>}
+          </nav>
+        </footer>
         {quickLook && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#192b48]/30 p-4" onClick={() => setLookId(null)}>
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#000000]/30 p-4" onClick={() => setLookId(null)}>
             <section
               role="dialog"
               aria-label={`Quick Look: ${quickLook.name}`}
@@ -316,12 +331,12 @@ export function Finder({ payload }: AppProps) {
               onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => { if (e.key === "Escape") setLookId(null); }}
             >
-              <div className="flex items-center gap-2 border-b border-[#d8deea] bg-[#f1f4fa] px-3 py-2">
-                <button type="button" ref={(button) => { button?.focus(); }} aria-label="Close Quick Look" onClick={() => setLookId(null)} className="rounded-md p-1.5 text-[#536480] hover:bg-black/5">
+              <div className="flex items-center gap-2 border-b border-[#e2e2e6] bg-[#f6f6f7] px-3 py-2">
+                <button type="button" ref={(button) => { button?.focus(); }} aria-label="Close Quick Look" onClick={() => setLookId(null)} className="rounded-md p-1.5 text-[#6e6e73] hover:bg-black/5">
                   <X className="size-4" />
                 </button>
                 <span className="mr-auto text-[13px] font-semibold">Quick Look</span>
-                <button type="button" onClick={() => go({ kind: "project", id: quickLook.id })} className="rounded-md bg-[#dfe8f7] px-2.5 py-1 text-[12px] text-[#254a83]">Open Project</button>
+                <button type="button" onClick={() => go({ kind: "project", id: quickLook.id })} className="rounded-md bg-[#dce9fc] px-2.5 py-1 text-[12px] text-[#0a59c4]">Open Project</button>
               </div>
               <ProjectDetail project={quickLook} />
             </section>
@@ -359,7 +374,7 @@ function ProjectDetail({ project }: { project: Project }) {
           href={project.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-[#2f6ee6] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#2561d1]"
+          className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-[#0a64dc] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#095fc5]"
         >
           Open website <ExternalLink className="size-3.5" />
         </a>
