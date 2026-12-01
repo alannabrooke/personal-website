@@ -45,7 +45,7 @@ export function DocViewer() {
   const exit = useExitItem("preview");
   const help = useHelpMenu("Document Viewer");
   const menus: WinMenu[] = [
-    { label: "&File", items: [{ label: "&Print…", action: () => window.print() }, { label: "Send by &Mail…", action: () => openApp("mail") }, WIN_SEP, exit] },
+    { label: "&File", items: [{ label: "Send by &Mail…", action: () => openApp("mail") }, WIN_SEP, exit] },
     {
       label: "&View",
       items: [
@@ -67,7 +67,6 @@ export function DocViewer() {
       className="gap-[3px] pt-[2px]"
       toolbar={
         <WinToolbar label="Viewer">
-          <WinTool icon="print" label="Print" onClick={() => window.print()} />
           <WinTool icon="panes" label="Thumbnails" pressed={showThumbnails} onClick={() => setThumbnails(!showThumbnails)} />
           <WinToolSep />
           <WinTool icon="zoomOut" label="Zoom Out" disabled={scale <= MIN_ZOOM} onClick={() => stepZoom(-1)} />

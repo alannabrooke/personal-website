@@ -11,6 +11,9 @@ import { WIN_SEP, WinApp, WinButton, WinDialog, WinStatus, WinStatusField, WinTo
 type Filter = "all" | "favorites" | "imports";
 const FILTER_NAMES: Record<Filter, string> = { all: "My Pictures", favorites: "Favorites", imports: "Imported" };
 
+/** Takes focus when a picture opens (so the arrow keys work), without grabbing it again on later renders. */
+const focusOnMount = (element: HTMLElement | null) => element?.focus();
+
 function Picture({ photo, className, decorative }: { photo: Photo; className?: string; decorative?: boolean }) {
   // Browser-local blobs and bundled images are shown directly.
   // eslint-disable-next-line @next/next/no-img-element
@@ -105,7 +108,8 @@ export function Pictures({ payload }: AppProps) {
     >
       {viewing ? (
         <div
-          ref={(element) => element?.focus()}
+          key={viewing.id}
+          ref={focusOnMount}
           tabIndex={0}
           className="pictures-viewer win-sunken"
           data-zoomed={zoomed}

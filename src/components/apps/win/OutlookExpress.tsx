@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { PixelIcon } from "@/components/desktop/win98/icons";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
@@ -27,7 +27,13 @@ export function OutlookExpress() {
 
   const message = folder === "inbox" ? inbox.find((item) => item.id === selected) : undefined;
   const pickedDraft = folder === "drafts" ? drafts.find((draft) => draft.id === selected) : undefined;
-  const unread = inbox.filter((item) => !read.includes(item.id)).length;
+  // A message counts as read once it is in the preview pane, including the one shown at start.
+  const shownId = composing ? undefined : message?.id;
+  useEffect(() => {
+    if (shownId) markRead(shownId);
+  }, [shownId, markRead]);
+  const isUnread = (id: string) => folder === "inbox" && id !== shownId && !read.includes(id);
+  const unread = inbox.filter((item) => item.id !== shownId && !read.includes(item.id)).length;
   useWindowTitle("mail", composing ? `${current.subject || "New Message"}` : `${folder === "inbox" ? "Inbox" : "Drafts"} - Outlook Express`);
 
   const newMessage = (subject?: string) => {
@@ -40,7 +46,6 @@ export function OutlookExpress() {
   };
   const select = (id: string) => {
     setSelected(id);
-    if (folder === "inbox") markRead(id);
   };
   const showFolder = (next: Folder) => {
     setFolder(next);
@@ -189,9 +194,9 @@ export function OutlookExpress() {
             empty="There are no items in this view."
             columns={[
               { id: "from", label: "From", width: "30%", cell: (row) => (
-                <span className={folder === "inbox" && !read.includes(row.id) ? "flex items-center gap-1 font-bold" : "flex items-center gap-1"}><WinGlyph name="mail" />{row.from}</span>
+                <span className={isUnread(row.id) ? "flex items-center gap-1 font-bold" : "flex items-center gap-1"}><WinGlyph name="mail" />{row.from}</span>
               ) },
-              { id: "subject", label: "Subject", cell: (row) => <span className={folder === "inbox" && !read.includes(row.id) ? "font-bold" : undefined}>{row.subject}</span> },
+              { id: "subject", label: "Subject", cell: (row) => <span className={isUnread(row.id) ? "font-bold" : undefined}>{row.subject}</span> },
               { id: "received", label: "Received", width: 72, cell: (row) => row.received },
             ]}
           />

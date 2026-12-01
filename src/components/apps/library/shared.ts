@@ -22,6 +22,12 @@ export const tickers = {
   MSFT: { name: "Microsoft", values: [110, 115, 108, 107, 116, 113, 105, 101, 114, 118, 123, 121] },
   NVDA: { name: "NVIDIA", values: [57, 50, 54, 63, 68, 62, 69, 73, 67, 80, 89, 96] },
   GOOGL: { name: "Alphabet", values: [107, 113, 120, 125, 119, 111, 108, 101, 106, 103, 100, 105] },
+  AMZN: { name: "Amazon", values: [88, 92, 97, 94, 101, 108, 104, 112, 118, 115, 124, 129] },
+  META: { name: "Meta Platforms", values: [140, 152, 147, 161, 170, 166, 181, 176, 189, 201, 196, 208] },
+  TSLA: { name: "Tesla", values: [121, 109, 118, 131, 124, 112, 104, 117, 126, 119, 111, 106] },
+  NFLX: { name: "Netflix", values: [64, 67, 71, 69, 76, 82, 79, 85, 83, 90, 94, 92] },
+  ADBE: { name: "Adobe", values: [96, 93, 99, 104, 101, 97, 103, 108, 105, 110, 107, 112] },
+  SPOT: { name: "Spotify", values: [41, 45, 43, 48, 53, 51, 57, 62, 59, 65, 70, 74] },
 } as const;
 export type Ticker = keyof typeof tickers;
 export const defaultWatchlist: Ticker[] = ["AAPL", "MSFT", "NVDA"];

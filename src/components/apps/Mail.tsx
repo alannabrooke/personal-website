@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, FileText, Inbox, PanelLeft, Reply, Send, SquarePen, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { profile } from "@/data/content";
@@ -23,6 +23,11 @@ export function MailApp() {
   const [sidebar, setSidebar] = useState(true);
 
   const message = mailbox === "inbox" && !composing ? inbox.find((item) => item.id === selected) : undefined;
+  // A message counts as read once it is on screen, including the one shown when Mail opens.
+  const shownId = message?.id;
+  useEffect(() => {
+    if (shownId) markRead(shownId);
+  }, [shownId, markRead]);
   const unread = inbox.filter((item) => !read.includes(item.id) && item.id !== message?.id).length;
   const rows = mailbox === "inbox"
     ? inbox.map((item) => ({ id: item.id, from: item.from, subject: item.subject, preview: item.body.slice(1).join(" "), when: item.received, unread: !read.includes(item.id) && item.id !== message?.id }))
@@ -38,7 +43,6 @@ export function MailApp() {
   const open = (id: string) => {
     setSelected(id);
     if (mailbox === "inbox") {
-      markRead(id);
       setComposing(false);
     } else {
       setActiveId(id);

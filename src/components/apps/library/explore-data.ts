@@ -563,16 +563,8 @@ export function useWeather(payload?: string) {
 
 /* --- Stocks ---------------------------------------------------------------- */
 
-// Sample prices only: twelve month-end values per company. The first four also feed the desktop widget.
-const moreTickers = {
-  AMZN: { name: "Amazon", values: [88, 92, 97, 94, 101, 108, 104, 112, 118, 115, 124, 129] },
-  META: { name: "Meta Platforms", values: [140, 152, 147, 161, 170, 166, 181, 176, 189, 201, 196, 208] },
-  TSLA: { name: "Tesla", values: [121, 109, 118, 131, 124, 112, 104, 117, 126, 119, 111, 106] },
-  NFLX: { name: "Netflix", values: [64, 67, 71, 69, 76, 82, 79, 85, 83, 90, 94, 92] },
-  ADBE: { name: "Adobe", values: [96, 93, 99, 104, 101, 97, 103, 108, 105, 110, 107, 112] },
-  SPOT: { name: "Spotify", values: [41, 45, 43, 48, 53, 51, 57, 62, 59, 65, 70, 74] },
-};
-const market: Record<string, { name: string; values: readonly number[] }> = { ...tickers, ...moreTickers };
+// Sample prices only: twelve month-end values per company, shared with the desktop widget.
+const market: Record<string, { name: string; values: readonly number[] }> = tickers;
 export const allSymbols = Object.keys(market);
 
 export const stockRanges = [

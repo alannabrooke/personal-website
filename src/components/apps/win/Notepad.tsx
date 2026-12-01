@@ -199,7 +199,7 @@ export function Notepad({ payload }: AppProps) {
         >
           <form className="flex items-center gap-2" onSubmit={(event) => { event.preventDefault(); findNext(); }}>
             <label htmlFor="notepad-find">Find what:</label>
-            <input id="notepad-find" ref={(input) => input?.focus()} className="min-w-0 flex-1 px-1" value={findText} onChange={(event) => { setFindText(event.target.value); setFindMissed(false); }} />
+            <input id="notepad-find" autoFocus className="min-w-0 flex-1 px-1" value={findText} onChange={(event) => { setFindText(event.target.value); setFindMissed(false); }} />
           </form>
           {findMissed && <p role="status" className="mt-2">Cannot find &quot;{findText}&quot;</p>}
         </WinDialog>
@@ -209,7 +209,7 @@ export function Notepad({ payload }: AppProps) {
           <label className="grid gap-1">
             File name:
             <input
-              ref={(input) => input?.focus()}
+              autoFocus
               className="px-1"
               value={personal.find((note) => note.id === doc.id)?.title ?? ""}
               placeholder="Untitled"

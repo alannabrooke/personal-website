@@ -6,10 +6,10 @@ import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
 import { APPS } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
-import { TASKBAR_H, useOs } from "@/components/desktop/os";
+import { TASKBAR_H, osInsets, useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
 import { fitRect, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir, type Screen } from "@/components/desktop/resize";
-import { MENU_BAR_H, type AppId } from "@/components/desktop/types";
+import type { AppId } from "@/components/desktop/types";
 import { useLibraryStorage } from "./storage";
 import { cx } from "@/lib/cx";
 
@@ -72,7 +72,7 @@ export function Launchpad() {
   const { w: vw, h: vh } = useViewport();
   const [saved, setSaved] = useLibraryStorage<Rect | null>("programs-window", null);
   const [live, setLive] = useState<Rect | null>(null);
-  const screen: Screen = { w: vw, h: vh, top: MENU_BAR_H, bottom: TASKBAR_H };
+  const screen: Screen = { w: vw, h: vh, top: osInsets("win98").top, bottom: TASKBAR_H };
   const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };
   const stored = saved ?? { ...fallback, x: Math.round((vw - fallback.w) / 2), y: Math.round((vh - fallback.h) / 2) };
   // A saved frame may come from a bigger screen, and the browser can be resized while it is open.

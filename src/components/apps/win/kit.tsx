@@ -37,8 +37,8 @@ export const WIN_SEP: WinMenuItem = { separator: true };
 
 /** "&File" underlines the F, the way Windows shows keyboard mnemonics. */
 function Mnemonic({ text }: { text: string }) {
-  const at = text.indexOf("&");
-  if (at < 0 || at === text.length - 1) return <>{text}</>;
+  const at = text.search(/&[A-Za-z0-9]/);
+  if (at < 0) return <>{text}</>;
   return <>{text.slice(0, at)}<u>{text[at + 1]}</u>{text.slice(at + 2)}</>;
 }
 

@@ -27,6 +27,15 @@ const COMMANDS = ["help", "about", "whoami", "projects", "skills", "contact", "s
 let nextId = 0;
 const line = (content: ReactNode, prompt?: string): Line => ({ id: nextId++, content, prompt });
 
+/** How MS-DOS words the shell's error messages. */
+function dosWording(text: string) {
+  if (text.startsWith("ls:")) return "File not found";
+  if (text.startsWith("cd:")) return "Invalid directory";
+  if (text.startsWith("usage: cat")) return "Required parameter missing";
+  if (text.startsWith("cat:")) return text.includes("binary") ? "Cannot display a binary file. Try: resume" : text.includes("Is a directory") ? "Access denied" : "File not found";
+  return text;
+}
+
 /** What MS-DOS calls the same commands. */
 const DOS_ALIASES: Record<string, string> = { dir: "ls", type: "cat", cls: "clear", ver: "ver", time: "date" };
 
@@ -195,7 +204,8 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
 
   const submit = () => {
     const raw = input;
-    const out = run(raw);
+    const result = run(raw);
+    const out = dos && typeof result === "string" ? dosWording(result) : result;
     setInput("");
     setCursor(null);
     if (raw.trim()) setHistory((h) => [...h, raw]);

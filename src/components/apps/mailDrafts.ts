@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { profile, socials } from "@/data/content";
 import { useLibraryStorage } from "./library/storage";
 
@@ -40,6 +40,12 @@ export function useMailDrafts() {
 
   /** Starts a new message (optionally with a subject, for replies) and returns its id. */
   const compose = (subject = "") => {
+    // Replying twice continues the reply already started, so empty copies do not pile up.
+    const untouched = subject ? readDrafts().find((draft) => draft.subject === subject && !draft.body) : undefined;
+    if (untouched) {
+      setActiveId(untouched.id);
+      return untouched.id;
+    }
     const id = crypto.randomUUID();
     setActiveId(id);
     if (subject) {
@@ -78,7 +84,7 @@ const nothingRead: string[] = [];
 /** Which inbox messages have been opened, remembered in this browser. */
 export function useReadMail() {
   const [read, setRead] = useLibraryStorage("mail-read", nothingRead);
-  const markRead = (id: string) => setRead((ids) => ids.includes(id) ? ids : [...ids, id]);
+  const markRead = useCallback((id: string) => setRead((ids) => ids.includes(id) ? ids : [...ids, id]), [setRead]);
   return [read, markRead] as const;
 }
 
