@@ -8,7 +8,7 @@ import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
 import { useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
-import type { AppId } from "@/components/desktop/types";
+import { MENU_BAR_H, type AppId } from "@/components/desktop/types";
 import { cx } from "@/lib/cx";
 
 const portfolioApps: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"];
@@ -61,6 +61,28 @@ export function Launchpad() {
   const pageCount = Math.max(1, pages.length);
   const current = Math.min(page, pageCount - 1);
 
+  // The Windows 98 folder window can be dragged by its title bar, like the other windows.
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const frame = e.currentTarget.closest<HTMLElement>(".launchpad");
+    if (e.button !== 0 || !frame || (e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    const rect = frame.getBoundingClientRect();
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+    const move = (ev: PointerEvent) => {
+      // Keep part of the title bar on screen, as Window.tsx does.
+      const dx = clamp(ev.clientX - e.clientX, 80 - rect.right, window.innerWidth - 80 - rect.left);
+      const dy = clamp(ev.clientY - e.clientY, MENU_BAR_H - rect.top, window.innerHeight - 40 - rect.top);
+      setOffset({ x: offset.x + dx, y: offset.y + dy });
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
   const leave = (then?: () => void) => {
     if (leaving) return;
     setLeaving(true);
@@ -91,6 +113,7 @@ export function Launchpad() {
       aria-label="Apps"
       data-leaving={leaving}
       className={cx("launchpad", win98 && "win-programs")}
+      style={win98 ? { translate: `calc(-50% + ${offset.x}px) calc(-50% + ${offset.y}px)` } : undefined}
       onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={onPointerUp}
       onClick={isMobile ? (e) => { if (e.target === e.currentTarget) leave(); } : undefined}
@@ -114,7 +137,7 @@ export function Launchpad() {
     >
       {win98 && (
         <div className="w98">
-          <div className="title-bar">
+          <div className="title-bar" onPointerDown={startDrag}>
             <div className="title-bar-text">Programs</div>
             <div className="title-bar-controls">
               <button type="button" aria-label="Close" onClick={() => leave()} />
