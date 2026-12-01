@@ -62,8 +62,10 @@ function useHomePages() {
   }, []);
 
   const perPage = rows * COLUMNS;
-  const pages: AppId[][] = [firstApps];
-  for (let i = 0; i < moreApps.length; i += perPage) pages.push(moreApps.slice(i, i + perPage));
+  // On a very short screen the first page may not hold all of its apps: the rest join the later pages.
+  const rest = [...firstApps.slice(perPage), ...moreApps];
+  const pages: AppId[][] = [firstApps.slice(0, perPage)];
+  for (let i = 0; i < rest.length; i += perPage) pages.push(rest.slice(i, i + perPage));
   return { pagesRef, pages, rows };
 }
 

@@ -117,7 +117,6 @@
   inset: env(safe-area-inset-top) 0 var(--phone-bottom-height);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   overflow-y: auto;
 }
 
@@ -127,6 +126,8 @@
 
 .pocket-grid {
   display: grid;
+  /* Pushes the grid to the bottom, and still scrolls from the top on a short screen. */
+  margin-top: auto;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px 2px;
   padding: 16px max(8px, calc((100% - 430px) / 2)) 22px;
