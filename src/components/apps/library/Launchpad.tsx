@@ -30,6 +30,9 @@ function appName(id: AppId) {
 /** Columns and rows that fit the screen, like the real grid at each size. */
 function useGridSize(isMobile: boolean, win98: boolean) {
   const { w, h } = useViewport();
+  // The Windows phone turns pages sideways: as many rows as fit between the search box and the page dots.
+  // Keep in step with the paged rules in phone.css.
+  if (isMobile && win98) return { cols: 4, rows: Math.max(2, Math.floor((h - 190) / 115)) };
   if (isMobile) return { cols: 4, rows: Infinity };
   // The Windows 98 folder window is one scrolling list.
   if (win98) return { cols: w >= 700 ? 6 : 4, rows: Infinity };
@@ -49,8 +52,8 @@ export function Launchpad() {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
   const win98 = useOs() === "win98";
-  /** One scrolling page (phones and the Windows 98 folder) instead of swipeable pages. */
-  const single = isMobile || win98;
+  /** One scrolling page (the Mac phone and the Windows 98 folder) instead of swipeable pages. */
+  const single = isMobile !== win98;
   /** The folder window frame, on the Windows desktop only. */
   const windowed = win98 && !isMobile;
   const { cols, rows } = useGridSize(isMobile, win98);
@@ -133,7 +136,7 @@ export function Launchpad() {
       aria-modal={windowed ? undefined : true}
       aria-label={win98 ? "Programs" : "Apps"}
       data-leaving={leaving}
-      className={cx("launchpad", windowed && "win-programs")}
+      className={cx("launchpad", windowed && "win-programs", !single && "launchpad-paged")}
       style={windowed ? { left: frame.x, top: frame.y, width: frame.w, height: frame.h } : undefined}
       onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={onPointerUp}
