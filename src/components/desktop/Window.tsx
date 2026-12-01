@@ -9,9 +9,8 @@ import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
 import { WIN98_NAMES } from "./win98/names";
 import { osInsets, useOs } from "./os";
+import { clampPosition, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir } from "./resize";
 import type { AppId, WinState } from "./types";
-
-type Rect = { x: number; y: number; w: number; h: number };
 
 function resolveRect(app: AppDef, st: WinState, vw: number, vh: number, inset: { top: number; bottom: number }): Rect {
   const { top: MENU_BAR_H, bottom: DOCK_SPACE } = inset;
@@ -30,28 +29,8 @@ function resolveRect(app: AppDef, st: WinState, vw: number, vh: number, inset: {
 
 const INTERACTIVE = "button, a, input, textarea, select, [data-no-drag]";
 
-type ResizeDir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
-
-const RESIZE_HANDLES: { dir: ResizeDir; className: string }[] = [
-  { dir: "n", className: "top-0 left-3.5 right-3.5 h-1.5 cursor-ns-resize" },
-  { dir: "s", className: "bottom-0 left-3.5 right-3.5 h-1.5 cursor-ns-resize" },
-  { dir: "e", className: "right-0 top-3.5 bottom-3.5 w-1.5 cursor-ew-resize" },
-  { dir: "w", className: "left-0 top-3.5 bottom-3.5 w-1.5 cursor-ew-resize" },
-  { dir: "ne", className: "top-0 right-0 size-3.5 cursor-nesw-resize" },
-  { dir: "nw", className: "top-0 left-0 size-3.5 cursor-nwse-resize" },
-  { dir: "se", className: "bottom-0 right-0 size-3.5 cursor-nwse-resize" },
-  { dir: "sw", className: "bottom-0 left-0 size-3.5 cursor-nesw-resize" },
-];
-
-const RESIZE_CURSOR: Record<ResizeDir, string> = {
-  n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize",
-  ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize",
-};
-
 /** How long a window takes to grow or shrink when it is zoomed. */
 const ZOOM_MS = 260;
-
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
 export function Window({ id }: { id: AppId }) {
   const { state, dispatch, isMobile } = useDesktop();
@@ -81,11 +60,8 @@ export function Window({ id }: { id: AppId }) {
   const rect = live ?? resolveRect(app, st, vw, vh, inset);
   const canResize = app.resizable !== false && !isMobile && !st.maximized;
 
-  const clampPos = (r: Rect): Rect => ({
-    ...r,
-    x: Math.min(Math.max(r.x, 80 - r.w), vw - 80),
-    y: Math.min(Math.max(r.y, MENU_BAR_H), vh - 40),
-  });
+  const screen = { w: vw, h: vh, top: MENU_BAR_H };
+  const clampPos = (r: Rect) => clampPosition(r, screen);
 
   const track = (onMove: (dx: number, dy: number) => Rect, commit: (r: Rect) => void) => {
     return (e: ReactPointerEvent) => {
@@ -134,24 +110,8 @@ export function Window({ id }: { id: AppId }) {
     if (!active) dispatch({ type: "focus", id });
     document.body.style.cursor = RESIZE_CURSOR[dir];
     const start = rect;
-    const right = start.x + start.w;
-    const bottom = start.y + start.h;
     track(
-      (dx, dy) => {
-        let { x, y, w, h } = start;
-        if (dir.includes("e")) w = clamp(start.w + dx, app.minSize.w, vw - start.x);
-        if (dir.includes("s")) h = clamp(start.h + dy, app.minSize.h, vh - start.y);
-        // The left and top edges move the window while the opposite edge stays put.
-        if (dir.includes("w")) {
-          w = clamp(start.w - dx, app.minSize.w, right);
-          x = right - w;
-        }
-        if (dir.includes("n")) {
-          h = clamp(start.h - dy, app.minSize.h, bottom - MENU_BAR_H);
-          y = bottom - h;
-        }
-        return { x, y, w, h };
-      },
+      (dx, dy) => resizeRect(start, dir, dx, dy, app.minSize, screen),
       (r) => dispatch({ type: "resize", id, ...r }),
     )(e);
   };

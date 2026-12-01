@@ -239,13 +239,9 @@
 
 /* Programs: the app grid (Launchpad.tsx) drawn as a folder window */
 .launchpad.win-programs {
+  /* Position and size come from Launchpad.tsx. */
   inset: auto;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
   align-items: stretch;
-  width: min(640px, calc(100vw - 40px));
-  height: min(470px, calc(100vh - 110px));
   padding: 3px;
   color: #000000;
   background: var(--surface);

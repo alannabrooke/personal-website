@@ -8,7 +8,9 @@ import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
 import { useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
+import { clampPosition, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir } from "@/components/desktop/resize";
 import { MENU_BAR_H, type AppId } from "@/components/desktop/types";
+import { useLibraryStorage } from "./storage";
 import { cx } from "@/lib/cx";
 
 const portfolioApps: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"];
@@ -19,6 +21,7 @@ const allApps: AppId[] = [
 ];
 
 const LEAVE_MS = 180;
+const PROGRAMS_MIN = { w: 300, h: 220 };
 
 function appName(id: AppId) {
   return id === "trash" || id === "about" ? APPS[id].title : id === "linkedin" ? "LinkedIn" : APPS[id].name;
@@ -61,26 +64,42 @@ export function Launchpad() {
   const pageCount = Math.max(1, pages.length);
   const current = Math.min(page, pageCount - 1);
 
-  // The Windows 98 folder window can be dragged by its title bar, like the other windows.
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const frame = e.currentTarget.closest<HTMLElement>(".launchpad");
-    if (e.button !== 0 || !frame || (e.target as HTMLElement).closest("button")) return;
+  // The Windows 98 folder window moves and resizes like the other windows, and remembers where it was left.
+  const { w: vw, h: vh } = useViewport();
+  const [saved, setSaved] = useLibraryStorage<Rect | null>("programs-window", null);
+  const [live, setLive] = useState<Rect | null>(null);
+  const screen = { w: vw, h: vh, top: MENU_BAR_H };
+  const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };
+  const stored = saved ?? { ...fallback, x: Math.round((vw - fallback.w) / 2), y: Math.round((vh - fallback.h) / 2) };
+  // A saved frame may come from a bigger screen.
+  const frame = live ?? clampPosition({ ...stored, w: Math.min(stored.w, vw), h: Math.min(stored.h, vh - MENU_BAR_H) }, screen);
+
+  const track = (e: ReactPointerEvent, onMove: (dx: number, dy: number) => Rect) => {
     e.preventDefault();
-    const rect = frame.getBoundingClientRect();
-    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+    let current = frame;
     const move = (ev: PointerEvent) => {
-      // Keep part of the title bar on screen, as Window.tsx does.
-      const dx = clamp(ev.clientX - e.clientX, 80 - rect.right, window.innerWidth - 80 - rect.left);
-      const dy = clamp(ev.clientY - e.clientY, MENU_BAR_H - rect.top, window.innerHeight - 40 - rect.top);
-      setOffset({ x: offset.x + dx, y: offset.y + dy });
+      current = onMove(ev.clientX - e.clientX, ev.clientY - e.clientY);
+      setLive(current);
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      document.body.style.cursor = "";
+      setSaved(current);
+      setLive(null);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+  };
+  const startDrag = (e: ReactPointerEvent) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    track(e, (dx, dy) => clampPosition({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen));
+  };
+  const startResize = (dir: ResizeDir) => (e: ReactPointerEvent) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    document.body.style.cursor = RESIZE_CURSOR[dir];
+    track(e, (dx, dy) => resizeRect(frame, dir, dx, dy, PROGRAMS_MIN, screen));
   };
 
   const leave = (then?: () => void) => {
@@ -113,7 +132,7 @@ export function Launchpad() {
       aria-label="Apps"
       data-leaving={leaving}
       className={cx("launchpad", win98 && "win-programs")}
-      style={win98 ? { translate: `calc(-50% + ${offset.x}px) calc(-50% + ${offset.y}px)` } : undefined}
+      style={win98 ? { left: frame.x, top: frame.y, width: frame.w, height: frame.h } : undefined}
       onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={onPointerUp}
       onClick={isMobile ? (e) => { if (e.target === e.currentTarget) leave(); } : undefined}
@@ -204,6 +223,9 @@ export function Launchpad() {
           </div>
         </div>
       )}
+      {win98 && RESIZE_HANDLES.map(({ dir, className }) => (
+        <div key={dir} onPointerDown={startResize(dir)} className={cx("absolute z-30", className)} />
+      ))}
       {!single && (
         <div className="launchpad-dots">
           {pageCount > 1 && pages.map((ids, index) => (
