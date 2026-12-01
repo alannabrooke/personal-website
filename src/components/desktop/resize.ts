@@ -51,13 +51,6 @@ export function resizeRect(
   return { x, y, w, h };
 }
 
-/** Keeps part of a window's title bar on screen. */
-export const clampPosition = (r: Rect, screen: Screen): Rect => ({
-  ...r,
-  x: clamp(r.x, 80 - r.w, screen.w - 80),
-  y: clamp(r.y, screen.top, screen.h - 40),
-});
-
 /**
  * Shrinks a window to fit the screen if it has to, then moves it fully inside.
  * Used while drawing, so a window placed on a bigger screen comes back to its own
