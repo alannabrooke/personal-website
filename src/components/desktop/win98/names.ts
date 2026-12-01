@@ -1,16 +1,33 @@
 import type { AppId } from "../types";
 
-/** What the built-in apps are called on the Windows 98 desktop. */
+/** What the apps are called on the Windows desktop: late-90s names for the same apps. */
 export const WIN98_NAMES: Partial<Record<AppId, string>> = {
   finder: "Explorer",
   notes: "Notepad",
-  mail: "Mail",
+  mail: "Inbox",
   preview: "Document Viewer",
-  photos: "Pictures",
+  photos: "My Pictures",
   terminal: "MS-DOS Prompt",
-  linkedin: "Internet",
+  linkedin: "LinkedIn",
   trash: "Recycle Bin",
   launchpad: "Programs",
-  settings: "Control Panel",
   about: "About This Site",
+  safari: "Internet",
+  maps: "Atlas",
+  stocks: "Stock Ticker",
+  messages: "Messenger",
+  contacts: "Address Book",
+  facetime: "Video Call",
+  reminders: "To-Do List",
+  freeform: "Paint",
+  textedit: "WordPad",
+  voice: "Sound Recorder",
+  music: "Media Player",
+  podcasts: "Radio",
+  books: "Bookshelf",
+  appstore: "Software Catalog",
+  settings: "Control Panel",
+  activity: "System Monitor",
+  diskutil: "Disk Tools",
+  fontbook: "Fonts",
 };

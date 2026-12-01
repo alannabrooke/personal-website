@@ -14,10 +14,12 @@ import { MobileHome } from "./MobileHome";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import type { AppId } from "./types";
+import { PocketHome } from "./win98/PocketHome";
 import { Taskbar } from "./win98/Taskbar";
 import "@/styles/win98/98.css";
 import "@/styles/win98/desktop.css";
 import "@/styles/win98/apps.css";
+import "@/styles/win98/phone.css";
 import { Window } from "./Window";
 
 export function Desktop() {
@@ -27,7 +29,7 @@ export function Desktop() {
   const desktopRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const mounted = useMounted();
-  const win98 = !isMobile && preferences.os === "win98";
+  const win98 = preferences.os === "win98";
   const desktopAvailable = state.power === "on" && !state.locked;
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function Desktop() {
           }
         }}
       >
-        {isMobile ? <MobileHome /> : win98 ? <>
+        {isMobile ? (win98 ? <PocketHome /> : <MobileHome />) : win98 ? <>
           <MenuBar />
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
           <Taskbar />

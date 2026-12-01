@@ -41,6 +41,8 @@ export function Window({ id }: { id: AppId }) {
   const [live, setLive] = useState<Rect | null>(null);
   const os = useOs();
   const win98 = os === "win98";
+  /** The 98 window frame and title bar. On phones the handheld's own bars stand in for it. */
+  const framed = win98 && !isMobile;
   const inset = osInsets(os);
   const { top: MENU_BAR_H, bottom: DOCK_SPACE } = inset;
 
@@ -173,16 +175,16 @@ export function Window({ id }: { id: AppId }) {
       }}
       className={cx(
         "absolute flex flex-col overflow-hidden",
-        win98 ? "w98 window" : cx(
+        framed ? "w98 window" : cx(
           isMobile ? cx("phone-window", hiddenOnPhone && "invisible") : "rounded-[13px] animate-window-in",
-          surface,
+          !win98 && surface,
           !isMobile && (active
             ? "ring-1 ring-white/35 shadow-[0_20px_56px_rgba(5,13,25,0.43),0_2px_8px_rgba(5,13,25,0.2)]"
             : "ring-1 ring-white/20 shadow-[0_10px_30px_rgba(5,13,25,0.27)]"),
         ),
       )}
     >
-      {win98 ? (
+      {framed ? (
         <div data-drag-region className={cx("title-bar shrink-0", !active && "inactive")}>
           <div className="title-bar-text flex min-w-0 items-center gap-1">
             <span className="size-4 shrink-0"><app.Icon /></span>
@@ -198,7 +200,7 @@ export function Window({ id }: { id: AppId }) {
             <button type="button" aria-label="Close" onClick={() => dispatch({ type: "close", id })} />
           </div>
         </div>
-      ) : isMobile ? (
+      ) : win98 ? null : isMobile ? (
         <div className="phone-app-heading">
           <button type="button" onClick={() => dispatch({ type: "showDesktop" })}><ChevronLeft className="size-4" />Home</button>
           <span title={app.title}>{app.id === "finder" ? "Files" : app.title}</span>

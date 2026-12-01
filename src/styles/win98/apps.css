@@ -39,8 +39,10 @@
   box-shadow: inset 0 1px var(--button-highlight);
 }
 
-.w98-app .app-ref-toolbar-title {
-  font-weight: bold;
+/* The window's title bar already shows the name. */
+.w98-app .app-ref-toolbar-title,
+.w98-app .app-ref-toolbar:has(.app-ref-toolbar-title:only-child) {
+  display: none;
 }
 
 .w98-app .app-tool-button {

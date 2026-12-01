@@ -1,6 +1,7 @@
 /**
- * The WebGL part of the Mac <-> Windows switch: a ring of chunky, flickering
- * pixels that rides the edge of the expanding reveal circle (see os.ts).
+ * The WebGL part of the Mac <-> Windows switch, drawn over the edge of the
+ * expanding reveal circle (see os.ts). Going to Windows it is a ring of chunky,
+ * flickering pixels; going to Mac it is a smooth glowing ripple.
  */
 
 const VERTEX = "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }";
@@ -35,6 +36,32 @@ void main() {
   gl_FragColor = vec4(color * on, on);
 }`;
 
+/** Going to Mac: a soft, glowing ripple with a gently waving edge and two faint echoes behind it. */
+const FRAGMENT_SMOOTH = `
+precision highp float;
+uniform vec2 uRes;
+uniform vec2 uOrigin;
+uniform float uRadius;
+uniform float uBand;
+uniform float uTime;
+uniform float uScale;
+
+void main() {
+  vec2 v = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) - uOrigin;
+  float angle = atan(v.y, v.x);
+  float wave = (sin(angle * 3.0 + uTime * 2.2) * 12.0 + sin(angle * 7.0 - uTime * 3.4) * 5.0) * uScale;
+  // The CSS mask fades the new desktop in over the last half band before the radius; ride the middle of it.
+  float e = (length(v) - (uRadius - uBand * 0.3) + wave) / uBand;
+
+  float core = exp(-e * e * 260.0);
+  float halo = exp(-e * e * 9.0) * 0.4;
+  float echo = exp(-(e + 0.42) * (e + 0.42) * 190.0) * 0.3 + exp(-(e + 0.8) * (e + 0.8) * 190.0) * 0.14;
+
+  vec3 tint = mix(vec3(0.35, 0.86, 1.0), vec3(0.66, 0.5, 1.0), 0.5 + 0.5 * sin(angle * 2.0 + uTime * 1.3));
+  float alpha = clamp(core + halo + echo, 0.0, 1.0);
+  gl_FragColor = vec4(mix(tint, vec3(1.0), core) * alpha, alpha);
+}`;
+
 /** Block colours for each destination, as RGB 0-1. */
 const PALETTES = {
   win98: [0, 0.5, 0.5, 0.75, 0.75, 0.75, 0, 0, 0.5, 1, 1, 1],
@@ -56,7 +83,7 @@ export function createWipe(origin: { x: number; y: number }, to: "mac" | "win98"
   if (!gl) return null;
 
   const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, to === "mac" ? FRAGMENT_SMOOTH : FRAGMENT]] as const) {
     const shader = gl.createShader(type);
     if (!shader) return null;
     gl.shaderSource(shader, source);
@@ -82,6 +109,8 @@ export function createWipe(origin: { x: number; y: number }, to: "mac" | "win98"
   gl.uniform3fv(uniform("uPalette"), PALETTES[to]);
   const uRadius = uniform("uRadius");
   const uTick = uniform("uTick");
+  const uTime = uniform("uTime");
+  gl.uniform1f(uniform("uScale"), dpr);
   gl.viewport(0, 0, canvas.width, canvas.height);
 
   document.body.appendChild(canvas);
@@ -90,6 +119,7 @@ export function createWipe(origin: { x: number; y: number }, to: "mac" | "win98"
     draw(radius, time) {
       gl.uniform1f(uRadius, radius * dpr);
       gl.uniform1f(uTick, Math.floor(time / 70) % 512);
+      gl.uniform1f(uTime, (time / 1000) % 600);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy() {

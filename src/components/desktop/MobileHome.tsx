@@ -6,6 +6,8 @@ import { libraryAppIds } from "./appCatalog";
 import { APPS } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { formatClockTime, useNowSeconds } from "./hooks";
+import { useSwitchOs } from "./os";
+import { WindowsFlag } from "./win98/WindowsFlag";
 import type { AppId } from "./types";
 
 const dockApps: AppId[] = ["safari", "messages", "mail", "photos"];
@@ -69,6 +71,7 @@ function useHomePages() {
 export function MobileHome() {
   const { state, dispatch } = useDesktop();
   const { pagesRef, pages, rows } = useHomePages();
+  const switchOs = useSwitchOs();
   const [page, setPage] = useState(0);
   const currentPage = Math.min(page, pages.length - 1);
   const goToPage = (index: number) => {
@@ -80,9 +83,12 @@ export function MobileHome() {
     <>
       <div className="phone-status" data-in-app={hasApp}>
         <StatusTime />
-        <div aria-hidden="true" className="flex items-center gap-1.5">
-          <Wifi className="size-4" strokeWidth={2.2} />
-          <BatteryFull className="size-5" strokeWidth={1.8} />
+        <div className="flex items-center gap-1.5">
+          <button type="button" data-os-toggle aria-label="Switch to Windows 98" className="-my-2 grid size-8 place-items-center" onClick={(e) => switchOs(e.currentTarget)}>
+            <WindowsFlag className="size-[15px]" />
+          </button>
+          <Wifi aria-hidden="true" className="size-4" strokeWidth={2.2} />
+          <BatteryFull aria-hidden="true" className="size-5" strokeWidth={1.8} />
         </div>
       </div>
 

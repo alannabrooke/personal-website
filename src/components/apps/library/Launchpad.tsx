@@ -51,6 +51,8 @@ export function Launchpad() {
   const win98 = useOs() === "win98";
   /** One scrolling page (phones and the Windows 98 folder) instead of swipeable pages. */
   const single = isMobile || win98;
+  /** The folder window frame, on the Windows desktop only. */
+  const windowed = win98 && !isMobile;
   const { cols, rows } = useGridSize(isMobile, win98);
   const label = (id: AppId) => (win98 && WIN98_NAMES[id]) || appName(id);
 
@@ -131,8 +133,8 @@ export function Launchpad() {
       aria-modal="true"
       aria-label="Apps"
       data-leaving={leaving}
-      className={cx("launchpad", win98 && "win-programs")}
-      style={win98 ? { left: frame.x, top: frame.y, width: frame.w, height: frame.h } : undefined}
+      className={cx("launchpad", windowed && "win-programs")}
+      style={windowed ? { left: frame.x, top: frame.y, width: frame.w, height: frame.h } : undefined}
       onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={onPointerUp}
       onClick={isMobile ? (e) => { if (e.target === e.currentTarget) leave(); } : undefined}
@@ -154,7 +156,7 @@ export function Launchpad() {
         }
       }}
     >
-      {win98 && (
+      {windowed && (
         <div className="w98">
           <div className="title-bar" onPointerDown={startDrag}>
             <div className="title-bar-text">Programs</div>
@@ -184,7 +186,7 @@ export function Launchpad() {
         />
       </form>
 
-      <div className={cx("launchpad-viewport", win98 && "w98-app")} data-launchpad-empty>
+      <div className={cx("launchpad-viewport", windowed && "w98-app")} data-launchpad-empty>
         {!apps.length && <p role="status" className="launchpad-empty">No results</p>}
         <div className="launchpad-track" style={{ transform: single ? undefined : `translateX(${-current * 100}%)` }} data-launchpad-empty>
           {pages.map((ids, index) => (
@@ -216,14 +218,14 @@ export function Launchpad() {
         </div>
       </div>
 
-      {win98 && (
+      {windowed && (
         <div className="w98">
           <div className="status-bar">
             <p className="status-bar-field">{apps.length} object(s)</p>
           </div>
         </div>
       )}
-      {win98 && RESIZE_HANDLES.map(({ dir, className }) => (
+      {windowed && RESIZE_HANDLES.map(({ dir, className }) => (
         <div key={dir} onPointerDown={startResize(dir)} className={cx("absolute z-30", className)} />
       ))}
       {!single && (

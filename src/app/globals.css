@@ -212,6 +212,17 @@ html.os-switching::view-transition-new(os-wipe) {
   mix-blend-mode: normal;
 }
 
+/* Going to Mac the edge is soft: a mask whose radius os.ts animates. */
+@property --os-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html.os-smooth::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--os-x) var(--os-y), #000 calc(var(--os-r) - 144px), transparent var(--os-r));
+}
+
 html.os-switching::view-transition-old(os-wipe) {
   display: none;
 }
