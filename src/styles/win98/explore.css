@@ -1,0 +1,993 @@
+/**
+ * Windows styles for the Explore programs (src/components/apps/win/explore.tsx):
+ * Internet Explorer (.ie), Atlas (.atlas), Weather (.wxw) and Stock Ticker (.tk).
+ * They build on the kit in kit.css. Edit freely.
+ */
+
+/* A drop-down list with the grey arrow button, used by Atlas and Weather. */
+.w98-app .win-app :is(.atlas-style, .wxw-city) select {
+  height: 21px;
+  appearance: none;
+  padding: 0 20px 0 4px;
+  background: #ffffff url("./icon/button-down.svg") right 2px center / 16px 17px no-repeat;
+}
+
+/* --- Internet Explorer ----------------------------------------------------- */
+.w98-app .ie {
+  height: 100%;
+  min-height: 0;
+}
+
+.w98-app .ie-menu-row {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  background: var(--surface);
+}
+
+.w98-app .ie-menu-row .win-menu {
+  min-width: 0;
+  flex: 1;
+}
+
+.w98-app .ie-throbber {
+  display: grid;
+  width: 26px;
+  min-height: 20px;
+  flex: none;
+  place-items: center;
+  margin: 1px 1px 1px 0;
+  background: #000000;
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+}
+
+.w98-app .ie-throbber svg {
+  width: 20px;
+  height: 20px;
+}
+
+.w98-app .ie-throbber text {
+  fill: #6cb4ff;
+}
+
+.w98-app .ie-orbit {
+  transform-box: view-box;
+  transform-origin: 11px 11px;
+}
+
+.w98-app .ie-throbber[data-busy] .ie-orbit {
+  animation: ie-spin 0.9s linear infinite;
+}
+
+@keyframes ie-spin {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(336deg); }
+}
+
+.w98-app .ie-buttons .win-tool-text {
+  min-width: 50px;
+}
+
+.w98-app .ie .ie-go {
+  min-width: 0;
+  min-height: 22px;
+  gap: 3px;
+  padding: 1px 8px 1px 5px;
+}
+
+.w98-app .ie-body {
+  gap: 3px;
+  padding-top: 2px;
+}
+
+.w98-app .ie-view {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.w98-app .ie-scroll {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  background: #ffffff;
+  outline: none;
+}
+
+.w98-app .ie-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The Explorer Bar: Search, Favorites or History down the left side. */
+.w98-app .ie-bar {
+  display: flex;
+  width: 190px;
+  min-height: 0;
+  flex: none;
+  flex-direction: column;
+  padding: 2px;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+}
+
+.w98-app .ie-bar > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 2px 5px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--button-shadow);
+  font-weight: bold;
+}
+
+.w98-app .ie-bar > header button {
+  display: grid;
+  width: 16px;
+  height: 14px;
+  place-items: center;
+}
+
+.w98-app .ie-bar > header button:hover {
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.w98-app .ie-bar-tools {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--button-shadow);
+}
+
+.w98-app .ie-bar-list {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 3px 2px;
+}
+
+.w98-app .ie-bar-list ul {
+  padding-left: 14px;
+}
+
+.w98-app .ie-bar-row,
+.w98-app .ie-bar-folder {
+  display: flex;
+  width: 100%;
+  min-height: 19px;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 3px;
+  text-align: left;
+}
+
+.w98-app .ie-bar-row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .ie-bar-row:hover > span {
+  color: #0000ff;
+  text-decoration: underline;
+}
+
+.w98-app .ie-bar-row[aria-current="true"] > span {
+  padding: 0 2px;
+  color: #ffffff;
+  background: var(--dialog-blue);
+  text-decoration: none;
+}
+
+.w98-app .ie-bar-note {
+  padding: 3px 6px;
+  color: #404040;
+}
+
+.w98-app .ie-bar-foot {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 4px;
+  background: var(--surface);
+  border-top: 1px solid var(--button-shadow);
+}
+
+.w98-app .ie-bar-search {
+  display: grid;
+  gap: 6px;
+  padding: 8px 6px;
+}
+
+.w98-app .ie-bar-search input {
+  width: 100%;
+  padding: 0 3px;
+}
+
+.w98-app .ie-bar-search .win-button {
+  justify-self: start;
+}
+
+.w98-app .ie-bar-search p {
+  color: #404040;
+}
+
+@container (max-width: 470px) {
+  .w98-app .ie-body {
+    flex-direction: column;
+  }
+
+  .w98-app .ie-bar {
+    width: auto;
+    max-height: 45%;
+  }
+}
+
+/* The page itself: default 1998 web page looks. */
+.w98-app .ie-doc {
+  padding: 12px 16px 24px;
+  color: #000000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 1.3;
+  cursor: auto;
+  user-select: text;
+}
+
+.w98-app .ie[data-text="larger"] .ie-doc {
+  font-size: 19px;
+}
+
+.w98-app .ie[data-text="smaller"] .ie-doc {
+  font-size: 13px;
+}
+
+.w98-app .ie-doc h1 {
+  margin: 6px 0 10px;
+  font-size: 2em;
+  font-weight: bold;
+  line-height: 1.15;
+}
+
+.w98-app .ie-doc h2 {
+  margin: 16px 0 6px;
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.w98-app .ie-doc p {
+  margin: 10px 0;
+}
+
+.w98-app .ie-doc :is(ul, ol) {
+  margin: 6px 0 10px;
+  padding-left: 40px;
+  list-style: disc;
+}
+
+.w98-app .ie-doc ol {
+  list-style: decimal;
+}
+
+.w98-app .ie-doc li {
+  margin: 3px 0;
+}
+
+.w98-app .ie-doc ol li {
+  margin: 9px 0;
+}
+
+.w98-app .ie-doc hr {
+  height: 2px;
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid #808080;
+  border-bottom: 1px solid #dfdfdf;
+}
+
+.w98-app .ie-link {
+  display: inline;
+  padding: 0;
+  color: #0000ff;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  user-select: text;
+}
+
+.w98-app .ie-link:active {
+  color: #ff0000;
+}
+
+.w98-app .ie-small {
+  font-size: 0.8em;
+}
+
+.w98-app .ie-home {
+  min-height: 100%;
+  background: #fffff0;
+}
+
+.w98-app .ie-home h1 {
+  color: #000080;
+  font-size: 2.3em;
+  text-align: center;
+}
+
+.w98-app .ie-home h2 {
+  color: #800000;
+}
+
+.w98-app .ie-welcome {
+  color: #800080;
+  font-weight: bold;
+  text-align: center;
+}
+
+.w98-app .ie-welcome span {
+  color: #ff0000;
+  animation: ie-blink 1.1s steps(2, jump-none) infinite;
+}
+
+@keyframes ie-blink {
+  to { color: #ffa500; }
+}
+
+.w98-app .ie-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.w98-app .ie-search label {
+  font: inherit;
+}
+
+.w98-app .ie-search input {
+  width: 170px;
+  padding: 0 3px;
+}
+
+.w98-app .ie-construction {
+  margin: 16px 0 12px;
+  text-align: center;
+}
+
+.w98-app .ie-construction span {
+  display: inline-block;
+  padding: 3px 12px;
+  background: #ffd400;
+  border: 5px solid;
+  border-image: repeating-linear-gradient(-45deg, #000000 0 7px, #ffd400 7px 14px) 5;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.75em;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.w98-app .ie-home .ie-small {
+  margin: 6px 0;
+  text-align: center;
+}
+
+.w98-app .ie-counter {
+  display: inline-block;
+  padding: 1px 3px 1px 5px;
+  color: #00ff00;
+  background: #000000;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.w98-app .ie-project-title span {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.3em;
+  border: 1px solid #000000;
+}
+
+.w98-app .ie-table {
+  margin: 10px 0;
+  border: 1px outset #808080;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.w98-app .ie-table :is(th, td) {
+  padding: 3px 8px;
+  border: 1px inset #808080;
+  text-align: left;
+  vertical-align: top;
+}
+
+.w98-app .ie-table th {
+  background: #e4e4e4;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.w98-app .ie-table td {
+  overflow-wrap: anywhere;
+}
+
+.w98-app .ie-pager {
+  text-align: center;
+}
+
+.w98-app .ie-pager > span {
+  color: #808080;
+}
+
+.w98-app .ie-notice {
+  max-width: 580px;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+.w98-app .ie[data-text="larger"] .ie-notice {
+  font-size: 14px;
+}
+
+.w98-app .ie-notice h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.6em;
+  font-weight: normal;
+}
+
+.w98-app .ie-notice .ie-small {
+  font-size: 11px;
+}
+
+.w98-app .ie-notice ul {
+  padding-left: 28px;
+}
+
+.w98-app .ie-notice a {
+  overflow-wrap: anywhere;
+}
+
+/* Status bar */
+.w98-app .ie-status {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.w98-app .ie-status .win-glyph {
+  width: 12px;
+  height: 12px;
+}
+
+.w98-app .ie-progress {
+  display: block;
+  height: 11px;
+}
+
+.w98-app .ie-progress[data-busy] {
+  background: repeating-linear-gradient(90deg, var(--dialog-blue) 0 6px, transparent 6px 8px);
+  animation: ie-progress 1.6s steps(10) infinite;
+}
+
+@keyframes ie-progress {
+  from { width: 8px; }
+  to { width: 88px; }
+}
+
+.w98-app .ie-form {
+  display: grid;
+  gap: 5px;
+}
+
+.w98-app .ie-form p {
+  margin-bottom: 4px;
+}
+
+.w98-app .ie-form input {
+  width: 100%;
+  padding: 0 3px;
+}
+
+/* --- Atlas ----------------------------------------------------------------- */
+.w98-app .atlas {
+  gap: 4px;
+  padding: 3px 2px 2px;
+}
+
+.w98-app .atlas-style {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 3px;
+}
+
+.w98-app .atlas-find {
+  display: flex;
+  width: 192px;
+  min-height: 0;
+  flex: none;
+  flex-direction: column;
+  gap: 3px;
+  overflow: auto;
+  padding: 0 2px 2px;
+}
+
+.w98-app .atlas-find h2 {
+  flex: none;
+  padding: 3px 5px;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--dialog-blue), var(--dialog-blue-light));
+  font-weight: bold;
+}
+
+.w98-app .atlas-find h3 {
+  flex: none;
+  margin-top: 5px;
+}
+
+.w98-app .atlas-find form {
+  display: grid;
+  flex: none;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.w98-app .atlas-find form > div {
+  display: flex;
+  gap: 4px;
+}
+
+.w98-app .atlas-find input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 3px;
+}
+
+.w98-app .atlas-find .win-button {
+  min-width: 46px;
+  padding: 2px 8px;
+}
+
+.w98-app .atlas-list {
+  min-height: 56px;
+  flex: 1 1 56px;
+  overflow: auto;
+}
+
+.w98-app .atlas-list button {
+  display: flex;
+  width: 100%;
+  min-height: 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px;
+  text-align: left;
+}
+
+.w98-app .atlas-list button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .atlas-list button[aria-current="true"] {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .atlas-none {
+  padding: 4px;
+  color: #404040;
+}
+
+.w98-app .atlas-map {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.w98-app .atlas-caption {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 3px;
+}
+
+.w98-app .atlas-caption b {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.w98-app .atlas-caption span {
+  min-width: 0;
+  overflow: hidden;
+  color: #404040;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .atlas-frame {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.w98-app .atlas-frame iframe {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border: 0;
+}
+
+.w98-app .atlas-credit {
+  flex: none;
+  padding: 1px 3px;
+}
+
+@container (max-width: 500px) {
+  .w98-app .atlas {
+    flex-direction: column;
+  }
+
+  .w98-app .atlas-find {
+    width: auto;
+    max-height: 44%;
+  }
+}
+
+/* --- Weather --------------------------------------------------------------- */
+.w98-app .wxw {
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 8px;
+}
+
+.w98-app .wxw-city {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.w98-app .wxw-city select {
+  min-width: 120px;
+  flex: 1;
+}
+
+.w98-app .wxw-city .win-button {
+  min-width: 62px;
+}
+
+.w98-app .wxw-tabs {
+  min-height: 250px;
+  flex: 1;
+}
+
+.w98-app .wxw-tabs .win-tabs-panel {
+  overflow: auto;
+}
+
+.w98-app .wxw-today {
+  display: grid;
+  gap: 8px;
+}
+
+.w98-app .wxw-now > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.w98-app .wxw-now p {
+  display: grid;
+  min-width: 130px;
+  flex: 1;
+  gap: 2px;
+}
+
+.w98-app .wxw-now b {
+  font-weight: bold;
+}
+
+.w98-app .wxw-sky {
+  display: block;
+  flex: none;
+}
+
+.w98-app .wxw .wxw-lcd {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 7px 8px;
+  background: #000000;
+}
+
+.w98-app .wxw-lcd > span {
+  color: #3cff7a;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.w98-app .wxw-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+.w98-app .wxw-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.w98-app .wxw-facts dd {
+  text-align: right;
+}
+
+.w98-app .wxw-next {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  text-align: center;
+}
+
+.w98-app .wxw-next li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.w98-app .wxw-days {
+  display: grid;
+  height: 100%;
+  min-height: 160px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.w98-app .wxw-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 2px;
+  text-align: center;
+}
+
+.w98-app .wxw-days li + li {
+  border-left: 1px solid var(--surface);
+}
+
+.w98-app .wxw-days b {
+  font-weight: bold;
+}
+
+.w98-app .wxw-high {
+  color: #c00000;
+}
+
+.w98-app .wxw-low {
+  color: #000080;
+}
+
+.w98-app .wxw-wait {
+  padding: 24px 8px;
+  text-align: center;
+}
+
+.w98-app .wxw-find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.w98-app .wxw-find input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 3px;
+}
+
+.w98-app .wxw-find .win-button {
+  min-width: 52px;
+}
+
+@container (max-width: 370px) {
+  .w98-app .wxw-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Stock Ticker ---------------------------------------------------------- */
+.w98-app .tk {
+  flex-direction: column;
+  gap: 4px;
+  padding: 3px 3px 2px;
+}
+
+.w98-app .tk-list {
+  display: flex;
+  min-height: 76px;
+  flex: 0 1 128px;
+}
+
+.w98-app .tk-trend {
+  display: block;
+  flex: none;
+}
+
+.w98-app .tk-up {
+  color: #008000;
+}
+
+.w98-app .tk-down {
+  color: #c00000;
+}
+
+.w98-app .tk-detail {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 2px 3px;
+  padding: 4px 8px 8px;
+}
+
+.w98-app .tk-facts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-bottom: 6px;
+}
+
+.w98-app .tk-facts > div {
+  display: flex;
+  gap: 4px;
+}
+
+.w98-app .tk-facts dd {
+  font-weight: bold;
+}
+
+/* The classic chart: a green line on black with a dotted grid. */
+.w98-app .tk .tk-chart {
+  display: flex;
+  min-height: 96px;
+  flex: 1;
+  flex-direction: column;
+  padding: 2px;
+  color: #00c000;
+  background: #000000;
+}
+
+.w98-app .tk-plot {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  margin: 10px 10px 0 42px;
+  cursor: crosshair;
+}
+
+.w98-app .tk-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.w98-app .tk-plot line {
+  stroke: #007000;
+  stroke-dasharray: 1 2;
+  stroke-width: 1;
+}
+
+.w98-app .tk-plot polyline {
+  fill: none;
+  stroke: #00ff00;
+  stroke-width: 1;
+}
+
+.w98-app .tk-y {
+  position: absolute;
+  right: calc(100% + 5px);
+  translate: 0 -50%;
+}
+
+.w98-app .tk-title {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  padding: 0 3px;
+  color: #ffff00;
+  background: #000000;
+}
+
+.w98-app .tk-x {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  margin: 4px 10px 2px 42px;
+}
+
+.w98-app .tk .tk-tape {
+  height: 20px;
+  flex: none;
+  overflow: hidden;
+  color: #ffffff;
+  background: #000000;
+  white-space: nowrap;
+}
+
+.w98-app .tk-tape > div {
+  display: inline-flex;
+  padding-top: 2px;
+  animation: tk-run 24s linear infinite;
+}
+
+.w98-app .tk-tape:hover > div {
+  animation-play-state: paused;
+}
+
+.w98-app .tk-tape > div > span {
+  padding-right: 30px;
+}
+
+.w98-app .tk-tape b {
+  color: #ffff00;
+  font-weight: bold;
+}
+
+.w98-app .tk-tape .tk-up {
+  color: #00ff00;
+}
+
+.w98-app .tk-tape .tk-down {
+  color: #ff5050;
+}
+
+@keyframes tk-run {
+  to { transform: translateX(-50%); }
+}
+
+.w98-app .tk-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w98-app .ie-throbber[data-busy] .ie-orbit,
+  .w98-app .ie-welcome span,
+  .w98-app .ie-progress[data-busy],
+  .w98-app .tk-tape > div {
+    animation: none;
+  }
+}
