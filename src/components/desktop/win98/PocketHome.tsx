@@ -1,7 +1,7 @@
 "use client";
 
 import { Sparkle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { profile } from "@/data/content";
 import { libraryAppIds } from "../appCatalog";
 import { APPS } from "../apps";
@@ -25,6 +25,14 @@ export function PocketHome() {
   const { state, dispatch, openApp, closeApp } = useDesktop();
   const switchOs = useSwitchOs();
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   const now = useNowSeconds();
   const date = now === null ? null : new Date(now * 1000);
 

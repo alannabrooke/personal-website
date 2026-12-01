@@ -130,8 +130,8 @@ export function Launchpad() {
   return (
     <div
       role="dialog"
-      aria-modal="true"
-      aria-label="Apps"
+      aria-modal={windowed ? undefined : true}
+      aria-label={win98 ? "Programs" : "Apps"}
       data-leaving={leaving}
       className={cx("launchpad", windowed && "win-programs")}
       style={windowed ? { left: frame.x, top: frame.y, width: frame.w, height: frame.h } : undefined}

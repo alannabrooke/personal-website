@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { flushSync } from "react-dom";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
+import type { Wipe } from "./osWipe";
 import { MENU_BAR_H, DOCK_SPACE } from "./types";
 
 export type Os = "mac" | "win98";
@@ -45,8 +46,13 @@ async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => 
   switching = true;
   const smooth = to === "mac";
   const { duration, band } = EFFECT[to];
-  const { createWipe } = await import("./osWipe");
-  const wipe = createWipe(origin, to, band);
+  let wipe: Wipe | null = null;
+  try {
+    const { createWipe } = await import("./osWipe");
+    wipe = createWipe(origin, to, band);
+  } catch {
+    // The reveal still runs without the WebGL edge.
+  }
   root.classList.add("os-switching");
   if (smooth) {
     // The soft edge is a CSS mask that reads these (see globals.css).
@@ -77,7 +83,7 @@ async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => 
     })
     .catch(() => {});
 
-  transition.finished.finally(() => {
+  transition.finished.catch(() => {}).finally(() => {
     switching = false;
     wipe?.destroy();
     root.classList.remove("os-switching", "os-smooth");
