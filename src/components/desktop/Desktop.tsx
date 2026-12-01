@@ -14,12 +14,8 @@ import { MobileHome } from "./MobileHome";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import type { AppId } from "./types";
-import { PocketHome } from "./win98/PocketHome";
-import { Taskbar } from "./win98/Taskbar";
-import "@/styles/win98/98.css";
-import "@/styles/win98/desktop.css";
-import "@/styles/win98/apps.css";
-import "@/styles/win98/phone.css";
+import { useOsPending, useWin98 } from "./os";
+import { loadWin98 } from "./win98/loader";
 import { Window } from "./Window";
 
 export function Desktop() {
@@ -29,7 +25,19 @@ export function Desktop() {
   const desktopRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const mounted = useMounted();
-  const win98 = preferences.os === "win98";
+  const w98 = useWin98();
+  const win98 = w98 !== null;
+  const osPending = useOsPending();
+
+  // A saved Windows mode downloads its code at start-up. The boot script in layout.tsx keeps
+  // the lock screen blank until then; release it once the wait is over either way.
+  useEffect(() => {
+    if (preferences.os === "win98") loadWin98().catch(() => {});
+  }, [preferences.os]);
+  useEffect(() => {
+    // Not during hydration, when the saved mode has not been read yet.
+    if (mounted && !osPending) delete document.documentElement.dataset.osBoot;
+  }, [mounted, osPending]);
   const desktopAvailable = state.power === "on" && !state.locked;
 
   useEffect(() => {
@@ -65,10 +73,10 @@ export function Desktop() {
           }
         }}
       >
-        {isMobile ? (win98 ? <PocketHome /> : <MobileHome />) : win98 ? <>
+        {isMobile ? (w98 ? <w98.PocketHome /> : <MobileHome />) : w98 ? <>
           <MenuBar />
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
-          <Taskbar />
+          <w98.Taskbar />
         </> : <>
           <MenuBar />
           <DesktopWidgets />

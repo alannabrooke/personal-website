@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { customIcons, type IconName } from "@/data/content";
 import { cx } from "@/lib/cx";
-import { useOs } from "./os";
-import { PixelIcon, type PixelIconName } from "./win98/icons";
+import { useWin98 } from "./os";
+import type { PixelIconName } from "./win98/icons";
 
 const WIN98_ICONS: Partial<Record<IconName, PixelIconName>> = {
   finder: "computer",
@@ -19,8 +19,8 @@ const WIN98_ICONS: Partial<Record<IconName, PixelIconName>> = {
 export function DockIcon({ name }: { name: IconName }) {
   const override = customIcons[name];
   const pixel = WIN98_ICONS[name];
-  const win98 = useOs() === "win98";
-  if (win98 && pixel) return <PixelIcon name={pixel} />;
+  const w98 = useWin98();
+  if (w98 && pixel) return <w98.PixelIcon name={pixel} />;
   const extension = name === "terminal" || name === "photos" || name === "mail" ? "svg" : "webp";
 
   return (
@@ -123,8 +123,8 @@ export function TrashIcon() {
 }
 
 export function AboutIcon() {
-  const win98 = useOs() === "win98";
-  if (win98) return <PixelIcon name="about" />;
+  const w98 = useWin98();
+  if (w98) return <w98.PixelIcon name="about" />;
   return (
     <Tile from="#a59aff" to="#a964ae">
       <path d={SPARKLE} transform="translate(51 52) scale(3.25)" fill="#673d90" opacity=".34" />
@@ -137,8 +137,8 @@ export function AboutIcon() {
 /** A tinted folder used on the desktop, in Finder and in search. Close to square, like a Mac folder. */
 export function FolderIcon({ color = "#5aa9f6" }: { color?: string }) {
   const id = useIds();
-  const win98 = useOs() === "win98";
-  if (win98) return <PixelIcon name="folder" />;
+  const w98 = useWin98();
+  if (w98) return <w98.PixelIcon name="folder" />;
   const back = "M7.5 9Q7.5 4.5 12 4.5H21.5Q24 4.5 25.6 6.4L27.6 9H48Q52.5 9 52.5 13.5V36H7.5Z";
   const front = "M5.5 20Q5.5 16 9.5 16H50.5Q54.5 16 54.5 20V48Q54.5 53 49.5 53H10.5Q5.5 53 5.5 48Z";
   return (
@@ -169,8 +169,8 @@ export function FolderIcon({ color = "#5aa9f6" }: { color?: string }) {
 /** A desktop document with a folded corner and a file type. */
 export function DocumentIcon({ label, accent = "#e5484d" }: { label: string; accent?: string }) {
   const id = useIds();
-  const win98 = useOs() === "win98";
-  if (win98) return <PixelIcon name="document" accent={accent} />;
+  const w98 = useWin98();
+  if (w98) return <w98.PixelIcon name="document" accent={accent} />;
   return (
     <svg aria-hidden="true" viewBox="0 0 52 64" className="size-full overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
       <defs>

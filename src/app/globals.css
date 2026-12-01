@@ -192,6 +192,19 @@ textarea {
   display: none;
 }
 
+/* Set by the boot script in layout.tsx while a saved Windows mode is still downloading. */
+html[data-os-boot="win98"] .lock-screen {
+  background: #008080;
+}
+
+html[data-os-boot="win98"] .lock-screen::before {
+  display: none;
+}
+
+html[data-os-boot="win98"] .lock-screen > * {
+  visibility: hidden;
+}
+
 /* Mac <-> Windows switch: the new desktop is revealed by a growing circle (os.ts)
    while the WebGL canvas (osWipe.ts) stays live on top of both snapshots. */
 .os-wipe {

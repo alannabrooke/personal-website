@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { flushSync } from "react-dom";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import type { Wipe } from "./osWipe";
+import { loadWin98, useWin98Bundle } from "./win98/loader";
 import { MENU_BAR_H, DOCK_SPACE } from "./types";
 
 export type Os = "mac" | "win98";
@@ -15,8 +16,21 @@ export const osInsets = (os: Os) => (os === "win98" ? { top: MENU_BAR_H, bottom:
 
 /** Which desktop is showing. Phones follow it too, with a handheld layout for each. */
 export function useOs(): Os {
+  return useWin98() ? "win98" : "mac";
+}
+
+/** The Windows code and components while Windows mode is showing, otherwise null. */
+export function useWin98() {
   const [preferences] = useDesktopPreferences();
-  return preferences.os === "win98" ? "win98" : "mac";
+  const { bundle } = useWin98Bundle();
+  return preferences.os === "win98" ? bundle : null;
+}
+
+/** True while Windows mode is saved but its code is still downloading. Mac shows meanwhile. */
+export function useOsPending() {
+  const [preferences] = useDesktopPreferences();
+  const { bundle, failed } = useWin98Bundle();
+  return preferences.os === "win98" && !bundle && !failed;
 }
 
 /** Going to Windows is a quick pixel dissolve; going to Mac is a slower, soft wave. */
@@ -36,14 +50,24 @@ let switching = false;
  */
 async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => void) {
   if (switching) return;
+  switching = true;
+  if (to === "win98") {
+    // The Windows desktop has to be downloaded before it can be shown.
+    try {
+      await loadWin98();
+    } catch {
+      switching = false;
+      return;
+    }
+  }
   const root = document.documentElement;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || typeof document.startViewTransition !== "function") {
     apply();
+    switching = false;
     return;
   }
 
-  switching = true;
   const smooth = to === "mac";
   const { duration, band } = EFFECT[to];
   let wipe: Wipe | null = null;
@@ -99,6 +123,8 @@ export function useSwitchOs() {
   return useCallback(
     (from?: Element | null) => {
       const to: Os = os === "win98" ? "mac" : "win98";
+      // Tells the boot script in layout.tsx not to hold the lock screen blank next time.
+      delete document.documentElement.dataset.osBoot;
       const rect = from?.getBoundingClientRect();
       const origin = rect
         ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }

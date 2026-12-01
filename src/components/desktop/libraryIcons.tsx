@@ -3,8 +3,7 @@ import { customIcons } from "@/data/content";
 import type { LibraryAppId } from "./appCatalog";
 import { useNowSeconds } from "./hooks";
 import { DockIcon } from "./icons";
-import { useOs } from "./os";
-import { PixelIcon } from "./win98/icons";
+import { useWin98 } from "./os";
 
 type LibraryIconId = LibraryAppId | "launchpad";
 /** `u` makes a gradient id unique to this icon instance. */
@@ -188,8 +187,8 @@ const tiles: Record<LibraryIconId, Tile> = {
 export function LibraryIcon({ id }: { id: LibraryIconId }) {
   const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { top, bottom, art } = tiles[id];
-  const win98 = useOs() === "win98";
-  if (win98) return <PixelIcon name={id === "launchpad" ? "programs" : id} />;
+  const w98 = useWin98();
+  if (w98) return <w98.PixelIcon name={id === "launchpad" ? "programs" : id} />;
   if (customIcons[id]) return <DockIcon name={id} />;
   return (
     <span aria-hidden="true" className="dock-icon-tile grid size-full place-items-center">
