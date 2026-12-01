@@ -1,10 +1,10 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { appCatalog, libraryAppIds, type LibraryAppId } from "./appCatalog";
-import type { AppDef } from "./apps";
+import type { AppDef, AppProps } from "./apps";
 import { LibraryIcon } from "./libraryIcons";
 
-const views: Record<LibraryAppId, ComponentType> = {
+const views: Record<LibraryAppId, ComponentType<AppProps>> = {
   safari: dynamic(() => import("@/components/apps/library/explore").then((module) => module.SafariApp)),
   maps: dynamic(() => import("@/components/apps/library/explore").then((module) => module.Maps)),
   weather: dynamic(() => import("@/components/apps/library/explore").then((module) => module.Weather)),
@@ -31,7 +31,7 @@ const views: Record<LibraryAppId, ComponentType> = {
 };
 
 /** The Windows program for each app, shown on the Windows desktop (see Window.tsx). */
-const winViews: Record<LibraryAppId, ComponentType> = {
+const winViews: Record<LibraryAppId, ComponentType<AppProps>> = {
   safari: dynamic(() => import("@/components/apps/win/explore").then((module) => module.InternetExplorer)),
   maps: dynamic(() => import("@/components/apps/win/explore").then((module) => module.Atlas)),
   weather: dynamic(() => import("@/components/apps/win/explore").then((module) => module.WeatherWin)),

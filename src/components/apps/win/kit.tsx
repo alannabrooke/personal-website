@@ -265,6 +265,12 @@ export function WinCheck({ label, radio, ...props }: Omit<React.InputHTMLAttribu
 
 /* --- Dialogs --------------------------------------------------------------- */
 
+/** Moves focus into a dialog as it opens: to the default button, unless something inside already took it. */
+function focusDialog(dialog: HTMLElement | null) {
+  if (!dialog || dialog.contains(document.activeElement)) return;
+  (dialog.querySelector<HTMLElement>(".win-dialog-buttons [data-default]") ?? dialog).focus();
+}
+
 /** A small window over the program (message boxes, Open, Properties). */
 export function WinDialog({ title, onClose, children, buttons, width = 320, icon }: {
   title: string;
@@ -278,8 +284,11 @@ export function WinDialog({ title, onClose, children, buttons, width = 320, icon
   return (
     <div className="win-dialog-layer" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
       <section
+        ref={focusDialog}
         role="dialog"
+        aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         className="win-dialog"
         style={{ width }}
         onKeyDown={(event) => {

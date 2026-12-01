@@ -461,6 +461,10 @@
   -webkit-font-smoothing: none;
 }
 
+.w98-app .win-dialog:focus {
+  outline: none;
+}
+
 .w98-app .win-dialog-title {
   display: flex;
   flex: none;
