@@ -9,11 +9,11 @@ import { useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties,
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { cx } from "@/lib/cx";
 import {
-  addressPage, allSymbols, canFrame, chartShape, clockText, comingDays, comingHours, compass, conditionText, findProject, homePage,
+  addressPage, allSymbols, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, findProject, frameSandbox, homePage,
   homePlace, mapLayers, pageAddress, pageName, placeCoordinates, placePayload, placeRegion, price, projectPage, projects, quoteOf, readingList,
-  seriesDate, signed, skyOf, stockRanges, stockSeries, timeText, useAtlas, useBrowser, useBrowserShelf, usePlaceSearch, useTodayKey,
+  seriesDate, signed, skyOf, stockRanges, stockSeries, timeText, useAtlas, useBrowser, useBrowserShelf, useFrameCheck, usePlaceSearch, useTodayKey,
   useWatchlist, useWeather, useWikipedia, uvText, windText, youtubeId,
-  type ForecastEntry, type MapLayer, type Page, type Place, type Quote, type Sky, type StockRange, type WikiState,
+  type ForecastEntry, type FrameState, type MapLayer, type Page, type Place, type Quote, type Sky, type StockRange, type WikiState,
 } from "./explore-data";
 
 /** A square toolbar button that only shows a picture. */
@@ -137,7 +137,10 @@ function ProjectPage({ id, open }: { id: string; open: Open }) {
         {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
       </ul>
       {project.href && (
-        <a className="sf-cta" href={project.href} target="_blank" rel="noopener noreferrer">Open Website <ArrowUpRight aria-hidden="true" /></a>
+        <p className="sf-actions">
+          <button type="button" className="sf-cta" onClick={(event) => open(addressPage(project.href ?? ""), event)}>Visit Website <ChevronRight aria-hidden="true" /></button>
+          <a className="sf-link" href={project.href} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        </p>
       )}
       <nav className="sf-pager" aria-label="More projects">
         {previous ? <button type="button" onClick={(event) => open(projectPage(previous), event)}><ChevronLeft aria-hidden="true" /><span><small>Previous</small>{previous.name}</span></button> : <span />}
@@ -191,16 +194,23 @@ function WikiPage({ page, wiki, open }: { page: Extract<Page, { kind: "search" |
   );
 }
 
-function WebPage({ url }: { url: string }) {
+function WebPage({ url, frame, onLoad }: { url: string; frame: FrameState; onLoad: () => void }) {
   const video = youtubeId(url);
   const host = pageName({ kind: "web", url });
   if (video) return <iframe title="YouTube player" className="h-full min-h-56 w-full border-0" src={`https://www.youtube-nocookie.com/embed/${video}`} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
-  if (canFrame(url)) return <iframe title={host} className="h-full w-full border-0 bg-white" src={url} referrerPolicy="no-referrer" />;
+  if (frame.status === "frame") return <iframe title={host} className="h-full w-full border-0 bg-white" src={frame.src} sandbox={frameSandbox} referrerPolicy="no-referrer" onLoad={onLoad} />;
+  if (frame.status !== "blocked") return (
+    <div className="sf-doc" role="status" aria-label={`Opening ${host}`}>
+      <div className="sf-skeleton" style={{ width: "55%", height: 30 }} />
+      {[92, 100, 96, 70].map((width, index) => <div key={index} className="sf-skeleton" style={{ width: `${width}%` }} />)}
+    </div>
+  );
+  const refused = frame.reason === "refused";
   return (
     <div className="sf-blocked">
       <span className="sf-blocked-icon"><Compass aria-hidden="true" /></span>
-      <h2>{host}</h2>
-      <p>This site opens in a new tab. Most websites do not allow being shown inside another page.</p>
+      <h2>{refused ? host : `Safari can’t open ${host}`}</h2>
+      <p>{refused ? "This site does not allow being shown inside another page, so it opens in a new tab." : "The site did not respond. Check the address, or try it in a new tab."}</p>
       <a className="sf-cta" href={url} target="_blank" rel="noopener noreferrer">Open {host} <ArrowUpRight aria-hidden="true" /></a>
     </div>
   );
@@ -246,7 +256,11 @@ export function SafariApp({ payload }: { payload?: string }) {
   const [sidebar, setSidebar] = useState(false);
   const { page } = browser;
   const wiki = useWikipedia(page, browser.loadKey);
-  const loading = wiki.status === "loading";
+  const frame = useFrameCheck(page, browser.loadKey);
+  // The load a framed site has finished, so the address bar keeps its progress bar until the site appears.
+  const [arrived, setArrived] = useState("");
+  const loading = wiki.status === "loading" || frame.status === "checking" || (frame.status === "frame" && arrived !== browser.loadKey);
+  const outside = externalHref(page);
   const favorite = shelf.isFavorite(page);
   const address = page.kind === "home" ? "" : pageAddress(page);
   // At rest the field shows only the site, the way Safari does. Focus shows the whole address.
@@ -295,6 +309,7 @@ export function SafariApp({ payload }: { payload?: string }) {
       <Star aria-hidden="true" fill={favorite ? "currentColor" : "none"} />
     </IconButton>
   );
+  const leaveSite = outside && <a className="ex-icon" href={outside} target="_blank" rel="noopener noreferrer" aria-label="Open this page in a new browser tab" title="Open in a new browser tab"><ArrowUpRight aria-hidden="true" /></a>;
   const newTab = <IconButton label="New tab" onClick={leave(() => browser.newTab())}><Plus aria-hidden="true" /></IconButton>;
   const tabStrip = browser.tabs.length > 1 && (
     <div role="tablist" aria-label="Tabs" className="sf-tabs">
@@ -319,7 +334,7 @@ export function SafariApp({ payload }: { payload?: string }) {
         <div data-drag-region className="sf-toolbar">
           <div className="sf-toolbar-side">{bookmarks}{back}{forward}</div>
           {field}
-          <div className="sf-toolbar-side sf-toolbar-end">{star}{newTab}</div>
+          <div className="sf-toolbar-side sf-toolbar-end">{leaveSite}{star}{newTab}</div>
         </div>
       )}
       {!isMobile && tabStrip}
@@ -329,7 +344,7 @@ export function SafariApp({ payload }: { payload?: string }) {
           {page.kind === "home" ? <StartPage shelf={shelf} open={open} />
             : page.kind === "favorites" ? <div className="sf-start"><section aria-labelledby="sf-favorites"><h2 id="sf-favorites">Favorites</h2><FavoriteGrid shelf={shelf} open={open} /></section></div>
             : page.kind === "project" ? <ProjectPage id={page.id} open={open} />
-            : page.kind === "web" ? <WebPage url={page.url} />
+            : page.kind === "web" ? <WebPage url={page.url} frame={frame} onLoad={() => setArrived(browser.loadKey)} />
             : <WikiPage page={page} wiki={wiki} open={open} />}
         </div>
       </div>
@@ -337,7 +352,7 @@ export function SafariApp({ payload }: { payload?: string }) {
         <div className="sf-phone-bar">
           {tabStrip}
           {field}
-          <div aria-label="Browser controls" className="sf-phone-controls">{back}{forward}{star}{bookmarks}{newTab}</div>
+          <div aria-label="Browser controls" className="sf-phone-controls">{back}{forward}{star}{bookmarks}{leaveSite}{newTab}</div>
         </div>
       )}
     </div>

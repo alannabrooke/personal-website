@@ -22,11 +22,13 @@
     stroke-width: 1.9;
   }
 
-  .ex-icon:enabled:hover {
+  .ex-icon:enabled:hover,
+  a.ex-icon:hover {
     background: rgb(0 0 0 / 0.06);
   }
 
-  .ex-icon:enabled:active {
+  .ex-icon:enabled:active,
+  a.ex-icon:active {
     background: rgb(0 0 0 / 0.12);
   }
 
@@ -689,6 +691,24 @@
 
   .sf-cta:hover {
     background: #0a6fe0;
+  }
+
+  /* A main button with a quieter link beside it. */
+  .sf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin-top: 20px;
+    font-size: 13px;
+  }
+
+  .sf-actions .sf-cta {
+    margin-top: 0;
+  }
+
+  .sf-actions .sf-link:hover {
+    text-decoration: underline;
   }
 
   .sf-cta svg {

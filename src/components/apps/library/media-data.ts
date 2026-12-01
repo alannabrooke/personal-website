@@ -536,7 +536,7 @@ const blurbs: Record<string, string> = {
   preview: "Open the résumé and other documents.",
   photos: "Look through the photo library.",
   terminal: "Explore the site by typing commands.",
-  safari: "A small browser with bookmarks and Wikipedia search.",
+  safari: "A browser that opens real websites, with bookmarks and Wikipedia search.",
   maps: "Find cities and places on a map.",
   weather: "Current conditions and the forecast for any city.",
   stocks: "A watchlist with charts, drawn from sample data.",

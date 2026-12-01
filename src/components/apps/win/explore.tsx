@@ -12,11 +12,11 @@ import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { githubLink, linkedinLink, profile } from "@/data/content";
 import {
-  addressPage, canFrame, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, homePage, isInternal,
+  addressPage, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, frameSandbox, homePage, isInternal,
   mapLayers, pageAddress, pageName, placeLatitude, placeLongitude, placeName, placePayload, placeRegion, price, projectPage, projects, quoteOf,
   seriesDate, signed, skyOf, stockRanges, stockSeries, timeText, useAtlas, useBrowser, useBrowserShelf, usePlaceSearch, useTodayKey, useWatchlist,
-  useWeather, useWikipedia, uvText, windText, youtubeId,
-  type Page, type Place, type PlaceSearch, type Quote, type StockRange, type WikiState,
+  useFrameCheck, useWeather, useWikipedia, uvText, windText, youtubeId,
+  type FrameState, type Page, type Place, type PlaceSearch, type Quote, type StockRange, type WikiState,
 } from "../library/explore-data";
 import { useLibraryStorage } from "../library/storage";
 import {
@@ -117,11 +117,11 @@ function ProjectDoc({ id, nav }: { id: string; nav: Nav }) {
           <tr><th scope="row">Role</th><td>{project.role}</td></tr>
           <tr><th scope="row">Year</th><td>{project.year}</td></tr>
           <tr><th scope="row">Made with</th><td>{project.tags.join(", ")}</td></tr>
-          <tr><th scope="row">Web site</th><td>{project.href ? <OutLink href={project.href} nav={nav}>{project.href}</OutLink> : "Not on the Web yet"}</td></tr>
+          <tr><th scope="row">Web site</th><td>{project.href ? <PageLink to={addressPage(project.href)} nav={nav}>{project.href}</PageLink> : "Not on the Web yet"}</td></tr>
         </tbody>
       </table>
       <p>{project.description}</p>
-      {project.href && <p><b><OutLink href={project.href} nav={nav}>Open the {project.name} Web site</OutLink></b> (in a new window)</p>}
+      {project.href && <p><b><PageLink to={addressPage(project.href)} nav={nav}>Visit the {project.name} Web site</PageLink></b> (or <OutLink href={project.href} nav={nav}>open it in a new window</OutLink>)</p>}
       <hr />
       <p className="ie-pager">
         [ {previous ? <PageLink to={projectPage(previous)} nav={nav}>&lt;&lt; {previous.name}</PageLink> : <span>&lt;&lt; Previous</span>}
@@ -200,11 +200,27 @@ function WikiDoc({ page, wiki, nav }: { page: Extract<Page, { kind: "search" | "
   );
 }
 
-function WebDoc({ url, nav }: { url: string; nav: Nav }) {
+function WebDoc({ url, frame, nav, onLoad }: { url: string; frame: FrameState; nav: Nav; onLoad: () => void }) {
   const video = youtubeId(url);
   const host = pageName({ kind: "web", url });
   if (video) return <iframe title="YouTube player" className="ie-frame" src={`https://www.youtube-nocookie.com/embed/${video}`} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
-  if (canFrame(url)) return <iframe title={host} className="ie-frame" src={url} referrerPolicy="no-referrer" />;
+  if (frame.status === "frame") return <iframe title={host} className="ie-frame" src={frame.src} sandbox={frameSandbox} referrerPolicy="no-referrer" onLoad={onLoad} />;
+  if (frame.status === "idle") return (
+    <NoticeDoc title="Action canceled">
+      <p>You stopped this page before it finished loading.</p>
+      <ul><li>Click the Refresh button to try again.</li></ul>
+    </NoticeDoc>
+  );
+  if (frame.status === "checking") return <div className="ie-doc" role="status" aria-label="Opening page" />;
+  if (frame.reason === "unreachable") return (
+    <NoticeDoc title="The page cannot be displayed">
+      <p><b>{host}</b> did not respond. The address may be wrong, or the site may be having problems.</p>
+      <ul>
+        <li>Check the address, then click the Refresh button.</li>
+        <li>Try it in a new window: <OutLink href={url} nav={nav}>{url}</OutLink></li>
+      </ul>
+    </NoticeDoc>
+  );
   return (
     <NoticeDoc title="This page opens in a new window">
       <p><b>{host}</b> does not allow itself to be shown inside another page, so Internet Explorer cannot display it here.</p>
@@ -248,7 +264,10 @@ export function InternetExplorer({ payload }: { payload?: string }) {
   const { page } = browser;
   const halted = stopped === browser.loadKey;
   const wiki = useWikipedia(page, browser.loadKey, !halted);
-  const loading = wiki.status === "loading";
+  const frame = useFrameCheck(page, browser.loadKey, !halted);
+  // The load a framed site has finished, so the throbber keeps turning until the site appears.
+  const [arrived, setArrived] = useState("");
+  const loading = wiki.status === "loading" || frame.status === "checking" || (frame.status === "frame" && arrived !== browser.loadKey);
   const address = pageAddress(page);
   const outside = externalHref(page);
   const title = page.kind === "home" ? "Alanna's Home Page" : page.kind === "article" ? `${page.title} - Wikipedia` : page.kind === "search" ? `Search results for ${page.query}` : page.kind === "favorites" ? "My Favorite Places" : pageName(page);
@@ -462,7 +481,7 @@ export function InternetExplorer({ payload }: { payload?: string }) {
             {page.kind === "home" ? <HomePage nav={nav} visits={visits} onGuestbook={() => openApp("mail")} />
               : page.kind === "favorites" ? <FavoritesDoc nav={nav} shelf={shelf} />
               : page.kind === "project" ? <ProjectDoc id={page.id} nav={nav} />
-              : page.kind === "web" ? <WebDoc url={page.url} nav={nav} />
+              : page.kind === "web" ? <WebDoc url={page.url} frame={frame} nav={nav} onLoad={() => setArrived(browser.loadKey)} />
               : <WikiDoc page={page} wiki={wiki} nav={nav} />}
           </div>
         </div>
