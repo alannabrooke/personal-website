@@ -1,0 +1,925 @@
+/**
+ * Styles for the Windows media programs (src/components/apps/win/media.tsx):
+ * Video Call, Sound Recorder, Media Player, Radio, TV, Bookshelf and the
+ * Software Catalog. They build on kit.css.
+ */
+
+/* --- Shared pieces ------------------------------------------------------- */
+.w98-app .wm-inline {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.w98-app .wm-hint {
+  color: #404040;
+}
+
+.w98-app .win-button.wm-narrow {
+  min-width: 0;
+  padding-inline: 8px;
+}
+
+.w98-app .wm-pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.w98-app .wm-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+}
+
+.w98-app .wm-facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A black screen in a sunken frame. */
+.w98-app .wm-well {
+  display: block;
+  padding: 2px;
+  background: #000000;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .wm-scope {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* The trackbar: a thin groove with a pointed thumb. */
+.w98-app .wm-slider {
+  height: 22px;
+  min-width: 48px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+}
+
+.w98-app .wm-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  box-sizing: border-box;
+  background: #000000;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  box-shadow: 1px 0 0 #ffffff, 1px 1px 0 #ffffff, 0 1px 0 #ffffff, -1px 0 0 #a9a9a9, -1px -1px 0 #a9a9a9, 0 -1px 0 #a9a9a9, -1px 1px 0 #ffffff, 1px -1px #a9a9a9;
+}
+
+.w98-app .wm-slider::-moz-range-track {
+  height: 2px;
+  box-sizing: border-box;
+  background: #000000;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  box-shadow: 1px 0 0 #ffffff, 1px 1px 0 #ffffff, 0 1px 0 #ffffff, -1px 0 0 #a9a9a9, -1px -1px 0 #a9a9a9, 0 -1px 0 #a9a9a9, -1px 1px 0 #ffffff, 1px -1px #a9a9a9;
+}
+
+.w98-app .wm-slider::-webkit-slider-thumb {
+  width: 11px;
+  height: 21px;
+  appearance: none;
+  background: url("./icon/indicator-horizontal.svg");
+  border: 0;
+  transform: translateY(-8px);
+}
+
+.w98-app .wm-slider::-moz-range-thumb {
+  width: 11px;
+  height: 21px;
+  background: url("./icon/indicator-horizontal.svg");
+  border: 0;
+  border-radius: 0;
+  transform: translateY(2px);
+}
+
+.w98-app .wm-slider:disabled::-webkit-slider-thumb {
+  filter: contrast(0.5) brightness(1.25);
+}
+
+.w98-app .wm-slider:disabled::-moz-range-thumb {
+  filter: contrast(0.5) brightness(1.25);
+}
+
+.w98-app .wm-slider:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: 0;
+}
+
+/* --- Video Call ---------------------------------------------------------- */
+.w98-app .wm-callbar,
+.w98-app .wm-audio {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--button-shadow);
+  box-shadow: 0 1px 0 var(--button-highlight);
+}
+
+.w98-app .wm-callbar input {
+  min-width: 80px;
+  flex: 1;
+  padding: 2px 4px;
+}
+
+.w98-app .wm-audio .wm-slider {
+  width: 96px;
+  flex: 0 1 96px;
+}
+
+.w98-app .wm-meter {
+  display: inline-flex;
+  height: 14px;
+  align-items: stretch;
+  gap: 1px;
+  margin-right: 10px;
+  padding: 2px;
+  background: #000000;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .wm-meter i {
+  width: 4px;
+  background: #003c00;
+}
+
+.w98-app .wm-meter i[data-hot] {
+  background: #4a0000;
+}
+
+.w98-app .wm-meter i[data-on] {
+  background: #00e000;
+}
+
+.w98-app .wm-meter i[data-on][data-hot] {
+  background: #ff2a2a;
+}
+
+.w98-app .wm-vc {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  gap: 8px;
+  padding: 8px;
+}
+
+.w98-app .wm-vc-video {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 54%;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.w98-app .wm-screen {
+  position: relative;
+  display: grid;
+  min-height: 90px;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  background: #000000;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .wm-screen video {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  object-fit: contain;
+}
+
+.w98-app .wm-screen p {
+  padding: 8px;
+  color: #c0c0c0;
+  text-align: center;
+}
+
+.w98-app .wm-vc-buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.w98-app .wm-vc-people {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 46%;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 5px;
+}
+
+/* --- Sound Recorder ------------------------------------------------------ */
+.w98-app .wm-sr-deck {
+  display: grid;
+  width: min(100%, 330px);
+  flex: none;
+  gap: 6px;
+  margin: 0 auto;
+  padding: 12px 10px 10px;
+}
+
+.w98-app .wm-sr-top {
+  display: grid;
+  grid-template-columns: 1fr 140px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.w98-app .wm-sr-top p:last-child {
+  text-align: left;
+}
+
+.w98-app .wm-sr-top b {
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.w98-app .wm-sr-top .wm-well {
+  height: 40px;
+}
+
+.w98-app .wm-sr-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.w98-app .wm-sr-buttons .win-button {
+  min-width: 0;
+  min-height: 24px;
+}
+
+.w98-app .wm-sr-buttons .win-button:disabled .win-glyph {
+  filter: grayscale(1) contrast(0.3) brightness(1.4);
+}
+
+.w98-app .wm-sr-list {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--button-shadow);
+  box-shadow: inset 0 1px 0 var(--button-highlight);
+}
+
+/* --- Media Player -------------------------------------------------------- */
+.w98-app .wm-mp-main {
+  display: flex;
+  min-height: 0;
+  flex: 1.2 1 190px;
+  flex-direction: column;
+  padding: 3px 3px 0;
+}
+
+.w98-app .wm-mp-video {
+  display: grid;
+  min-height: 60px;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  padding: 2px;
+  background: #000000;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .wm-mp-video .wm-scope {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: 280 / 96;
+  object-fit: contain;
+}
+
+.w98-app .wm-mp-art {
+  display: flex;
+  height: calc(100% - 8px);
+  aspect-ratio: 1.6;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.w98-app .wm-mp-art .win-glyph {
+  filter: invert(1);
+}
+
+.w98-app .wm-mp-seek {
+  flex: none;
+  margin: 2px 6px 0;
+}
+
+.w98-app .wm-mp-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px 2px;
+}
+
+.w98-app .wm-mp-volume {
+  width: 74px;
+  margin-left: 4px;
+}
+
+.w98-app .wm-mp-info {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto 1fr;
+  background: #000000;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+  padding: 2px;
+}
+
+.w98-app .wm-mp-info dt {
+  padding: 1px 8px 1px 6px;
+  color: #c0c0c0;
+  background: #2b2b2b;
+  text-align: right;
+}
+
+.w98-app .wm-mp-info dd {
+  overflow: hidden;
+  padding: 1px 6px;
+  color: #ffffff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .wm-mp-list {
+  display: flex;
+  min-height: 60px;
+  flex: 1 1 110px;
+  padding: 3px 3px 0;
+}
+
+/* --- Radio --------------------------------------------------------------- */
+.w98-app .wm-lcd {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  margin: 8px 8px 0;
+  padding: 7px 10px 6px;
+  color: #3dff5a;
+  background: #031403;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+  font-family: "Lucida Console", "Courier New", monospace;
+  -webkit-font-smoothing: none;
+}
+
+.w98-app .wm-lcd > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.w98-app .wm-lcd b {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.w98-app .wm-lcd > div span {
+  flex: none;
+  font-size: 11px;
+}
+
+.w98-app .wm-lcd p {
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.w98-app .wm-lcd p span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: wm-marquee 24s linear infinite;
+}
+
+@keyframes wm-marquee {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w98-app .wm-lcd p {
+    text-overflow: ellipsis;
+  }
+
+  .w98-app .wm-lcd p span {
+    display: inline;
+    padding-left: 0;
+    animation: none;
+  }
+}
+
+.w98-app .wm-presets {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px 0;
+}
+
+.w98-app .wm-presets > span {
+  margin-right: 4px;
+}
+
+.w98-app .wm-presets .win-button {
+  width: 30px;
+  padding-inline: 0;
+}
+
+.w98-app .wm-presets .win-button[aria-pressed="true"] {
+  background: repeating-conic-gradient(#ffffff 0% 25%, var(--surface) 0% 50%) 0 0 / 2px 2px;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+  font-weight: bold;
+}
+
+.w98-app .wm-radio-panes {
+  display: flex;
+  min-height: 70px;
+  flex: 1;
+  gap: 8px;
+  padding: 8px;
+}
+
+.w98-app .wm-radio-player {
+  flex: none;
+  margin: 0 8px 8px;
+}
+
+.w98-app .wm-radio-player iframe {
+  display: block;
+  width: 100%;
+  height: 170px;
+  border: 0;
+}
+
+/* --- TV ------------------------------------------------------------------ */
+.w98-app .wm-tv {
+  background: #000000;
+}
+
+.w98-app .wm-tv-video {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  background: #000000;
+  object-fit: contain;
+}
+
+.w98-app .wm-guide {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 2px;
+  color: #ffffff;
+  background: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.w98-app .wm-guide-times,
+.w98-app .wm-guide-row {
+  display: grid;
+  min-width: 480px;
+  flex: none;
+  grid-template-columns: 62px repeat(4, minmax(100px, 1fr));
+  gap: 2px;
+}
+
+.w98-app .wm-guide-row {
+  min-height: 38px;
+  flex: 1 0 38px;
+  max-height: 58px;
+}
+
+.w98-app .wm-guide-times span {
+  padding: 3px 6px;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.w98-app .wm-guide-row > span {
+  display: grid;
+  align-content: center;
+  padding: 2px 6px;
+  color: #c0c0c0;
+  background: #2a2a2a;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.w98-app .wm-guide-row > span b {
+  color: #ffe600;
+  font-size: 15px;
+}
+
+.w98-app .wm-guide-row button {
+  overflow: hidden;
+  min-width: 0;
+  padding: 3px 7px;
+  color: #ffffff;
+  background: #000a6e;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.w98-app .wm-guide-row button:hover {
+  background: #00148f;
+}
+
+.w98-app .wm-guide-row button[aria-selected="true"] {
+  color: #000000;
+  background: #ffe600;
+}
+
+.w98-app .wm-guide-row button:focus-visible {
+  outline: 1px dotted #ffffff;
+  outline-offset: -3px;
+}
+
+.w98-app .wm-guide-row button[aria-selected="true"]:focus-visible {
+  outline-color: #000000;
+}
+
+.w98-app .wm-tv-viewer {
+  display: flex;
+  width: 196px;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 8px;
+  color: #ffffff;
+  background: #00053d;
+  border-left: 2px solid #000000;
+}
+
+.w98-app .wm-tv-preview {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  flex: none;
+  place-items: center;
+  background: radial-gradient(circle, #1a2a9a, #000426 75%);
+  border: 1px solid #5a6ad0;
+}
+
+.w98-app .wm-tv-viewer h2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.w98-app .wm-tv-when {
+  color: #ffe600;
+}
+
+.w98-app .wm-tv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.w98-app .wm-tv-search {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface);
+}
+
+/* --- Bookshelf ----------------------------------------------------------- */
+.w98-app .wm-shelf {
+  gap: 4px;
+  padding: 3px 3px 1px;
+}
+
+.w98-app .wm-shelf-nav {
+  width: min(42%, 216px);
+  flex: none;
+}
+
+.w98-app .wm-shelf-nav .win-tabs-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+
+.w98-app .wm-tree {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 3px;
+}
+
+.w98-app .wm-tree ul {
+  padding-left: 17px;
+}
+
+.w98-app .wm-tree button {
+  display: flex;
+  max-width: 100%;
+  min-height: 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 1px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.w98-app .wm-tree button > i {
+  display: grid;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  place-items: center;
+  background: #ffffff;
+  border: 1px solid #808080;
+  font: 9px/1 Arial, sans-serif;
+  font-style: normal;
+}
+
+.w98-app .wm-tree button > span {
+  padding: 1px 2px;
+}
+
+.w98-app .wm-tree li[aria-selected="true"] > button > span {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .wm-tree button:focus-visible {
+  outline: none;
+}
+
+.w98-app .wm-tree button:focus-visible > span {
+  outline: 1px dotted #000000;
+}
+
+.w98-app .wm-tree li[aria-selected="true"] > button:focus-visible > span {
+  outline-color: #ffffff;
+  outline-offset: -1px;
+}
+
+.w98-app .wm-shelf-search {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.w98-app .wm-shelf-search label {
+  display: grid;
+  gap: 3px;
+}
+
+.w98-app .wm-page {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 12px 18px 16px;
+  color: #000000;
+  font-family: "Times New Roman", Times, serif;
+  line-height: 1.35;
+  -webkit-font-smoothing: auto;
+  user-select: text;
+  cursor: auto;
+}
+
+.w98-app .wm-page:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+.w98-app .wm-page h1 {
+  margin-bottom: 0.5em;
+  font-size: 1.6em;
+  font-weight: bold;
+  line-height: 1.15;
+}
+
+.w98-app .wm-page p {
+  max-width: 38em;
+  margin-bottom: 0.75em;
+}
+
+.w98-app .wm-page-crumb {
+  color: #606060;
+  font-size: 0.8em;
+}
+
+.w98-app .wm-page hr {
+  margin: 1em 0 0.6em;
+  border: 0;
+  border-top: 1px solid #808080;
+}
+
+.w98-app .wm-page .win-link {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.w98-app .wm-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.w98-app .wm-page-books {
+  display: grid;
+  gap: 10px;
+  margin: 0.4em 0 1em;
+}
+
+.w98-app .wm-page-books li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* --- Software Catalog ---------------------------------------------------- */
+.w98-app .wm-catalog {
+  padding: 6px 6px 4px;
+}
+
+.w98-app .wm-catalog .win-tabs-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.w98-app .wm-catalog-page {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.w98-app .wm-catalog-intro {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.w98-app .wm-catalog-filter {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.w98-app .wm-catalog-filter select {
+  padding: 1px 2px;
+}
+
+.w98-app .wm-catalog-about {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.w98-app .wm-catalog-about b {
+  font-weight: bold;
+}
+
+.w98-app .wm-catalog-about .win-button {
+  align-self: center;
+}
+
+.w98-app .wm-sampler {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  padding: 10px 12px;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--dialog-blue), var(--dialog-blue-light));
+}
+
+.w98-app .wm-sampler b {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: bold;
+}
+
+.w98-app .wm-featured {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.w98-app .wm-featured li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+}
+
+.w98-app .wm-featured li + li {
+  border-top: 1px dotted #808080;
+}
+
+.w98-app .wm-featured b {
+  font-weight: bold;
+}
+
+/* --- Narrow windows and phones ------------------------------------------- */
+@container (max-width: 520px) {
+  .w98-app .wm-vc,
+  .w98-app .wm-radio-panes {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .w98-app .wm-vc-video {
+    min-height: 200px;
+    flex: none;
+  }
+
+  .w98-app .wm-vc-people,
+  .w98-app .wm-radio-panes .wm-pane {
+    min-height: 120px;
+    flex: none;
+  }
+
+  .w98-app .wm-radio-panes .wm-pane .win-details {
+    max-height: 170px;
+  }
+
+  .w98-app .wm-tv {
+    flex-direction: column;
+  }
+
+  .w98-app .wm-tv-viewer {
+    width: auto;
+    max-height: 46%;
+    border-top: 2px solid #000000;
+    border-left: 0;
+  }
+
+  .w98-app .wm-tv-preview {
+    display: none;
+  }
+
+  .w98-app .wm-shelf {
+    flex-direction: column;
+  }
+
+  .w98-app .wm-shelf-nav {
+    width: auto;
+    height: 38%;
+  }
+
+  .w98-app .wm-catalog-about {
+    flex-wrap: wrap;
+  }
+}

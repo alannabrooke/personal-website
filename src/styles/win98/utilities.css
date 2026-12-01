@@ -1,0 +1,782 @@
+/**
+ * Styles for the Windows utility programs (src/components/apps/win/utilities.tsx):
+ * Date/Time Properties, Calculator, Control Panel, Task Manager, drive Properties
+ * and the Fonts folder. They build on kit.css.
+ */
+
+/* --- Shared pieces -------------------------------------------------------- */
+.w98-app .utw-tabs > .win-tabs-panel {
+  overflow: auto;
+}
+
+/* Property sheets keep their size as you change tabs. */
+.w98-app .utw-sheet > .win-tabs-panel {
+  min-height: 268px;
+}
+
+.w98-app .utw-empty {
+  padding: 10px;
+  color: var(--button-shadow);
+  text-align: center;
+}
+
+/* Seven-segment readout */
+.w98-app .utw-lcd {
+  display: block;
+  height: clamp(44px, 16cqw, 76px);
+  flex: none;
+  padding: 7px 10px;
+  color: #101810;
+  background: #a9b89a;
+  box-shadow: var(--border-field), inset 3px 3px 0 #8c9a7e;
+}
+
+.w98-app .utw-lcd svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* Progress bar made of blue blocks */
+.w98-app .utw-progress {
+  height: 16px;
+  padding: 3px;
+  background: var(--surface);
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+}
+
+.w98-app .utw-progress > span {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  background: repeating-linear-gradient(90deg, var(--dialog-blue) 0 8px, transparent 8px 10px);
+}
+
+.w98-app .utw-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+}
+
+.w98-app .utw-facts dd {
+  text-align: right;
+}
+
+/* --- Date/Time Properties ------------------------------------------------- */
+.w98-app .utw-date {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.w98-app .utw-date-box,
+.w98-app .utw-time-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.w98-app .utw-time-box {
+  align-items: center;
+}
+
+.w98-app .utw-calendar {
+  padding: 2px;
+}
+
+.w98-app .utw-calendar-head,
+.w98-app .utw-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.w98-app .utw-calendar-head {
+  padding: 2px 0;
+  color: #ffffff;
+  background: var(--button-shadow);
+}
+
+.w98-app .utw-calendar-days > * {
+  height: 19px;
+}
+
+.w98-app .utw-calendar-days button[data-today] {
+  outline: 1px solid var(--dialog-blue);
+  outline-offset: -1px;
+}
+
+.w98-app .utw-calendar-days button[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .utw-date-note {
+  min-height: 2.5em;
+}
+
+.w98-app .utw-analog {
+  width: min(100%, 150px);
+  aspect-ratio: 1;
+}
+
+.w98-app .utw-time-field {
+  min-width: 96px;
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.w98-app .utw-zone {
+  grid-column: 1 / -1;
+}
+
+.w98-app .utw-map {
+  display: block;
+  width: 100%;
+  height: clamp(70px, 27cqw, 132px);
+  flex: none;
+}
+
+.w98-app .utw-alarms {
+  min-height: 60px;
+  flex: 1;
+  overflow: auto;
+}
+
+.w98-app .utw-alarms li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 4px;
+}
+
+.w98-app .utw-alarms .win-button {
+  min-width: 56px;
+  min-height: 20px;
+}
+
+@container (max-width: 380px) {
+  .w98-app .utw-date {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Calculator ----------------------------------------------------------- */
+.w98-app .utw-calc {
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 9px 10px;
+}
+
+.w98-app .utw-calc-display {
+  overflow: hidden;
+  height: 27px;
+  flex: none;
+  padding: 5px 6px 0;
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.w98-app .utw-calc-angle {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-self: flex-start;
+  padding: 5px 9px;
+}
+
+.w98-app .utw-calc-tape {
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: auto;
+}
+
+.w98-app .utw-calc-tape button {
+  display: block;
+  width: 100%;
+  padding: 1px 4px;
+  text-align: right;
+}
+
+.w98-app .utw-calc-tape button:hover,
+.w98-app .utw-calc-tape button:focus-visible {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: none;
+}
+
+.w98-app .utw-calc-pad {
+  display: grid;
+  min-height: 0;
+  flex: 0 1 auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(22px, 40px);
+  gap: 5px 4px;
+}
+
+.w98-app .utw-calc-pad[data-fill] {
+  flex: 1;
+  grid-auto-rows: minmax(22px, 62px);
+}
+
+.w98-app .utw-calc-pad[data-science] {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.w98-app .utw-calc-memory {
+  display: grid;
+  place-items: center;
+  margin: 2px 8px 2px 0;
+}
+
+.w98-app .utw-calc-pad[data-science] .utw-calc-memory {
+  grid-column-start: 3;
+}
+
+.w98-app .utw-calc-clear {
+  display: grid;
+  grid-column: span 5;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.w98-app .utw-calc-key {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .utw-calc-key:active {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+  padding: 1px 0 0 1px;
+}
+
+.w98-app .utw-calc-key[data-tone="blue"] { color: #0000ff; }
+.w98-app .utw-calc-key[data-tone="red"] { color: #ff0000; }
+.w98-app .utw-calc-key[data-tone="pink"] { color: #ff00ff; }
+
+/* The memory column stands a little apart from the digits. */
+.w98-app .utw-calc-pad > .utw-calc-key:is([aria-label^="Memory"]) {
+  margin-right: 8px;
+}
+
+/* --- Control Panel -------------------------------------------------------- */
+.w98-app .utw-web {
+  display: flex;
+  width: 168px;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 14px 12px;
+  background: #ffffff linear-gradient(180deg, #cfe0f5, #ffffff 120px);
+}
+
+.w98-app .utw-web-art {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.w98-app .utw-web h2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 1.05;
+  -webkit-font-smoothing: auto;
+}
+
+.w98-app .utw-web h3 {
+  font-weight: bold;
+}
+
+@container (max-width: 430px) {
+  .w98-app .utw-web {
+    display: none;
+  }
+}
+
+/* The little monitor that previews the wallpaper */
+.w98-app .utw-monitor {
+  position: relative;
+  width: 152px;
+  height: 112px;
+  margin: 0 auto 22px;
+  padding: 11px 12px 14px;
+  background: var(--surface);
+  border-radius: 6px !important;
+  box-shadow: inset -2px -2px var(--button-shadow), inset 2px 2px var(--button-highlight), 0 0 0 1px #000000;
+}
+
+.w98-app .utw-monitor > span {
+  display: block;
+  height: 100%;
+  background: #008080 center / cover no-repeat;
+  box-shadow: inset 1px 1px #000000, inset -1px -1px var(--button-highlight);
+}
+
+.w98-app .utw-monitor::before,
+.w98-app .utw-monitor::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 46px;
+  height: 9px;
+  margin: 1px 0 0 -23px;
+  background: var(--surface);
+  box-shadow: inset -1px 0 var(--button-shadow), inset 1px 0 var(--button-highlight), 0 0 0 1px #000000;
+  content: "";
+}
+
+.w98-app .utw-monitor::after {
+  top: calc(100% + 9px);
+  width: 86px;
+  height: 8px;
+  margin-left: -43px;
+  box-shadow: inset -1px -1px var(--button-shadow), inset 1px 1px var(--button-highlight), 0 0 0 1px #000000;
+}
+
+.w98-app .utw-listbox {
+  display: grid;
+  height: 58px;
+  align-content: start;
+  overflow: auto;
+}
+
+.w98-app .utw-listbox button {
+  display: flex;
+  height: 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  text-align: left;
+}
+
+.w98-app .utw-listbox button[aria-selected="true"] {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .utw-rainbow {
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+  box-shadow: 0 0 0 1px var(--button-shadow);
+}
+
+/* Desktop Themes preview: a tiny desktop for each look */
+.w98-app .utw-theme {
+  position: relative;
+  height: 128px;
+  margin: 8px 0;
+  overflow: hidden;
+  background: #1f5f94 url("/wallpapers/win98-hills.webp") center / cover no-repeat;
+}
+
+.w98-app .utw-theme[data-theme="mac"] {
+  background: #142c42 url("/wallpapers/coastal-dusk.webp") center / cover no-repeat;
+}
+
+.w98-app .utw-theme-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: var(--surface) linear-gradient(90deg, transparent 2px, #008000 2px 26px, transparent 26px 31px, #e8e8e8 31px 84px, transparent 84px calc(100% - 30px), #909090 calc(100% - 30px) calc(100% - 2px), transparent calc(100% - 2px)) 0 2px / 100% 8px no-repeat;
+  box-shadow: inset 0 1px var(--button-highlight), 0 -1px #00000066;
+}
+
+.w98-app .utw-theme[data-theme="mac"] .utw-theme-bar {
+  inset: 0 0 auto;
+  height: 8px;
+  background: #ffffff66;
+}
+
+.w98-app .utw-theme-dock {
+  display: none;
+}
+
+.w98-app .utw-theme[data-theme="mac"] .utw-theme-dock {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  display: block;
+  width: 120px;
+  height: 16px;
+  margin-left: -60px;
+  background: #ffffff55 repeating-linear-gradient(90deg, transparent 0 4px, #ff9500 4px 14px, transparent 14px 18px, #34c759 18px 28px, transparent 28px 32px, #007aff 32px 42px);
+  border-radius: 5px !important;
+}
+
+.w98-app .utw-theme-window {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  display: block;
+  width: 132px;
+  height: 70px;
+  margin-left: -66px;
+  background: #ffffff;
+  box-shadow: inset -1px -1px #000000, inset 1px 1px var(--button-highlight), inset -2px -2px var(--button-shadow), inset 2px 2px var(--surface);
+}
+
+.w98-app .utw-theme-window > i {
+  position: absolute;
+  inset: 3px 3px auto;
+  height: 12px;
+  background: linear-gradient(90deg, var(--dialog-blue), var(--dialog-blue-light));
+}
+
+.w98-app .utw-theme-window > b {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  color: #ffffff;
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.w98-app .utw-theme[data-theme="mac"] .utw-theme-window {
+  border-radius: 7px !important;
+  box-shadow: 0 6px 16px #00000066;
+}
+
+.w98-app .utw-theme[data-theme="mac"] .utw-theme-window > i {
+  inset: 0 0 auto;
+  height: 16px;
+  background: #ececec radial-gradient(circle at 9px 8px, #ff5f57 0 3px, transparent 3.5px), #ececec;
+  background-image: radial-gradient(circle at 9px 8px, #ff5f57 0 3px, transparent 3.5px), radial-gradient(circle at 19px 8px, #febc2e 0 3px, transparent 3.5px), radial-gradient(circle at 29px 8px, #28c840 0 3px, transparent 3.5px);
+  border-radius: 7px 7px 0 0 !important;
+}
+
+.w98-app .utw-theme[data-theme="mac"] .utw-theme-window > b {
+  left: 0;
+  width: 100%;
+  color: #3a3a3c;
+  font-family: system-ui, sans-serif;
+  line-height: 10px;
+  text-align: center;
+  -webkit-font-smoothing: auto;
+}
+
+/* System Properties */
+.w98-app .utw-system {
+  display: flex;
+  gap: 18px;
+  padding: 6px 4px;
+}
+
+.w98-app .utw-system-art {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+
+.w98-app .utw-system dt {
+  margin-top: 9px;
+}
+
+.w98-app .utw-system dt:first-child {
+  margin-top: 0;
+}
+
+.w98-app .utw-system dd {
+  padding-left: 14px;
+}
+
+/* --- Task Manager --------------------------------------------------------- */
+.w98-app .utw-perf {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+}
+
+.w98-app .utw-perf > .win-group {
+  padding: 5px 7px 7px;
+}
+
+.w98-app .utw-perf > .win-group:nth-of-type(even) {
+  grid-column: 2 / -1;
+}
+
+.w98-app .utw-perf > .utw-perf-wide {
+  grid-column: auto !important;
+}
+
+.w98-app .utw-perf > .utw-perf-wide:nth-of-type(5) {
+  grid-column: 1 / 3 !important;
+}
+
+.w98-app .utw-perf-note {
+  grid-column: 1 / -1;
+}
+
+.w98-app .utw-gauge {
+  display: grid;
+  height: 62px;
+  grid-template-rows: 1fr auto;
+  gap: 3px;
+  padding: 5px 4px 3px;
+  color: #00ff00;
+  background: #000000;
+  box-shadow: var(--border-field);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.w98-app .utw-gauge-bar {
+  position: relative;
+  width: 30px;
+  margin: 0 auto;
+  background: repeating-linear-gradient(0deg, #006400 0 2px, #000000 2px 3px);
+}
+
+.w98-app .utw-gauge-bar::after {
+  position: absolute;
+  inset: 0 calc(50% - 1px);
+  background: #000000;
+  content: "";
+}
+
+.w98-app .utw-gauge-bar > span {
+  position: absolute;
+  inset: auto 0 0;
+  background: repeating-linear-gradient(0deg, #00ff00 0 2px, #000000 2px 3px);
+}
+
+.w98-app .utw-history {
+  display: block;
+  width: 100%;
+  height: 62px;
+  box-shadow: var(--border-field);
+}
+
+@container (max-width: 400px) {
+  .w98-app .utw-perf {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+
+  .w98-app .utw-perf > .utw-perf-wide,
+  .w98-app .utw-perf > .utw-perf-wide:nth-of-type(5) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* --- Drive Properties ----------------------------------------------------- */
+.w98-app .utw-drive {
+  display: grid;
+  gap: 8px;
+}
+
+.w98-app .utw-drive-head {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.w98-app .utw-drive-art {
+  width: 32px;
+  height: 32px;
+  grid-row: span 3;
+  align-self: start;
+}
+
+.w98-app .utw-space {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) minmax(0, 1fr) 70px;
+  gap: 5px 8px;
+  align-items: center;
+}
+
+.w98-app .utw-space dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.w98-app .utw-space dt > i {
+  width: 12px;
+  height: 11px;
+  flex: none;
+}
+
+.w98-app .utw-space dt > i[style] {
+  box-shadow: 0 0 0 1px #000000;
+}
+
+.w98-app .utw-space dd {
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .utw-pie-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: end;
+  gap: 2px 8px;
+}
+
+.w98-app .utw-pie {
+  width: min(100%, 190px);
+  grid-column: 1 / -1;
+}
+
+.w98-app .utw-pie-row > span {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.w98-app .utw-pie-row > .win-button {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.w98-app .utw-tool {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: start;
+}
+
+.w98-app .utw-tool > span {
+  width: 32px;
+  height: 32px;
+}
+
+.w98-app .utw-tool > .win-button {
+  grid-column: 2;
+  justify-self: end;
+}
+
+.w98-app .utw-cleanup {
+  height: 108px;
+  overflow: auto;
+}
+
+.w98-app .utw-cleanup li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.w98-app .utw-results {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.w98-app .utw-results span {
+  display: inline-block;
+  min-width: 130px;
+  margin-right: 6px;
+  text-align: right;
+}
+
+.w98-app .utw-defrag {
+  display: block;
+  box-sizing: content-box;
+  max-width: calc(100% - 4px);
+  margin: 0 auto;
+  padding: 2px;
+  image-rendering: pixelated;
+}
+
+.w98-app .utw-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.w98-app .utw-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.w98-app .utw-legend i {
+  width: 9px;
+  height: 11px;
+  flex: none;
+  box-shadow: 0 0 0 1px var(--button-shadow);
+}
+
+.w98-app .utw-legend i[data-fixed] {
+  background-image: linear-gradient(#ff0000, #ff0000) !important;
+  background-position: top right !important;
+  background-size: 4px 4px !important;
+  background-repeat: no-repeat !important;
+}
+
+/* --- Font viewer ---------------------------------------------------------- */
+.w98-app .utw-viewer-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--button-shadow);
+  box-shadow: inset 0 1px var(--button-highlight);
+}
+
+.w98-app .utw-viewer {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 10px 14px 18px;
+  color: #000000;
+  background: #ffffff;
+  font-family: var(--viewer-font);
+  user-select: text;
+  -webkit-font-smoothing: auto;
+}
+
+.w98-app .utw-viewer h2 {
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.w98-app .utw-viewer hr {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid #000000;
+}
+
+.w98-app .utw-viewer-facts {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.w98-app .utw-viewer-letters {
+  font-size: 20px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.w98-app .utw-viewer-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.w98-app .utw-viewer-line > span:first-child {
+  width: 18px;
+  flex: none;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
