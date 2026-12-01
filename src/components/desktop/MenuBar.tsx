@@ -229,7 +229,7 @@ export function MenuBar() {
         ))}
       </nav>
 
-      <div className="flex h-full items-center gap-0.5">
+      <div className="menubar-status flex h-full items-center gap-0.5">
         {!isMobile && (
           <>
             <span aria-hidden="true" className="flex h-full items-center px-2">
