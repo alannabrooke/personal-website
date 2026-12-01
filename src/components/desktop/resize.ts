@@ -22,20 +22,23 @@ export const RESIZE_CURSOR: Record<ResizeDir, string> = {
 
 export const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-/** The rect after dragging one edge or corner by (dx, dy), kept inside the screen below `top`. */
+/** The usable screen: the viewport between the top bar and anything fixed at the bottom (`bottom`, default 0). */
+export type Screen = { w: number; h: number; top: number; bottom?: number };
+
+/** The rect after dragging one edge or corner by (dx, dy), kept inside the screen. */
 export function resizeRect(
   start: Rect,
   dir: ResizeDir,
   dx: number,
   dy: number,
   min: { w: number; h: number },
-  screen: { w: number; h: number; top: number },
+  screen: Screen,
 ): Rect {
   let { x, y, w, h } = start;
   const right = start.x + start.w;
   const bottom = start.y + start.h;
   if (dir.includes("e")) w = clamp(start.w + dx, min.w, screen.w - start.x);
-  if (dir.includes("s")) h = clamp(start.h + dy, min.h, screen.h - start.y);
+  if (dir.includes("s")) h = clamp(start.h + dy, min.h, screen.h - (screen.bottom ?? 0) - start.y);
   // The left and top edges move the window while the opposite edge stays put.
   if (dir.includes("w")) {
     w = clamp(start.w - dx, min.w, right);
@@ -49,8 +52,25 @@ export function resizeRect(
 }
 
 /** Keeps part of a window's title bar on screen. */
-export const clampPosition = (r: Rect, screen: { w: number; h: number; top: number }): Rect => ({
+export const clampPosition = (r: Rect, screen: Screen): Rect => ({
   ...r,
   x: clamp(r.x, 80 - r.w, screen.w - 80),
   y: clamp(r.y, screen.top, screen.h - 40),
 });
+
+/**
+ * Shrinks a window to fit the screen if it has to, then moves it fully inside.
+ * Used while drawing, so a window placed on a bigger screen comes back to its own
+ * size and place when the screen grows again.
+ */
+export function fitRect(r: Rect, screen: Screen): Rect {
+  const bottom = screen.bottom ?? 0;
+  const w = Math.min(r.w, screen.w);
+  const h = Math.min(r.h, screen.h - screen.top - bottom);
+  return {
+    w,
+    h,
+    x: clamp(r.x, 0, screen.w - w),
+    y: clamp(r.y, screen.top, screen.h - bottom - h),
+  };
+}

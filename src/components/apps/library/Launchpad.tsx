@@ -6,9 +6,9 @@ import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
 import { APPS } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
-import { useOs } from "@/components/desktop/os";
+import { TASKBAR_H, useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
-import { clampPosition, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir } from "@/components/desktop/resize";
+import { fitRect, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir, type Screen } from "@/components/desktop/resize";
 import { MENU_BAR_H, type AppId } from "@/components/desktop/types";
 import { useLibraryStorage } from "./storage";
 import { cx } from "@/lib/cx";
@@ -70,11 +70,11 @@ export function Launchpad() {
   const { w: vw, h: vh } = useViewport();
   const [saved, setSaved] = useLibraryStorage<Rect | null>("programs-window", null);
   const [live, setLive] = useState<Rect | null>(null);
-  const screen = { w: vw, h: vh, top: MENU_BAR_H };
+  const screen: Screen = { w: vw, h: vh, top: MENU_BAR_H, bottom: TASKBAR_H };
   const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };
   const stored = saved ?? { ...fallback, x: Math.round((vw - fallback.w) / 2), y: Math.round((vh - fallback.h) / 2) };
-  // A saved frame may come from a bigger screen.
-  const frame = live ?? clampPosition({ ...stored, w: Math.min(stored.w, vw), h: Math.min(stored.h, vh - MENU_BAR_H) }, screen);
+  // A saved frame may come from a bigger screen, and the browser can be resized while it is open.
+  const frame = live ?? fitRect(stored, screen);
 
   const track = (e: ReactPointerEvent, onMove: (dx: number, dy: number) => Rect) => {
     e.preventDefault();
@@ -95,7 +95,7 @@ export function Launchpad() {
   };
   const startDrag = (e: ReactPointerEvent) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
-    track(e, (dx, dy) => clampPosition({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen));
+    track(e, (dx, dy) => fitRect({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen));
   };
   const startResize = (dir: ResizeDir) => (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
