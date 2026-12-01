@@ -3,7 +3,8 @@
 
 export type Place = { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number };
 
-export const ottawa: Place = { id: 6094817, name: "Ottawa", admin1: "Ontario", country: "Canada", latitude: 45.4215, longitude: -75.6972 };
+// The city the Weather and Maps apps and the weather widget start on.
+export const homePlace: Place = { id: 3448439, name: "São Paulo", admin1: "São Paulo", country: "Brazil", latitude: -23.5475, longitude: -46.63611 };
 
 export function conditions(code: number) {
   if (code === 0) return "Clear";

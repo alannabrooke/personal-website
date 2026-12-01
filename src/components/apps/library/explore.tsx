@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { githubLink, linkedinLink } from "@/data/content";
 import { cx } from "@/lib/cx";
-import { conditions, defaultWatchlist, ottawa, tickers, type Place, type Ticker } from "./shared";
+import { conditions, defaultWatchlist, homePlace, tickers, type Place, type Ticker } from "./shared";
 import { useLibraryStorage } from "./storage";
 import { Action, Empty, externalAction, field, LibraryFrame, Panel, SourceHeading, SourceItem, SourceRail } from "./ui";
 
@@ -234,7 +234,7 @@ function PlacePicker({ onChoose }: { onChoose: (place: Place) => void }) {
 }
 
 export function Maps() {
-  const [place, setPlace] = useState(ottawa);
+  const [place, setPlace] = useState(homePlace);
   const { latitude: lat, longitude: lng } = place;
   const bbox = [lng - 0.072, lat - 0.043, lng + 0.072, lat + 0.043];
   const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox.join(",")}&layer=mapnik&marker=${lat},${lng}`;
@@ -298,7 +298,7 @@ function ForecastPanel({ place, celsius }: { place: Place; celsius: boolean }) {
 }
 
 export function Weather() {
-  const [place, setPlace] = useState(ottawa);
+  const [place, setPlace] = useState(homePlace);
   const [celsius, setCelsius] = useLibraryStorage("celsius", true);
   const [request, setRequest] = useState(0);
   return (

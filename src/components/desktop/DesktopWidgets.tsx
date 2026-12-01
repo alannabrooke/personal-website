@@ -2,7 +2,7 @@
 
 import { Cloud, CloudLightning, CloudRain, CloudSun, Moon, Snowflake, Sun } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { conditions, dayKey, defaultWatchlist, noEvents, ottawa, tickers, type CalendarEvent } from "@/components/apps/library/shared";
+import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, tickers, type CalendarEvent } from "@/components/apps/library/shared";
 import { useLibraryStorage } from "@/components/apps/library/storage";
 import { cx } from "@/lib/cx";
 import { useDesktop } from "./DesktopContext";
@@ -110,7 +110,7 @@ function WeatherWidget() {
   useEffect(() => {
     const controller = new AbortController();
     const parameters = new URLSearchParams({
-      latitude: String(ottawa.latitude), longitude: String(ottawa.longitude), timezone: "auto", forecast_days: "2",
+      latitude: String(homePlace.latitude), longitude: String(homePlace.longitude), timezone: "auto", forecast_days: "2",
       current: "temperature_2m,weather_code,is_day", hourly: "temperature_2m,weather_code,is_day", daily: "temperature_2m_max,temperature_2m_min",
     });
     fetch(`https://api.open-meteo.com/v1/forecast?${parameters}`, {
@@ -132,10 +132,10 @@ function WeatherWidget() {
   })) : [];
 
   return (
-    <Widget app="weather" label={now ? `Weather in ${ottawa.name}: ${temp(now.temperature_2m)}, ${conditions(now.weather_code)}. Open Weather` : "Open Weather"} className="widget-weather">
+    <Widget app="weather" label={now ? `Weather in ${homePlace.name}: ${temp(now.temperature_2m)}, ${conditions(now.weather_code)}. Open Weather` : "Open Weather"} className="widget-weather">
       <span className="widget-weather-head">
         <span>
-          <span className="widget-title">{ottawa.name}</span>
+          <span className="widget-title">{homePlace.name}</span>
           <span className="widget-weather-temp">{now ? temp(now.temperature_2m) : "--"}</span>
         </span>
         <SkyIcon code={now?.weather_code ?? 2} day={now ? now.is_day === 1 : true} className="widget-weather-icon" />
