@@ -14,6 +14,9 @@ import { MobileHome } from "./MobileHome";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import type { AppId } from "./types";
+import { Taskbar } from "./win98/Taskbar";
+import "@/styles/win98/98.css";
+import "@/styles/win98/desktop.css";
 import { Window } from "./Window";
 
 export function Desktop() {
@@ -23,6 +26,7 @@ export function Desktop() {
   const desktopRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const mounted = useMounted();
+  const win98 = !isMobile && preferences.os === "win98";
   const desktopAvailable = state.power === "on" && !state.locked;
 
   useEffect(() => {
@@ -49,6 +53,7 @@ export function Desktop() {
         data-revealed={desktopAvailable}
         data-mobile={isMobile}
         data-wallpaper={preferences.wallpaper}
+        data-os={win98 ? "win98" : "mac"}
         className="wallpaper fixed inset-0 overflow-clip outline-none select-none"
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) {
@@ -57,7 +62,10 @@ export function Desktop() {
           }
         }}
       >
-        {isMobile ? <MobileHome /> : <>
+        {isMobile ? <MobileHome /> : win98 ? <>
+          <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
+          <Taskbar />
+        </> : <>
           <MenuBar />
           <DesktopWidgets />
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />

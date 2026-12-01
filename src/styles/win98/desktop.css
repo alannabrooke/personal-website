@@ -1,0 +1,151 @@
+/**
+ * Site-specific Windows 98 pieces (taskbar, Start menu, window contents),
+ * built on the variables and controls in 98.css. Edit freely.
+ */
+
+/* App contents sit inside a 98 window but keep the site's own look for now. */
+.w98-stop {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Taskbar */
+.w98-taskbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 4px 2px 2px;
+  background: var(--surface);
+  box-shadow: inset 0 1px var(--button-face), inset 0 2px var(--button-highlight);
+}
+
+.w98-taskbar button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-height: 22px;
+  min-width: 0;
+  padding: 0 5px;
+}
+
+.w98-start {
+  font-weight: bold;
+}
+
+.w98-task {
+  flex: 0 1 160px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.w98-task > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-task[aria-pressed="true"],
+.w98-start[aria-expanded="true"] {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-task[aria-pressed="true"] {
+  font-weight: bold;
+  background: repeating-conic-gradient(var(--surface) 0 25%, var(--button-highlight) 0 50%) 0 0 / 2px 2px;
+}
+
+.w98-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 8px 0 4px;
+  box-shadow: var(--border-status-field);
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  white-space: nowrap;
+}
+
+.w98-tray button,
+.w98-tray button:not(:disabled):active {
+  padding: 0 2px;
+  background: none;
+  box-shadow: none;
+}
+
+/* Start menu */
+.w98-start-menu {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 2px;
+  display: flex;
+  min-width: 200px;
+}
+
+.w98-start-banner {
+  display: flex;
+  align-items: center;
+  width: 24px;
+  padding: 8px 0;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  background: linear-gradient(0deg, var(--dialog-blue-light), var(--dialog-blue));
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.w98-start-menu ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.w98-start-menu button,
+.w98-start-menu button:not(:disabled):active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 18px 0 6px;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  text-shadow: 0 0 var(--text-color);
+}
+
+.w98-start-menu button:hover,
+.w98-start-menu button:focus-visible {
+  outline: none;
+  background: var(--dialog-blue);
+  text-shadow: 0 0 #ffffff;
+}
+
+.w98-start-menu .w98-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.w98-start-menu hr {
+  margin: 3px 1px;
+  border: 0;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-highlight);
+}

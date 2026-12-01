@@ -7,11 +7,13 @@ import { APPS, type AppDef } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
-import { DOCK_SPACE, MENU_BAR_H, type AppId, type WinState } from "./types";
+import { osInsets, useOs } from "./os";
+import type { AppId, WinState } from "./types";
 
 type Rect = { x: number; y: number; w: number; h: number };
 
-function resolveRect(app: AppDef, st: WinState, vw: number, vh: number): Rect {
+function resolveRect(app: AppDef, st: WinState, vw: number, vh: number, inset: { top: number; bottom: number }): Rect {
+  const { top: MENU_BAR_H, bottom: DOCK_SPACE } = inset;
   const w = st.w ?? Math.min(app.size.w, vw - 24);
   const h = st.h ?? Math.min(app.size.h, vh - MENU_BAR_H - DOCK_SPACE - 16);
   const offset = (st.slot % 6) * 26;
@@ -57,6 +59,10 @@ export function Window({ id }: { id: AppId }) {
   const st = state.wins[id];
   const active = state.focused === id;
   const [live, setLive] = useState<Rect | null>(null);
+  const os = useOs();
+  const win98 = os === "win98";
+  const inset = osInsets(os);
+  const { top: MENU_BAR_H, bottom: DOCK_SPACE } = inset;
 
   // Animate the frame only while zooming, so dragging and browser resizes stay instant.
   const [wasMaximized, setWasMaximized] = useState(st.maximized);
@@ -71,7 +77,7 @@ export function Window({ id }: { id: AppId }) {
     return () => window.clearTimeout(timeout);
   }, [zooming, st.maximized]);
 
-  const rect = live ?? resolveRect(app, st, vw, vh);
+  const rect = live ?? resolveRect(app, st, vw, vh, inset);
   const canResize = app.resizable !== false && !isMobile && !st.maximized;
 
   const clampPos = (r: Rect): Rect => ({
@@ -179,6 +185,7 @@ export function Window({ id }: { id: AppId }) {
     : {};
 
   const Component = app.Component;
+  const surface = app.dark ? "bg-[#1e1e1e] text-white" : "bg-white text-[#1d1d1f]";
 
   return (
     <div
@@ -205,14 +212,32 @@ export function Window({ id }: { id: AppId }) {
       }}
       className={cx(
         "absolute flex flex-col overflow-hidden",
-        isMobile ? cx("phone-window", hiddenOnPhone && "invisible") : "rounded-[13px] animate-window-in",
-        app.dark ? "bg-[#1e1e1e] text-white" : "bg-white text-[#1d1d1f]",
-        !isMobile && (active
-          ? "ring-1 ring-white/35 shadow-[0_20px_56px_rgba(5,13,25,0.43),0_2px_8px_rgba(5,13,25,0.2)]"
-          : "ring-1 ring-white/20 shadow-[0_10px_30px_rgba(5,13,25,0.27)]"),
+        win98 ? "w98 window" : cx(
+          isMobile ? cx("phone-window", hiddenOnPhone && "invisible") : "rounded-[13px] animate-window-in",
+          surface,
+          !isMobile && (active
+            ? "ring-1 ring-white/35 shadow-[0_20px_56px_rgba(5,13,25,0.43),0_2px_8px_rgba(5,13,25,0.2)]"
+            : "ring-1 ring-white/20 shadow-[0_10px_30px_rgba(5,13,25,0.27)]"),
+        ),
       )}
     >
-      {isMobile ? (
+      {win98 ? (
+        <div data-drag-region className={cx("title-bar shrink-0", !active && "inactive")}>
+          <div className="title-bar-text flex min-w-0 items-center gap-1">
+            <span className="size-4 shrink-0"><app.Icon /></span>
+            <span className="truncate">{app.title || app.name}</span>
+          </div>
+          <div className="title-bar-controls" data-no-drag>
+            {app.resizable !== false && (
+              <>
+                <button type="button" aria-label="Minimize" onClick={() => dispatch({ type: "minimize", id })} />
+                <button type="button" aria-label={st.maximized ? "Restore" : "Maximize"} onClick={() => dispatch({ type: "toggleMax", id })} />
+              </>
+            )}
+            <button type="button" aria-label="Close" onClick={() => dispatch({ type: "close", id })} />
+          </div>
+        </div>
+      ) : isMobile ? (
         <div className="phone-app-heading">
           <button type="button" onClick={() => dispatch({ type: "showDesktop" })}><ChevronLeft className="size-4" />Home</button>
           <span title={app.title}>{app.id === "finder" ? "Files" : app.title}</span>
@@ -225,7 +250,7 @@ export function Window({ id }: { id: AppId }) {
         className={cx("absolute z-20 left-4", app.chrome === "title" ? "top-2" : "top-5")}
       />}
 
-      {!isMobile && app.chrome === "title" && (
+      {!win98 && !isMobile && app.chrome === "title" && (
         <div
           data-drag-region
           className={cx(
@@ -240,7 +265,7 @@ export function Window({ id }: { id: AppId }) {
         </div>
       )}
 
-      <div className={cx("relative min-h-0 flex-1", !active && "[&_[data-drag-region]]:opacity-90")}>
+      <div className={cx("relative min-h-0 flex-1", win98 && cx("w98-stop", surface), !active && "[&_[data-drag-region]]:opacity-90")}>
         <Component key={st.payloadVersion} payload={st.payload} />
       </div>
 

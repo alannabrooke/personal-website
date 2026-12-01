@@ -8,6 +8,8 @@ import { APPS } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { DesktopSearch } from "./DesktopSearch";
 import { useNowSeconds } from "./hooks";
+import { useSwitchOs } from "./os";
+import { WindowsFlag } from "./win98/WindowsFlag";
 import { MENU_BAR_H, type AppId } from "./types";
 import { sendWindowCommand, type WindowCommand } from "./windowCommands";
 
@@ -24,6 +26,7 @@ export function MenuBar() {
   const { state, dispatch, openApp, closeApp, isMobile } = useDesktop();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const barRef = useRef<HTMLElement>(null);
+  const switchOs = useSwitchOs();
 
   const focused = state.focused;
   const app = focused ?? "finder";
@@ -231,6 +234,20 @@ export function MenuBar() {
               <Wifi className="size-[15px]" strokeWidth={2.2} />
             </span>
           </>
+        )}
+        {!isMobile && (
+          <button
+            type="button"
+            aria-label="Switch to Windows 98"
+            title="Switch to Windows 98"
+            onClick={(e) => {
+              setOpenMenu(null);
+              switchOs(e.currentTarget);
+            }}
+            className={STATUS_BUTTON}
+          >
+            <WindowsFlag className="size-[14px]" />
+          </button>
         )}
         <button
           type="button"
