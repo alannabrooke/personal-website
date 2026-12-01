@@ -33,28 +33,74 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  padding-bottom: 4px;
 }
 
 .phone-home[aria-hidden="true"] {
   visibility: hidden;
 }
 
+/* Home screen pages swipe sideways and snap, like a phone. */
+.phone-home-pages {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+/* MobileHome.tsx measures this grid: keep its row gap and vertical padding in step. */
 .phone-home-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-content: start;
+  /* Every page shares the same rows, so icons line up from page to page. */
+  grid-template-rows: repeat(var(--phone-rows, 6), minmax(0, 1fr));
   gap: 18px 4px;
-  flex: 1;
-  width: min(100%, 460px);
-  margin-inline: auto;
-  padding: 15px 15px 12px;
-  overflow-y: auto;
-  scrollbar-width: none;
+  flex: 0 0 100%;
+  padding: 15px max(15px, calc((100% - 430px) / 2)) 6px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.phone-page-dots {
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+
+.phone-page-dots button {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.phone-page-dots button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.42;
+  box-shadow: 0 1px 3px #10192766;
+}
+
+.phone-page-dots button[aria-current="true"]::before {
+  opacity: 1;
+}
+
+.phone-page-dots button:focus-visible {
+  outline: 2px solid currentColor;
 }
 
 .phone-app {
   display: flex;
+  align-self: start;
   min-width: 0;
   flex-direction: column;
   align-items: center;
@@ -83,13 +129,20 @@
   .phone-app-art {
     transition: transform 140ms ease;
   }
+
+  .phone-page-dots button::before {
+    transition: opacity 160ms ease;
+  }
 }
 
 .phone-app-label {
   max-width: 100%;
+  overflow: hidden;
   font-size: 11px;
   line-height: 1.16;
   text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-shadow: 0 1px 5px #101927, 0 1px 2px #101927;
 }
 

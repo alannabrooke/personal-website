@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { cx } from "@/lib/cx";
 import { APPS, type AppDef } from "./apps";
 import { useDesktop } from "./DesktopContext";
@@ -27,6 +27,29 @@ function resolveRect(app: AppDef, st: WinState, vw: number, vh: number): Rect {
 
 const INTERACTIVE = "button, a, input, textarea, select, [data-no-drag]";
 
+type ResizeDir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+
+const RESIZE_HANDLES: { dir: ResizeDir; className: string }[] = [
+  { dir: "n", className: "top-0 left-3.5 right-3.5 h-1.5 cursor-ns-resize" },
+  { dir: "s", className: "bottom-0 left-3.5 right-3.5 h-1.5 cursor-ns-resize" },
+  { dir: "e", className: "right-0 top-3.5 bottom-3.5 w-1.5 cursor-ew-resize" },
+  { dir: "w", className: "left-0 top-3.5 bottom-3.5 w-1.5 cursor-ew-resize" },
+  { dir: "ne", className: "top-0 right-0 size-3.5 cursor-nesw-resize" },
+  { dir: "nw", className: "top-0 left-0 size-3.5 cursor-nwse-resize" },
+  { dir: "se", className: "bottom-0 right-0 size-3.5 cursor-nwse-resize" },
+  { dir: "sw", className: "bottom-0 left-0 size-3.5 cursor-nesw-resize" },
+];
+
+const RESIZE_CURSOR: Record<ResizeDir, string> = {
+  n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize",
+  ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize",
+};
+
+/** How long a window takes to grow or shrink when it is zoomed. */
+const ZOOM_MS = 260;
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
 export function Window({ id }: { id: AppId }) {
   const { state, dispatch, isMobile } = useDesktop();
   const { w: vw, h: vh } = useViewport();
@@ -34,6 +57,19 @@ export function Window({ id }: { id: AppId }) {
   const st = state.wins[id];
   const active = state.focused === id;
   const [live, setLive] = useState<Rect | null>(null);
+
+  // Animate the frame only while zooming, so dragging and browser resizes stay instant.
+  const [wasMaximized, setWasMaximized] = useState(st.maximized);
+  const [zooming, setZooming] = useState(false);
+  if (wasMaximized !== st.maximized) {
+    setWasMaximized(st.maximized);
+    setZooming(true);
+  }
+  useEffect(() => {
+    if (!zooming) return;
+    const timeout = window.setTimeout(() => setZooming(false), ZOOM_MS + 40);
+    return () => window.clearTimeout(timeout);
+  }, [zooming, st.maximized]);
 
   const rect = live ?? resolveRect(app, st, vw, vh);
   const canResize = app.resizable !== false && !isMobile && !st.maximized;
@@ -84,19 +120,31 @@ export function Window({ id }: { id: AppId }) {
     )(e);
   };
 
-  const startResize = (dir: "e" | "s" | "se") => (e: ReactPointerEvent) => {
+  const startResize = (dir: ResizeDir) => (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     if (!active) dispatch({ type: "focus", id });
-    document.body.style.cursor = dir === "e" ? "ew-resize" : dir === "s" ? "ns-resize" : "nwse-resize";
+    document.body.style.cursor = RESIZE_CURSOR[dir];
     const start = rect;
+    const right = start.x + start.w;
+    const bottom = start.y + start.h;
     track(
-      (dx, dy) => ({
-        ...start,
-        w: dir === "s" ? start.w : Math.max(app.minSize.w, Math.min(start.w + dx, vw - start.x)),
-        h: dir === "e" ? start.h : Math.max(app.minSize.h, Math.min(start.h + dy, vh - start.y)),
-      }),
+      (dx, dy) => {
+        let { x, y, w, h } = start;
+        if (dir.includes("e")) w = clamp(start.w + dx, app.minSize.w, vw - start.x);
+        if (dir.includes("s")) h = clamp(start.h + dy, app.minSize.h, vh - start.y);
+        // The left and top edges move the window while the opposite edge stays put.
+        if (dir.includes("w")) {
+          w = clamp(start.w - dx, app.minSize.w, right);
+          x = right - w;
+        }
+        if (dir.includes("n")) {
+          h = clamp(start.h - dy, app.minSize.h, bottom - MENU_BAR_H);
+          y = bottom - h;
+        }
+        return { x, y, w, h };
+      },
       (r) => dispatch({ type: "resize", id, ...r }),
     )(e);
   };
@@ -147,7 +195,13 @@ export function Window({ id }: { id: AppId }) {
         ...style,
         ...minimizedStyle,
         zIndex: st.z,
-        transition: live ? "none" : "transform 380ms cubic-bezier(.4,0,.2,1), opacity 320ms ease",
+        transition: live
+          ? "none"
+          : [
+              "transform 380ms cubic-bezier(.4,0,.2,1)",
+              "opacity 320ms ease",
+              ...(zooming ? ["left", "top", "width", "height"].map((prop) => `${prop} ${ZOOM_MS}ms cubic-bezier(.3,.7,.2,1)`) : []),
+            ].join(", "),
       }}
       className={cx(
         "absolute flex flex-col overflow-hidden",
@@ -190,13 +244,9 @@ export function Window({ id }: { id: AppId }) {
         <Component key={st.payloadVersion} payload={st.payload} />
       </div>
 
-      {canResize && (
-        <>
-          <div onPointerDown={startResize("e")} className="absolute right-0 top-3 bottom-3 w-1.5 cursor-ew-resize" />
-          <div onPointerDown={startResize("s")} className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize" />
-          <div onPointerDown={startResize("se")} className="absolute bottom-0 right-0 size-3.5 cursor-nwse-resize" />
-        </>
-      )}
+      {canResize && RESIZE_HANDLES.map(({ dir, className }) => (
+        <div key={dir} onPointerDown={startResize(dir)} className={cx("absolute z-30", className)} />
+      ))}
     </div>
   );
 }

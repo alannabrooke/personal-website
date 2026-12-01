@@ -4,10 +4,9 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect } from "react";
 import { portraitPhoto, profile } from "@/data/content";
-import { useNowSeconds } from "./hooks";
+import { formatClockTime, useMediaQuery, useNowSeconds } from "./hooks";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const autoOpenSeconds = 3;
 const navigationKeys = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock", "Dead", "Unidentified"]);
 
@@ -21,13 +20,15 @@ function LockClock() {
         {date && dateFormat.format(date)}
       </span>
       <span className="lock-clock-time min-h-[1lh] text-[clamp(3.75rem,min(17vw,18svh),10.25rem)] leading-none font-semibold tracking-[-0.065em] tabular-nums">
-        {date && timeFormat.format(date)}
+        {date && formatClockTime(date)}
       </span>
     </time>
   );
 }
 
 export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => void }) {
+  const touch = useMediaQuery("(pointer: coarse)");
+
   useEffect(() => {
     if (!locked) return;
 
@@ -83,7 +84,7 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-white/85 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
           </button>
           <p className="text-center text-xs leading-5 text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.7)]">
-            Click or press any key to enter
+            {touch ? "Tap to enter" : "Click or press any key to enter"}
           </p>
         </div>
       </div>
