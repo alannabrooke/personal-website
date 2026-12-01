@@ -29,9 +29,10 @@ export const homePage: Page = { kind: "home" };
 const SCHEME = "alanna://";
 
 /**
- * Hosts whose pages may be shown inside the browser window. Most sites refuse to
- * load inside another page, so everything else gets an "open in a new tab" page.
- * Add Alanna's own project domains here once they allow framing.
+ * Hosts that are always shown inside the browser window without asking the
+ * server first (see `useFrameCheck`). Every other site is checked, and the ones
+ * that refuse to load inside another page get an "open in a new tab" page.
+ * Alanna's own project domains can go here so they open instantly.
  */
 export const framableHosts: string[] = [];
 
@@ -114,6 +115,75 @@ export function youtubeId(address: string) {
 }
 
 export const canFrame = (address: string) => framableHosts.includes(new URL(address).hostname);
+
+/** The website a project links to, as a page the browser can open. Links that are not web addresses stay ordinary links. */
+export const projectSite = (project: Project): Page | null => project.href && /^https?:\/\//i.test(project.href) ? addressPage(project.href) : null;
+
+/**
+ * The page to start on when the browser is opened from outside it: a link to the
+ * portfolio (/?open=safari&doc=...) or another app. Outside websites only open
+ * this way when they are Alanna's own (project sites and `framableHosts`), so a
+ * link to the portfolio cannot make it show someone else's website.
+ */
+export function linkedPage(payload?: string): Page | undefined {
+  if (!payload) return undefined;
+  const page = addressPage(payload);
+  if (page.kind !== "web") return page;
+  const host = new URL(page.url).hostname;
+  const own = canFrame(page.url) || projects.some((project) => {
+    const site = projectSite(project);
+    return site?.kind === "web" && new URL(site.url).hostname === host;
+  });
+  return own ? page : undefined;
+}
+
+/**
+ * What the browser does with a web address: "frame" shows the site in the window,
+ * "blocked" offers a new tab because the site refused or could not be reached.
+ */
+export type FrameState =
+  | { status: "idle" }
+  | { status: "checking" }
+  | { status: "frame"; src: string }
+  | { status: "blocked"; reason: "refused" | "unreachable" };
+
+/**
+ * What framed sites may do. Scripts, forms and their own pop-ups work, but a
+ * site cannot steer the whole portfolio away to another address.
+ */
+export const frameSandbox = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
+
+type FrameVerdict = { frame: boolean; src?: string; reason?: string };
+
+/**
+ * Asks the site's own server (/api/frame-check) whether a web page allows being
+ * shown in the window. `loadKey` asks again (Refresh); `enabled` false cancels it (Stop).
+ */
+export function useFrameCheck(page: Page, loadKey = "", enabled = true): FrameState {
+  const [loaded, setLoaded] = useState<{ key: string; state: FrameState } | null>(null);
+  const url = enabled && page.kind === "web" && !youtubeId(page.url) ? page.url : "";
+  const known = url && canFrame(url);
+  const key = `${url} ${loadKey}`;
+
+  useEffect(() => {
+    if (!url || known) return;
+    const controller = new AbortController();
+    fetch(`/api/frame-check?url=${encodeURIComponent(url)}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
+      .then(async (response) => {
+        const verdict = await response.json() as FrameVerdict;
+        setLoaded({
+          key,
+          state: verdict.frame && verdict.src ? { status: "frame", src: verdict.src } : { status: "blocked", reason: verdict.reason === "refused" ? "refused" : "unreachable" },
+        });
+      })
+      .catch(() => { if (!controller.signal.aborted) setLoaded({ key, state: { status: "blocked", reason: "unreachable" } }); });
+    return () => controller.abort();
+  }, [url, known, key]);
+
+  if (!url) return { status: "idle" };
+  if (known) return { status: "frame", src: url };
+  return loaded?.key === key ? loaded.state : { status: "checking" };
+}
 
 export type Favorite = { title: string; address: string };
 type Visit = Favorite & { at: number };
