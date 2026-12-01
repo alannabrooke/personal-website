@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { DesktopContext, type DesktopApi } from "./DesktopContext";
+import { Launchpad } from "@/components/apps/library/Launchpad";
 import { DesktopIcons } from "./DesktopIcons";
+import { DesktopWidgets } from "./DesktopWidgets";
 import { Dock } from "./Dock";
 import { useIsMobile, useMounted } from "./hooks";
 import { LockScreen } from "./LockScreen";
@@ -36,7 +38,7 @@ export function Desktop() {
     [state, isMobile, openApp, closeApp],
   );
 
-  const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => state.wins[id].open);
+  const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
 
   return (
     <DesktopContext.Provider value={api}>
@@ -57,11 +59,13 @@ export function Desktop() {
       >
         {isMobile ? <MobileHome /> : <>
           <MenuBar />
+          <DesktopWidgets />
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
           <Dock />
         </>}
         {/* Windows depend on the viewport size, so they render in the browser only. */}
         {mounted && openIds.map((id) => <Window key={id} id={id} />)}
+        {mounted && state.wins.launchpad.open && <Launchpad />}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />

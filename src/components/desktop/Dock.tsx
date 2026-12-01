@@ -17,7 +17,7 @@ const MAX = 78;
 const RANGE = 140;
 
 export function Dock() {
-  const { state, openApp, isMobile } = useDesktop();
+  const { state, openApp, closeApp, isMobile } = useDesktop();
   const [preferences] = useDesktopPreferences();
   const { w: viewportWidth } = useViewport();
   const [mouseX, setMouseX] = useState<number | null>(null);
@@ -49,7 +49,8 @@ export function Dock() {
         mouseX={magnify}
         running={win.open}
         bounceKey={win.launch}
-        onClick={() => openApp(id)}
+        // The Apps icon toggles Launchpad, like F4 on a Mac.
+        onClick={() => (id === "launchpad" && win.open ? closeApp(id) : openApp(id))}
       />
     );
   };

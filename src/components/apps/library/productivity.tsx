@@ -4,6 +4,7 @@ import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Download
 import { useRef, useState, type PointerEvent } from "react";
 import { linkedinLink, profile } from "@/data/content";
 import { cx } from "@/lib/cx";
+import { dayKey, noEvents } from "./shared";
 import { useLibraryStorage } from "./storage";
 import { Action, downloadFile, Empty, field, label, LibraryFrame, Panel, SourceHeading, SourceItem, SourceRail } from "./ui";
 
@@ -53,11 +54,8 @@ export function Messages() {
   );
 }
 
-type CalendarEvent = { id: string; date: string; title: string; time: string };
-const noEvents: CalendarEvent[] = [];
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const calendarViews = ["Day", "Week", "Month"] as const;
-const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export function Calendar() {
   const [today] = useState(() => new Date());
