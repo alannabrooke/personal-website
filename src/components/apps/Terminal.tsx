@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDesktop } from "@/components/desktop/DesktopContext";
+import type { AppProps } from "@/components/desktop/apps";
 import type { AppId } from "@/components/desktop/types";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { notes, profile, projects, resume, socials } from "@/data/content";
@@ -26,12 +27,29 @@ const COMMANDS = ["help", "about", "whoami", "projects", "skills", "contact", "s
 let nextId = 0;
 const line = (content: ReactNode, prompt?: string): Line => ({ id: nextId++, content, prompt });
 
-export function Terminal() {
+/** How MS-DOS words the shell's error messages. */
+function dosWording(text: string) {
+  if (text.startsWith("ls:")) return "File not found";
+  if (text.startsWith("cd:")) return "Invalid directory";
+  if (text.startsWith("usage: cat")) return "Required parameter missing";
+  if (text.startsWith("cat:")) return text.includes("binary") ? "Cannot display a binary file. Try: resume" : text.includes("Is a directory") ? "Access denied" : "File not found";
+  return text;
+}
+
+/** What MS-DOS calls the same commands. */
+const DOS_ALIASES: Record<string, string> = { dir: "ls", type: "cat", cls: "clear", ver: "ver", time: "date" };
+
+/** `dos` turns the shell into an MS-DOS Prompt: C:\> prompt, DOS command names, DOS wording. */
+export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
   const { openApp, closeApp } = useDesktop();
   const [directory, setDirectory] = useState<Directory>("~");
-  const prompt = `${profile.handle}@${profile.host} ${directory === "~" ? "~" : "Projects"} %`;
+  const prompt = dos
+    ? `C:\\${profile.handle.toUpperCase()}${directory === "~" ? "" : "\\PROJECTS"}>`
+    : `${profile.handle}@${profile.host} ${directory === "~" ? "~" : "Projects"} %`;
   const [lines, setLines] = useState<Line[]>(() => [
-    line(<>Portfolio shell. Type <Cmd>help</Cmd> for commands.</>),
+    line(dos
+      ? <>{`${profile.name.split(" ")[0]}(R) Windows 98\n   (C)Copyright ${profile.name} 1998-${new Date().getFullYear()}.\n\nType `}<Cmd>HELP</Cmd>{" for a list of commands.\n"}</>
+      : <>Portfolio shell. Type <Cmd>help</Cmd> for commands.</>),
   ]);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
@@ -45,7 +63,8 @@ export function Terminal() {
   }, [lines]);
 
   const run = (raw: string): ReactNode | typeof CLEAR | null => {
-    const [cmd = "", ...args] = raw.trim().split(/\s+/);
+    const [typed = "", ...args] = raw.trim().split(/\s+/);
+    const cmd = (dos && DOS_ALIASES[typed.toLowerCase()]) || typed;
     const arg = args.join(" ");
     const path = arg.replace(/^(['"])(.*)\1$/, "$2");
     const resolvedPath = path.toLowerCase().replace(/\/$/, "");
@@ -167,8 +186,10 @@ export function Terminal() {
         return null;
       case "sudo":
         return `${profile.handle} is not in the sudoers file. This incident will be reported. 😉`;
+      case "ver":
+        return `${profile.name.split(" ")[0]} Windows 98 [Version 4.10.1998]`;
       default:
-        return `zsh: command not found: ${cmd}`;
+        return dos ? "Bad command or file name" : `zsh: command not found: ${cmd}`;
     }
   };
 
@@ -183,7 +204,8 @@ export function Terminal() {
 
   const submit = () => {
     const raw = input;
-    const out = run(raw);
+    const result = run(raw);
+    const out = dos && typeof result === "string" ? dosWording(result) : result;
     setInput("");
     setCursor(null);
     if (raw.trim()) setHistory((h) => [...h, raw]);
@@ -238,7 +260,9 @@ export function Terminal() {
 
   return (
     <div
-      className="h-full select-text overflow-y-auto bg-[#161b26] px-3 py-2.5 font-mono text-[12.5px] leading-[1.55] text-[#e4eaf5]"
+      className={dos
+        ? "dos-screen h-full select-text overflow-y-auto"
+        : "h-full select-text overflow-y-auto bg-[#161b26] px-3 py-2.5 font-mono text-[12.5px] leading-[1.55] text-[#e4eaf5]"}
       onClick={() => {
         if (!window.getSelection()?.toString()) inputRef.current?.focus();
       }}

@@ -9,10 +9,10 @@ import { ToolButton, Toolbar } from "./ui";
 
 // Put your résumé at public/resume.pdf and set this to "/resume.pdf" to enable the download button.
 const RESUME_PDF: string | null = null;
-const PAGE_WIDTH = 612;
-const PAGE_HEIGHT = 792;
-const MIN_ZOOM = 0.3;
-const MAX_ZOOM = 2;
+export const PAGE_WIDTH = 612;
+export const PAGE_HEIGHT = 792;
+export const MIN_ZOOM = 0.3;
+export const MAX_ZOOM = 2;
 
 export function Preview() {
   const { isMobile } = useDesktop();
@@ -48,14 +48,14 @@ export function Preview() {
   });
 
   return (
-    <div className="flex h-full flex-col bg-[#e1e6ee]">
-      <Toolbar inset className="border-b border-[#d8deea] bg-[#f1f4fa]">
+    <div className="flex h-full flex-col bg-[#e8e8ea]">
+      <Toolbar inset className="border-b border-[#e2e2e6] bg-[#f6f6f7]">
         <ToolButton label={showThumbnails ? "Hide Thumbnails" : "Show Thumbnails"} pressed={showThumbnails} onClick={() => setThumbnails(!showThumbnails)}>
           <PanelLeft className="size-4" />
         </ToolButton>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="truncate text-[13px] font-bold text-black/80">Résumé.pdf</div>
-          <div className="truncate text-[11px] text-[#52627b]">Page 1 of 1 · {Math.round(scale * 100)}%</div>
+          <div className="truncate text-[11px] text-[#6e6e73]">Page 1 of 1 · {Math.round(scale * 100)}%</div>
         </div>
         <ToolButton label="Zoom Out" disabled={scale <= MIN_ZOOM} onClick={() => applyStep(-1)}><ZoomOut className="size-4" /></ToolButton>
         <ToolButton label="Zoom In" disabled={scale >= MAX_ZOOM} onClick={() => applyStep(1)}><ZoomIn className="size-4" /></ToolButton>
@@ -70,8 +70,8 @@ export function Preview() {
 
       <div className="flex min-h-0 flex-1">
         {showThumbnails && (
-          <aside aria-label="Page thumbnails" className="w-[112px] shrink-0 overflow-y-auto border-r border-[#cbd4e1] bg-[#e9eef7] p-2.5 max-sm:w-[78px]">
-            <div className="relative mx-auto flex w-full flex-col items-center gap-1.5 rounded-lg border border-[#9eb5d9] bg-[#d9e6f9] p-1.5 text-[11px] font-medium text-[#2a4777]">
+          <aside aria-label="Page thumbnails" className="w-[112px] shrink-0 overflow-y-auto border-r border-[#d9d9de] bg-[#f0f0f2] p-2.5 max-sm:w-[78px]">
+            <div className="relative mx-auto flex w-full flex-col items-center gap-1.5 rounded-lg border border-[#8ab4f5] bg-[#dce9fc] p-1.5 text-[11px] font-medium text-[#0a59c4]">
               <div aria-hidden="true" className="h-[91px] w-[70.38px] overflow-hidden bg-white shadow-sm max-sm:h-[65px] max-sm:w-[50.23px]">
                 <div className="origin-top-left scale-[.115] max-sm:scale-[.082]"><ResumePage /></div>
               </div>
@@ -81,7 +81,7 @@ export function Preview() {
                 aria-label="Page 1"
                 aria-current="page"
                 onClick={() => canvas.current?.scrollTo({ top: 0, left: 0 })}
-                className="absolute inset-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[#2b61bb]"
+                className="absolute inset-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
               />
             </div>
           </aside>
@@ -98,7 +98,7 @@ export function Preview() {
   );
 }
 
-function ResumePage() {
+export function ResumePage() {
   return (
     <article className="h-[792px] w-[612px] select-text bg-white px-14 py-12 text-[#1d1d1f]">
       <header className="border-b border-black/15 pb-4">

@@ -11,6 +11,7 @@ import { WIN98_NAMES } from "./win98/names";
 import { osInsets, useOs } from "./os";
 import { fitRect, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir, type Screen } from "./resize";
 import type { AppId, WinState } from "./types";
+import { useLiveTitle } from "./windowTitles";
 
 function resolveRect(app: AppDef, st: WinState, vw: number, vh: number, inset: { top: number; bottom: number }): Rect {
   const { top: MENU_BAR_H, bottom: DOCK_SPACE } = inset;
@@ -41,6 +42,7 @@ export function Window({ id }: { id: AppId }) {
   const [live, setLive] = useState<Rect | null>(null);
   const os = useOs();
   const win98 = os === "win98";
+  const liveTitle = useLiveTitle(id);
   /** The 98 window frame and title bar. On phones the handheld's own bars stand in for it. */
   const framed = win98 && !isMobile;
   const inset = osInsets(os);
@@ -150,7 +152,7 @@ export function Window({ id }: { id: AppId }) {
       }
     : {};
 
-  const Component = app.Component;
+  const Component = (win98 && app.Win) || app.Component;
   const surface = app.dark ? "bg-[#1e1e1e] text-white" : "bg-white text-[#1d1d1f]";
 
   return (
@@ -191,7 +193,7 @@ export function Window({ id }: { id: AppId }) {
         <div data-drag-region className={cx("title-bar shrink-0", !active && "inactive")}>
           <div className="title-bar-text flex min-w-0 items-center gap-1">
             <span className="size-4 shrink-0"><app.Icon /></span>
-            <span className="truncate">{WIN98_NAMES[id] ?? (app.title || app.name)}</span>
+            <span className="truncate">{liveTitle ?? WIN98_NAMES[id] ?? (app.title || app.name)}</span>
           </div>
           <div className="title-bar-controls" data-no-drag>
             {app.resizable !== false && (

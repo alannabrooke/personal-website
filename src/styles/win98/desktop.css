@@ -87,6 +87,55 @@
   box-shadow: none;
 }
 
+.w98-tray button {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+}
+
+/* 98.css draws button text with a text-shadow and a transparent colour, which hides line icons. */
+.w98-taskbar :is(.w98-tray, .w98-start-menu) svg {
+  color: #000000;
+}
+
+.w98-tray button:hover {
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+/* Quick launch: one flat button beside Start */
+.w98-taskbar .w98-quick,
+.w98-taskbar .w98-quick:not(:disabled):active {
+  display: grid;
+  width: 22px;
+  min-width: 0;
+  height: 22px;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.w98-taskbar .w98-quick:hover {
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.w98-taskbar .desktop-search,
+.w98-taskbar .desktop-search * {
+  border-radius: 0;
+}
+
+.w98-taskbar .desktop-search {
+  top: auto;
+  bottom: 40px;
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
 /* Start menu */
 .w98-start-menu {
   position: absolute;
@@ -512,7 +561,7 @@
 }
 
 /* Desktop search (DesktopSearch.tsx), opened from the menu bar */
-.win-menubar .desktop-search {
+:is(.win-menubar, .w98-taskbar) .desktop-search {
   padding: 3px;
   color: #000000;
   background: var(--surface);
@@ -523,18 +572,18 @@
   animation: none;
 }
 
-.win-menubar .desktop-search label {
+:is(.win-menubar, .w98-taskbar) .desktop-search label {
   gap: 6px;
   padding: 6px 4px;
 }
 
-.win-menubar .desktop-search label svg {
+:is(.win-menubar, .w98-taskbar) .desktop-search label svg {
   width: 14px;
   height: 14px;
   color: #000000;
 }
 
-.win-menubar .desktop-search input {
+:is(.win-menubar, .w98-taskbar) .desktop-search input {
   height: 21px;
   padding: 2px 4px;
   color: #000000;
@@ -543,36 +592,36 @@
   font: inherit;
 }
 
-.win-menubar .desktop-search input::placeholder {
+:is(.win-menubar, .w98-taskbar) .desktop-search input::placeholder {
   color: #595959;
 }
 
-.win-menubar .desktop-search [role="listbox"] {
+:is(.win-menubar, .w98-taskbar) .desktop-search [role="listbox"] {
   padding: 2px;
   background: #ffffff;
   border: none;
   box-shadow: var(--border-field);
 }
 
-.win-menubar .desktop-search [role="option"] {
+:is(.win-menubar, .w98-taskbar) .desktop-search [role="option"] {
   padding: 3px 6px;
   color: #000000;
   background: none;
   font-size: 11px;
 }
 
-.win-menubar .desktop-search [role="option"] > span:last-child {
+:is(.win-menubar, .w98-taskbar) .desktop-search [role="option"] > span:last-child {
   opacity: 1;
 }
 
-.win-menubar .desktop-search [role="option"][aria-selected="true"] {
+:is(.win-menubar, .w98-taskbar) .desktop-search [role="option"][aria-selected="true"] {
   color: #ffffff;
   background: var(--dialog-blue);
   outline: 1px dotted #ffff7f;
   outline-offset: -1px;
 }
 
-.win-menubar .desktop-search p {
+:is(.win-menubar, .w98-taskbar) .desktop-search p {
   color: #000000;
   font-size: 11px;
 }

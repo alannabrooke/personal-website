@@ -10,7 +10,7 @@
 }
 
 /* Square corners and flat surfaces everywhere, except true circles. */
-.w98-app *:not(.rounded-full, .clock-face, .clock-face *) {
+.w98-app *:not(.rounded-full) {
   border-radius: 0;
 }
 

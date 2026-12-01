@@ -8,6 +8,7 @@ import { useNowSeconds } from "../hooks";
 import { useSwitchOs } from "../os";
 import type { AppId } from "../types";
 import { PixelIcon } from "./icons";
+import { useLiveTitle } from "../windowTitles";
 import { WIN98_NAMES } from "./names";
 import { WindowsFlag } from "./WindowsFlag";
 
@@ -21,6 +22,11 @@ const appLabel = (id: AppId) => WIN98_NAMES[id] ?? (APPS[id].title || APPS[id].n
  * The home screen is the wallpaper with a few shortcuts. A taskbar along the bottom holds
  * Start, Desktop and Programs. Open apps get a title bar on top and fill the space between (see Window.tsx).
  */
+function PocketTitle({ id }: { id: AppId }) {
+  const live = useLiveTitle(id);
+  return <span className="pocket-title">{live ?? appLabel(id)}</span>;
+}
+
 export function PocketHome() {
   const { state, dispatch, openApp, closeApp } = useDesktop();
   const switchOs = useSwitchOs();
@@ -64,7 +70,7 @@ export function PocketHome() {
       {/* Title bar, only while an app is open. */}
       {current && (
         <header className="pocket-bar">
-          <span className="pocket-title">{appLabel(current)}</span>
+          <PocketTitle id={current} />
           <button type="button" className="pocket-close" aria-label={`Close ${appLabel(current)}`} onClick={() => closeApp(current)}>
             <X aria-hidden="true" strokeWidth={3} />
           </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import type { Wipe } from "./osWipe";
@@ -11,8 +11,32 @@ export type Os = "mac" | "win98";
 
 export const TASKBAR_H = 30;
 
-/** Space the desktop chrome takes at the top and bottom of the screen. */
-export const osInsets = (os: Os) => (os === "win98" ? { top: MENU_BAR_H, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
+/** Space the desktop chrome takes at the top and bottom of the screen. Windows has no top bar: everything lives on the taskbar. */
+export const osInsets = (os: Os) => (os === "win98" ? { top: 0, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
+
+/**
+ * A link can pin one tab to a desktop: /?os=win98 or /?os=mac. A pinned tab ignores
+ * the saved choice (and does not change it), so links to either desktop can be shared.
+ */
+let pinned: Os | null | undefined;
+const pinListeners = new Set<() => void>();
+function readPinned() {
+  if (pinned === undefined) {
+    const value = new URLSearchParams(window.location.search).get("os");
+    pinned = value === "win98" || value === "windows" ? "win98" : value === "mac" ? "mac" : null;
+  }
+  return pinned;
+}
+const subscribePinned = (listener: () => void) => {
+  pinListeners.add(listener);
+  return () => pinListeners.delete(listener);
+};
+
+/** The desktop this tab wants: the pinned one if the link named one, otherwise the saved choice. */
+export function useOsChoice(): Os {
+  const [preferences] = useDesktopPreferences();
+  return useSyncExternalStore(subscribePinned, readPinned, () => null) ?? preferences.os;
+}
 
 /** Which desktop is showing. Phones follow it too, with a handheld layout for each. */
 export function useOs(): Os {
@@ -21,16 +45,16 @@ export function useOs(): Os {
 
 /** The Windows code and components while Windows mode is showing, otherwise null. */
 export function useWin98() {
-  const [preferences] = useDesktopPreferences();
+  const choice = useOsChoice();
   const { bundle } = useWin98Bundle();
-  return preferences.os === "win98" ? bundle : null;
+  return choice === "win98" ? bundle : null;
 }
 
 /** True while Windows mode is saved but its code is still downloading. Mac shows meanwhile. */
 export function useOsPending() {
-  const [preferences] = useDesktopPreferences();
+  const choice = useOsChoice();
   const { bundle, failed } = useWin98Bundle();
-  return preferences.os === "win98" && !bundle && !failed;
+  return choice === "win98" && !bundle && !failed;
 }
 
 /** Going to Windows is a quick pixel dissolve; going to Mac is a slower, soft wave. */
@@ -129,7 +153,12 @@ export function useSwitchOs() {
       const origin = rect
         ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
         : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-      void runSwitch(to, origin, () => setPreferences((current) => ({ ...current, os: to })));
+      void runSwitch(to, origin, () => {
+        if (readPinned()) {
+          pinned = to;
+          pinListeners.forEach((listener) => listener());
+        } else setPreferences((current) => ({ ...current, os: to }));
+      });
     },
     [os, setPreferences],
   );

@@ -83,7 +83,7 @@ export function SidebarItem({
         selected ? "bg-black/[0.09]" : "hover:bg-black/[0.04]",
       )}
     >
-      <span className="flex w-4 justify-center text-[#2f6ee6]">{icon}</span>
+      <span className="flex w-4 justify-center text-[#0a64dc]">{icon}</span>
       <span className="truncate">{children}</span>
     </button>
   );
