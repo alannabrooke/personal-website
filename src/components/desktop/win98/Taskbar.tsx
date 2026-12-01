@@ -1,14 +1,16 @@
 "use client";
 
-import { Sparkle } from "lucide-react";
+import { Search, Sparkle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
+import { DesktopSearch } from "../DesktopSearch";
 import { useNowSeconds } from "../hooks";
 import { useSwitchOs } from "../os";
 import { WIN98_NAMES } from "./names";
 import type { AppId } from "../types";
 import { useLiveTitle } from "../windowTitles";
+import { PixelIcon } from "./icons";
 import { WindowsFlag } from "./WindowsFlag";
 
 const START_APPS: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "linkedin", "trash"];
@@ -17,15 +19,20 @@ export function Taskbar() {
   const { state, dispatch, openApp } = useDesktop();
   const switchOs = useSwitchOs();
   const [startOpen, setStartOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const barRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!startOpen) return;
+    if (!startOpen && !searchOpen) return;
+    const close = () => {
+      setStartOpen(false);
+      setSearchOpen(false);
+    };
     const onDown = (e: PointerEvent) => {
-      if (!barRef.current?.contains(e.target as Node)) setStartOpen(false);
+      if (!barRef.current?.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setStartOpen(false);
+      if (e.key === "Escape") close();
     };
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onKey);
@@ -33,7 +40,7 @@ export function Taskbar() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [startOpen]);
+  }, [startOpen, searchOpen]);
 
   const open = (Object.keys(state.wins) as AppId[])
     .filter((id) => id !== "launchpad" && state.wins[id].open)
@@ -66,7 +73,7 @@ export function Taskbar() {
         className="w98-start"
         aria-haspopup="menu"
         aria-expanded={startOpen}
-        onClick={() => setStartOpen(!startOpen)}
+        onClick={() => { setSearchOpen(false); setStartOpen(!startOpen); }}
       >
         <WindowsFlag className="w98-icon" />
         Start
@@ -79,6 +86,7 @@ export function Taskbar() {
             <li><hr /></li>
             {appItem("launchpad", "Programs")}
             {appItem("settings", "Control Panel")}
+            {item("Find…", <Search className="size-full" strokeWidth={2.5} />, () => setSearchOpen(true))}
             <li><hr /></li>
             {item("Switch to Mac", <Sparkle className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
             {item("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
@@ -86,6 +94,10 @@ export function Taskbar() {
           </ul>
         </div>
       )}
+      <div className="vertical-bar" />
+      <button type="button" className="w98-quick" aria-label="Show Desktop" title="Show Desktop" onClick={() => dispatch({ type: "showDesktop" })}>
+        <span className="w98-icon"><PixelIcon name="computer" /></span>
+      </button>
       <div className="vertical-bar" />
 
       {open.map((id) => {
@@ -106,8 +118,15 @@ export function Taskbar() {
       })}
 
       <div className="w98-tray">
+        <button type="button" aria-label="Search this desktop" title="Find" aria-expanded={searchOpen} onClick={() => { setStartOpen(false); setSearchOpen(!searchOpen); }}>
+          <Search aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+        </button>
+        <button type="button" data-os-toggle aria-label="Switch to Mac" title="Switch to Mac" onClick={(e) => switchOs(e.currentTarget)}>
+          <Sparkle aria-hidden="true" className="size-3.5 fill-current" />
+        </button>
         <Clock />
       </div>
+      {searchOpen && <DesktopSearch onDone={() => setSearchOpen(false)} />}
     </footer>
   );
 }

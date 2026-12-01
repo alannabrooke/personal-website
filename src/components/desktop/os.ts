@@ -11,8 +11,8 @@ export type Os = "mac" | "win98";
 
 export const TASKBAR_H = 30;
 
-/** Space the desktop chrome takes at the top and bottom of the screen. */
-export const osInsets = (os: Os) => (os === "win98" ? { top: MENU_BAR_H, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
+/** Space the desktop chrome takes at the top and bottom of the screen. Windows has no top bar: everything lives on the taskbar. */
+export const osInsets = (os: Os) => (os === "win98" ? { top: 0, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
 
 /**
  * A link can pin one tab to a desktop: /?os=win98 or /?os=mac. A pinned tab ignores

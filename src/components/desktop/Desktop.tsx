@@ -84,7 +84,6 @@ export function Desktop() {
         }}
       >
         {isMobile ? (w98 ? <w98.PocketHome /> : <MobileHome />) : w98 ? <>
-          <MenuBar />
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
           <w98.Taskbar />
         </> : <>

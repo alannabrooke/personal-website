@@ -184,8 +184,7 @@ export function MenuBar() {
     },
   ];
 
-  // Windows programs carry their own menu bar inside the window, so only the system menu stays up here.
-  const visible = win98 ? menus.filter((m) => m.id === "logo") : isMobile ? menus.filter((m) => m.mobile) : menus;
+  const visible = isMobile ? menus.filter((m) => m.mobile) : menus;
 
   return (
     <header
