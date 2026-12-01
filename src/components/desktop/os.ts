@@ -1,0 +1,110 @@
+"use client";
+
+import { useCallback } from "react";
+import { flushSync } from "react-dom";
+import { useDesktopPreferences } from "@/components/apps/library/storage";
+import type { Wipe } from "./osWipe";
+import { MENU_BAR_H, DOCK_SPACE } from "./types";
+
+export type Os = "mac" | "win98";
+
+export const TASKBAR_H = 30;
+
+/** Space the desktop chrome takes at the top and bottom of the screen. */
+export const osInsets = (os: Os) => (os === "win98" ? { top: MENU_BAR_H, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
+
+/** Which desktop is showing. Phones follow it too, with a handheld layout for each. */
+export function useOs(): Os {
+  const [preferences] = useDesktopPreferences();
+  return preferences.os === "win98" ? "win98" : "mac";
+}
+
+/** Going to Windows is a quick pixel dissolve; going to Mac is a slower, soft wave. */
+const EFFECT = {
+  win98: { duration: 1150, band: 130 },
+  mac: { duration: 1500, band: 240 },
+};
+const STEPS = 40;
+const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
+
+let switching = false;
+
+/**
+ * Swaps the desktop with a circular reveal that grows from `origin`.
+ * The View Transitions API shows the old and new desktops at once, and a
+ * WebGL canvas draws the pixel ring over the seam between them.
+ */
+async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => void) {
+  if (switching) return;
+  const root = document.documentElement;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof document.startViewTransition !== "function") {
+    apply();
+    return;
+  }
+
+  switching = true;
+  const smooth = to === "mac";
+  const { duration, band } = EFFECT[to];
+  let wipe: Wipe | null = null;
+  try {
+    const { createWipe } = await import("./osWipe");
+    wipe = createWipe(origin, to, band);
+  } catch {
+    // The reveal still runs without the WebGL edge.
+  }
+  root.classList.add("os-switching");
+  if (smooth) {
+    // The soft edge is a CSS mask that reads these (see globals.css).
+    root.classList.add("os-smooth");
+    root.style.setProperty("--os-x", `${origin.x}px`);
+    root.style.setProperty("--os-y", `${origin.y}px`);
+  }
+  const transition = document.startViewTransition(() => flushSync(apply));
+
+  transition.ready
+    .then(() => {
+      const { x, y } = origin;
+      const max = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + band;
+      const radii = Array.from({ length: STEPS + 1 }, (_, i) => ease(i / STEPS) * max);
+      const animation = root.animate(
+        smooth
+          ? { "--os-r": radii.map((r) => `${r}px`) }
+          : { clipPath: radii.map((r) => `circle(${r}px at ${x}px ${y}px)`) },
+        { duration, easing: "linear", pseudoElement: "::view-transition-new(root)" },
+      );
+      const tick = () => {
+        if (!switching) return;
+        const t = Math.min(Number(animation.currentTime ?? 0) / duration, 1);
+        wipe?.draw(ease(t) * max, performance.now());
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      tick();
+    })
+    .catch(() => {});
+
+  transition.finished.catch(() => {}).finally(() => {
+    switching = false;
+    wipe?.destroy();
+    root.classList.remove("os-switching", "os-smooth");
+    root.style.removeProperty("--os-x");
+    root.style.removeProperty("--os-y");
+  });
+}
+
+/** Returns a function that flips between Mac and Windows 98, starting the effect at an element. */
+export function useSwitchOs() {
+  const [, setPreferences] = useDesktopPreferences();
+  const os = useOs();
+  return useCallback(
+    (from?: Element | null) => {
+      const to: Os = os === "win98" ? "mac" : "win98";
+      const rect = from?.getBoundingClientRect();
+      const origin = rect
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      void runSwitch(to, origin, () => setPreferences((current) => ({ ...current, os: to })));
+    },
+    [os, setPreferences],
+  );
+}

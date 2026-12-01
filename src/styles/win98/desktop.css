@@ -1,0 +1,483 @@
+/**
+ * Site-specific Windows 98 pieces (taskbar, Start menu, window contents),
+ * built on the variables and controls in 98.css. Edit freely.
+ */
+
+/* App contents sit inside a 98 window but keep the site's own look for now. */
+.w98-stop {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Taskbar */
+.w98-taskbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 4px 2px 2px;
+  background: var(--surface);
+  box-shadow: inset 0 1px var(--button-face), inset 0 2px var(--button-highlight);
+}
+
+.w98-taskbar button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-height: 22px;
+  min-width: 0;
+  padding: 0 5px;
+}
+
+.w98-start {
+  font-weight: bold;
+}
+
+.w98-task {
+  flex: 0 1 160px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.w98-task > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-task[aria-pressed="true"],
+.w98-start[aria-expanded="true"] {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-task[aria-pressed="true"] {
+  font-weight: bold;
+  background: repeating-conic-gradient(var(--surface) 0 25%, var(--button-highlight) 0 50%) 0 0 / 2px 2px;
+}
+
+.w98-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 8px 0 4px;
+  box-shadow: var(--border-status-field);
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  white-space: nowrap;
+}
+
+.w98-tray button,
+.w98-tray button:not(:disabled):active {
+  padding: 0 2px;
+  background: none;
+  box-shadow: none;
+}
+
+/* Start menu */
+.w98-start-menu {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 2px;
+  display: flex;
+  min-width: 200px;
+}
+
+.w98-start-banner {
+  display: flex;
+  align-items: center;
+  width: 24px;
+  padding: 8px 0;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  background: linear-gradient(0deg, var(--dialog-blue-light), var(--dialog-blue));
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.w98-start-menu ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.w98-start-menu button,
+.w98-start-menu button:not(:disabled):active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 18px 0 6px;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  text-shadow: 0 0 var(--text-color);
+}
+
+.w98-start-menu button:hover,
+.w98-start-menu button:focus-visible {
+  outline: none;
+  background: var(--dialog-blue);
+  text-shadow: 0 0 #ffffff;
+}
+
+.w98-start-menu .w98-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.w98-start-menu hr {
+  margin: 3px 1px;
+  border: 0;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-highlight);
+}
+
+/* Top menu bar (the same menus as the Mac bar, see MenuBar.tsx) */
+.win-menubar {
+  padding: 0 2px;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: inset 0 -1px var(--button-shadow), inset 0 -2px var(--button-highlight);
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+.win-menubar * {
+  border-radius: 0;
+  font-weight: normal;
+}
+
+.win-menubar button {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.win-menubar > nav button[data-menu-trigger],
+.win-menubar > div button {
+  height: 20px;
+  padding: 0 7px;
+  background: none;
+}
+
+.win-menubar button[data-menu-trigger]:hover,
+.win-menubar > div button:hover {
+  background: none;
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.win-menubar button[data-menu-trigger][aria-expanded="true"] {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  box-shadow: none;
+}
+
+.win-menubar button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -2px;
+}
+
+.win-menubar [role="menu"] {
+  top: 100%;
+  min-width: 170px;
+  padding: 3px;
+  border: none;
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 11px;
+  animation: none;
+}
+
+.win-menubar [role="menuitem"] {
+  height: 20px;
+}
+
+.win-menubar [role="menuitem"]:enabled:hover,
+.win-menubar [role="menuitem"]:focus-visible {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: none;
+}
+
+.win-menubar [role="menuitem"]:enabled:hover *,
+.win-menubar [role="menuitem"]:focus-visible * {
+  color: #ffffff;
+}
+
+.win-menubar [role="menuitem"]:disabled {
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+.win-menubar [role="menu"] > div {
+  height: 2px;
+  margin: 3px 1px;
+  background: none;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-highlight);
+}
+
+/* Programs: the app grid (Launchpad.tsx) drawn as a folder window */
+.launchpad.win-programs {
+  /* Position and size come from Launchpad.tsx. */
+  inset: auto;
+  align-items: stretch;
+  padding: 3px;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+.win-programs .launchpad-search {
+  width: auto;
+  height: auto;
+  margin: 5px 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.win-programs .launchpad-search input {
+  height: 21px;
+  padding: 2px 4px;
+  color: #000000;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  font: inherit;
+}
+
+.win-programs .launchpad-search input::placeholder {
+  color: var(--button-shadow);
+}
+
+.win-programs .launchpad-viewport {
+  width: auto;
+  overflow-y: auto;
+  padding: 2px;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  animation: none;
+}
+
+.win-programs .launchpad-track {
+  display: block;
+  height: auto;
+}
+
+.win-programs .launchpad-page {
+  align-content: start;
+  gap: 14px 0;
+  padding: 12px 6px;
+}
+
+.win-programs .launchpad-app {
+  gap: 4px;
+  padding: 2px;
+}
+
+.win-programs .launchpad-app:focus-visible {
+  background: none;
+  outline: none;
+}
+
+.win-programs .launchpad-art {
+  width: 32px;
+  height: 32px;
+  filter: none;
+  transition: none;
+}
+
+.win-programs .launchpad-app:active .launchpad-art {
+  transform: none;
+}
+
+.win-programs .launchpad-name {
+  max-width: 84px;
+  padding: 1px 3px;
+  color: #000000;
+  font-size: 11px;
+  font-weight: normal;
+  text-align: center;
+  text-shadow: none;
+  white-space: normal;
+}
+
+.win-programs .launchpad-app:hover .launchpad-name,
+.win-programs .launchpad-app:focus-visible .launchpad-name {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: 1px dotted #ffff7f;
+  outline-offset: -1px;
+}
+
+.win-programs .launchpad-running {
+  display: none;
+}
+
+.win-programs .launchpad-empty {
+  color: #000000;
+  font-size: 11px;
+  text-shadow: none;
+}
+
+/* Lock screen: a log on box with a "click your user" welcome inside (LockScreen.tsx) */
+.win-lock {
+  background: #008080;
+}
+
+.win-lock-dialog {
+  width: min(520px, 100%);
+}
+
+.win-lock-dialog .win-lock-body {
+  display: flex;
+  margin: 0;
+  background: linear-gradient(180deg, var(--dialog-blue), var(--dialog-blue-light));
+  box-shadow: var(--border-field);
+  padding: 2px;
+}
+
+.win-lock-brand,
+.win-lock-side {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 190px;
+  padding: 18px;
+}
+
+.win-lock-brand {
+  align-items: flex-end;
+  gap: 6px;
+  color: #ffffff;
+  text-align: right;
+  border-right: 1px solid rgb(255 255 255 / 45%);
+}
+
+.win-lock-brand p {
+  margin: 0;
+}
+
+.win-lock-flag {
+  width: 56px;
+  height: 56px;
+}
+
+.win-lock-wordmark {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 26px;
+  font-weight: bold;
+  font-style: italic;
+  line-height: 1;
+}
+
+.win-lock-wordmark b {
+  color: #ffd75e;
+}
+
+.win-lock-dialog .win-lock-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  text-align: left;
+}
+
+.win-lock-user img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  box-shadow: var(--border-field);
+  padding: 2px;
+  background: #ffffff;
+}
+
+.win-lock-user > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.win-lock-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #ffffff;
+}
+
+.win-lock-loading p {
+  margin: 0;
+}
+
+.win-lock-progress {
+  height: 16px;
+  padding: 3px;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+}
+
+/* Chunky blocks that fill up while the settings "load". */
+.win-lock-progress span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--dialog-blue) 0 8px, transparent 8px 10px);
+  animation: win-lock-load 1500ms steps(14, end) both;
+}
+
+@keyframes win-lock-load {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .win-lock-dialog .win-lock-body {
+    flex-direction: column;
+  }
+
+  .win-lock-brand,
+  .win-lock-side {
+    flex: none;
+    min-height: 0;
+  }
+
+  .win-lock-brand {
+    align-items: center;
+    text-align: center;
+    border-right: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 45%);
+  }
+}

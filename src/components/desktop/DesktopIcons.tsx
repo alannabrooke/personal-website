@@ -6,7 +6,8 @@ import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { useDesktop } from "./DesktopContext";
 import { DocumentIcon, FolderIcon } from "./icons";
-import { DOCK_SPACE, MENU_BAR_H, type AppId } from "./types";
+import { osInsets, useOs } from "./os";
+import type { AppId } from "./types";
 
 type Entry = { key: string; label: string; icon: ReactNode; app: AppId; payload?: string };
 
@@ -35,11 +36,17 @@ export function DesktopIcons({
   onSelect: (key: string | null) => void;
 }) {
   const { openApp, isMobile } = useDesktop();
+  const os = useOs();
+  const win98 = os === "win98";
+  const inset = osInsets(os);
 
   return (
     <div
-      style={{ top: MENU_BAR_H + 12, bottom: DOCK_SPACE }}
-      className="pointer-events-none absolute right-2 flex flex-col flex-wrap-reverse content-start items-center gap-x-2 gap-y-3"
+      style={{ top: inset.top + 12, bottom: inset.bottom + (win98 ? 8 : 0) }}
+      className={cx(
+        "pointer-events-none absolute flex flex-col content-start items-center gap-x-2 gap-y-3",
+        win98 ? "left-2 flex-wrap" : "right-2 flex-wrap-reverse",
+      )}
     >
       {ENTRIES.map((e, index) => {
         const isSel = selected === e.key;
@@ -66,13 +73,16 @@ export function DesktopIcons({
             }}
             className="desktop-file pointer-events-auto flex w-[96px] shrink-0 flex-col items-center gap-1 rounded-md focus-visible:outline-2 focus-visible:outline-white"
           >
-            <span className={cx("flex size-[66px] items-center justify-center rounded-[6px] p-1.5", isSel && "bg-black/25 ring-1 ring-white/20")}>
+            <span className={cx("flex size-[66px] items-center justify-center rounded-[6px] p-1.5", isSel && !win98 && "bg-black/25 ring-1 ring-white/20")}>
               {e.icon}
             </span>
             <span
               className={cx(
-                "max-w-full truncate rounded-[3px] px-1 text-[12px] font-medium leading-4 text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]",
-                isSel && "bg-[#2f6ee6] [text-shadow:none]",
+                "max-w-full px-1 text-white",
+                win98
+                  ? "text-center text-[11px] leading-[14px] [font-family:'Pixelated_MS_Sans_Serif',Arial] [-webkit-font-smoothing:none]"
+                  : "truncate rounded-[3px] text-[12px] font-medium leading-4 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]",
+                isSel && (win98 ? "bg-[#000080] outline-1 outline-dotted outline-[#ffff7f]" : "bg-[#2f6ee6] [text-shadow:none]"),
               )}
             >
               {e.label}

@@ -2,12 +2,17 @@
 
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { portraitPhoto, profile } from "@/data/content";
 import { formatClockTime, useMediaQuery, useNowSeconds } from "./hooks";
+import { useOs } from "./os";
+import { WindowsFlag } from "./win98/WindowsFlag";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 const autoOpenSeconds = 3;
+// Windows waits for you to pick the user, so it only lets itself in after a longer pause.
+const win98AutoOpenSeconds = 12;
+const LOG_ON_MS = 1600;
 const navigationKeys = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock", "Dead", "Unidentified"]);
 
 function LockClock() {
@@ -26,11 +31,75 @@ function LockClock() {
   );
 }
 
+/**
+ * The Windows lock screen: a 98-style log on box with a newer "click your user" welcome inside.
+ * Choosing the user shows a short "loading your settings" step before the desktop opens.
+ */
+function Win98Logon({ touch, loggingIn, onLogOn }: { touch: boolean; loggingIn: boolean; onLogOn: () => void }) {
+  const now = useNowSeconds();
+  const date = now === null ? null : new Date(now * 1000);
+  return (
+    <div className="flex h-full flex-col items-center justify-center overflow-y-auto p-4">
+      <div className="w98 window win-lock-dialog">
+        <div className="title-bar">
+          <div className="title-bar-text">Log On to Windows</div>
+        </div>
+        <div className="window-body win-lock-body">
+          <div className="win-lock-brand">
+            <WindowsFlag className="win-lock-flag" />
+            <p className="win-lock-wordmark">{profile.name.split(" ")[0]} <b>98</b></p>
+            <p>{loggingIn ? "Welcome" : `To begin, ${touch ? "tap" : "click"} your user name.`}</p>
+          </div>
+          <div className="win-lock-side">
+            {loggingIn ? (
+              <div role="status" className="win-lock-loading">
+                <p><b>{profile.name}</b></p>
+                <p>Loading your personal settings…</p>
+                <div className="win-lock-progress"><span /></div>
+              </div>
+            ) : (
+              <button type="button" className="win-lock-user" onClick={onLogOn}>
+                <Image src={portraitPhoto.src} alt="" width={56} height={56} unoptimized draggable={false} />
+                <span>
+                  <b>{profile.name}</b>
+                  <span>{profile.title}</span>
+                  <span>{touch ? "Tap to log on" : "Click to log on"}</span>
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="status-bar">
+          <p className="status-bar-field">
+            <time dateTime={date?.toISOString()}>{date && `${dateFormat.format(date)}, ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}</time>
+          </p>
+          <p className="status-bar-field">{loggingIn ? "Logging on…" : touch ? "Tap your name" : "Or press any key"}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => void }) {
   const touch = useMediaQuery("(pointer: coarse)");
+  const win98 = useOs() === "win98";
+
+  // The Windows log on step, reset whenever the screen locks or unlocks.
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [wasLocked, setWasLocked] = useState(locked);
+  if (wasLocked !== locked) {
+    setWasLocked(locked);
+    setLoggingIn(false);
+  }
+  useEffect(() => {
+    if (!locked || !loggingIn) return;
+    const timeout = window.setTimeout(onOpen, LOG_ON_MS);
+    return () => window.clearTimeout(timeout);
+  }, [locked, loggingIn, onOpen]);
 
   useEffect(() => {
     if (!locked) return;
+    const enter = win98 ? () => setLoggingIn(true) : onOpen;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat ||
@@ -38,16 +107,16 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
         navigationKeys.has(event.key) || /^F\d+$/.test(event.key)) return;
 
       event.preventDefault();
-      onOpen();
+      enter();
     };
 
-    const timeout = window.setTimeout(onOpen, autoOpenSeconds * 1000);
+    const timeout = window.setTimeout(enter, (win98 ? win98AutoOpenSeconds : autoOpenSeconds) * 1000);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.clearTimeout(timeout);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [locked, onOpen]);
+  }, [locked, onOpen, win98]);
 
   return (
     <section
@@ -55,10 +124,10 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
       aria-hidden={!locked || undefined}
       inert={!locked}
       data-locked={locked}
-      onClick={onOpen}
-      className="wallpaper lock-screen fixed inset-0 z-[10000] isolate cursor-pointer overflow-clip text-[#faf9f6]"
+      onClick={win98 ? undefined : onOpen}
+      className={`${win98 ? "win-lock" : "wallpaper cursor-pointer"} lock-screen fixed inset-0 z-[10000] isolate overflow-clip text-[#faf9f6]`}
     >
-      <div className="mx-auto flex h-full flex-col items-center justify-between gap-8 overflow-y-auto px-5 pt-[clamp(2rem,15svh,9rem)] pb-[max(2rem,env(safe-area-inset-bottom),9svh)]">
+      {win98 ? <Win98Logon touch={touch} loggingIn={loggingIn} onLogOn={() => setLoggingIn(true)} /> : <div className="mx-auto flex h-full flex-col items-center justify-between gap-8 overflow-y-auto px-5 pt-[clamp(2rem,15svh,9rem)] pb-[max(2rem,env(safe-area-inset-bottom),9svh)]">
         <LockClock />
 
         <div className="flex max-w-full flex-col items-center gap-3">
@@ -87,7 +156,7 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
             {touch ? "Tap to enter" : "Click or press any key to enter"}
           </p>
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

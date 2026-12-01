@@ -47,7 +47,7 @@ export function ToolButton({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        "flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-black/55",
+        "app-tool-button flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-black/55",
         "enabled:hover:bg-black/[0.06] disabled:text-black/20",
         pressed && "bg-black/[0.08] text-black/75",
         className,
@@ -59,7 +59,7 @@ export function ToolButton({
 }
 
 export function SidebarHeading({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 pb-1 pt-3 text-[11px] font-semibold text-black/40">{children}</div>;
+  return <div className="app-sidebar-heading px-2.5 pb-1 pt-3 text-[11px] font-semibold text-black/40">{children}</div>;
 }
 
 export function SidebarItem({
@@ -76,9 +76,10 @@ export function SidebarItem({
   return (
     <button
       type="button"
+      aria-current={selected || undefined}
       onClick={onClick}
       className={cx(
-        "flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] text-black/85",
+        "app-sidebar-item flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] text-black/85",
         selected ? "bg-black/[0.09]" : "hover:bg-black/[0.04]",
       )}
     >

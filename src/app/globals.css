@@ -182,3 +182,47 @@ textarea {
     transition-duration: 1ms !important;
   }
 }
+
+/* Windows 98 desktop (see src/styles/win98). */
+.wallpaper[data-os="win98"] {
+  background: #008080;
+}
+
+.wallpaper[data-os="win98"]::before {
+  display: none;
+}
+
+/* Mac <-> Windows switch: the new desktop is revealed by a growing circle (os.ts)
+   while the WebGL canvas (osWipe.ts) stays live on top of both snapshots. */
+.os-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  view-transition-name: os-wipe;
+}
+
+html.os-switching::view-transition-old(root),
+html.os-switching::view-transition-new(root),
+html.os-switching::view-transition-group(os-wipe),
+html.os-switching::view-transition-new(os-wipe) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Going to Mac the edge is soft: a mask whose radius os.ts animates. */
+@property --os-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html.os-smooth::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--os-x) var(--os-y), #000 calc(var(--os-r) - 144px), transparent var(--os-r));
+}
+
+html.os-switching::view-transition-old(os-wipe) {
+  display: none;
+}
