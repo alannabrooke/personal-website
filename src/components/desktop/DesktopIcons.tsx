@@ -5,13 +5,13 @@ import type { ReactNode } from "react";
 import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { useDesktop } from "./DesktopContext";
-import { DesktopFolderIcon, DocumentIcon } from "./icons";
+import { DocumentIcon, FolderIcon } from "./icons";
 import { DOCK_SPACE, MENU_BAR_H, type AppId } from "./types";
 
 type Entry = { key: string; label: string; icon: ReactNode; app: AppId; payload?: string };
 
 const ENTRIES: Entry[] = [
-  { key: "projects", label: "Projects", icon: <DesktopFolderIcon />, app: "finder" },
+  { key: "projects", label: "Projects", icon: <span className="block h-[56px] w-[60px]"><FolderIcon /></span>, app: "finder" },
   { key: "resume", label: "Résumé.pdf", icon: <DocumentIcon label="PDF" />, app: "preview" },
   { key: "about", label: "About Me.txt", icon: <DocumentIcon label="TXT" accent="#71717a" />, app: "notes", payload: "about" },
   ...desktopPhotos.map((photo): Entry => ({

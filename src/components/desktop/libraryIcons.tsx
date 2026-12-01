@@ -1,19 +1,34 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { customIcons } from "@/data/content";
 import type { LibraryAppId } from "./appCatalog";
 import { useNowSeconds } from "./hooks";
 import { DockIcon } from "./icons";
 
 type LibraryIconId = LibraryAppId | "launchpad";
-type Tile = { top: string; bottom: string; art: ReactNode };
+/** `u` makes a gradient id unique to this icon instance. */
+type Tile = { top: string; bottom: string; art: (u: (name: string) => string) => ReactNode };
+
+// Colours are tuned to sit beside the Dock artwork: bright, saturated
+// gradients with large, clean white glyphs.
+
+function gearPath(teeth: number, outer: number, inner: number) {
+  const step = (Math.PI * 2) / teeth;
+  const at = (r: number, a: number) => `${(32 + r * Math.sin(a)).toFixed(2)} ${(32 - r * Math.cos(a)).toFixed(2)}`;
+  const points = Array.from({ length: teeth }, (_, i) => {
+    const a = i * step;
+    return [at(inner, a - step * 0.3), at(outer, a - step * 0.16), at(outer, a + step * 0.16), at(inner, a + step * 0.3)].join("L");
+  });
+  return `M${points.join("L")}Z`;
+}
+
+const GEAR = gearPath(12, 25, 20.5);
 
 function CalendarDate() {
   const seconds = useNowSeconds();
   const date = seconds === null ? null : new Date(seconds * 1000);
   return <>
-    <path d="M0 0h64v17H0z" fill="#f45b66" />
-    <text x="32" y="13" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="white">{date?.toLocaleDateString("en", { weekday: "short" }).toUpperCase()}</text>
-    <text x="32" y="48" textAnchor="middle" fontSize="28" fontWeight="650" fill="#242934">{date?.getDate()}</text>
+    <text x="32" y="19" textAnchor="middle" fontSize="9.5" fontWeight="700" letterSpacing=".4" fill="#ff3b30">{date?.toLocaleDateString("en", { weekday: "short" }).toUpperCase()}</text>
+    <text x="32" y="50" textAnchor="middle" fontSize="31" fontWeight="500" letterSpacing="-1" fill="#1d1d1f">{date?.getDate()}</text>
   </>;
 }
 
@@ -22,122 +37,160 @@ function ClockHands() {
   const date = seconds === null ? null : new Date(seconds * 1000);
   const hour = ((date?.getHours() ?? 10) % 12) * 30 + (date?.getMinutes() ?? 0) * 0.5;
   const minute = (date?.getMinutes() ?? 8) * 6;
+  const second = (date?.getSeconds() ?? 30) * 6;
   return <>
-    <circle cx="32" cy="32" r="24" fill="#fbfbfd" />
-    {Array.from({ length: 12 }, (_, index) => <path key={index} d={index % 3 === 0 ? "M32 11v4" : "M32 11v2"} transform={`rotate(${index * 30} 32 32)`} stroke="#3e4756" strokeWidth="1.5" strokeLinecap="round" />)}
-    <path d="M32 33V20" transform={`rotate(${hour} 32 32)`} stroke="#152032" strokeWidth="2.7" strokeLinecap="round" />
-    <path d="M32 34V15" transform={`rotate(${minute} 32 32)`} stroke="#152032" strokeWidth="1.8" strokeLinecap="round" />
-    <circle cx="32" cy="32" r="2" fill="#f07845" />
+    <circle cx="32" cy="32" r="25" fill="#fff" />
+    {Array.from({ length: 12 }, (_, index) => <path key={index} d={index % 3 === 0 ? "M32 9.5v4.5" : "M32 9.5v2.5"} transform={`rotate(${index * 30} 32 32)`} stroke="#1d1d1f" strokeWidth={index % 3 === 0 ? 2 : 1.4} strokeLinecap="round" />)}
+    <path d="M32 33V19" transform={`rotate(${hour} 32 32)`} stroke="#1d1d1f" strokeWidth="3" strokeLinecap="round" />
+    <path d="M32 34V13" transform={`rotate(${minute} 32 32)`} stroke="#1d1d1f" strokeWidth="2" strokeLinecap="round" />
+    <path d="M32 37V12" transform={`rotate(${second} 32 32)`} stroke="#ff9500" strokeWidth="1.1" strokeLinecap="round" />
+    <circle cx="32" cy="32" r="2.2" fill="#ff9500" />
   </>;
 }
 
+/** A soft white-to-tint fill for glyphs, so they read as lit from above. */
+function Glyph({ id, tint }: { id: string; tint: string }) {
+  return (
+    <linearGradient id={id} x2="0" y2="1">
+      <stop stopColor="#fff" />
+      <stop offset="1" stopColor={tint} />
+    </linearGradient>
+  );
+}
+
 const tiles: Record<LibraryIconId, Tile> = {
-  launchpad: { top: "#f3f6ff", bottom: "#9faed1", art: <>
+  launchpad: { top: "#f3f6ff", bottom: "#9faed1", art: () => <>
     {["#66a5f7", "#86ceaa", "#9478e8", "#f6bb69", "#737eea", "#f78596", "#7897d2", "#aacdff", "#667baf"].map((color, index) => <rect key={color} x={14 + index % 3 * 13} y={14 + Math.floor(index / 3) * 13} width="10" height="10" rx="3" fill={color} />)}
   </> },
-  safari: { top: "#fbfcff", bottom: "#cad7ed", art: <>
-    <circle cx="32" cy="32" r="24.5" fill="#1695e9" stroke="#fcfeff" strokeWidth="1.5" />
-    <circle cx="32" cy="32" r="21" fill="none" stroke="#f5fbff" strokeWidth="2" strokeDasharray="1 3.1" opacity=".85" />
-    <path d="m44 20-8 17-8-9Z" fill="#ff5262" /><path d="m20 44 8-16 8 9Z" fill="#fff" />
-    <circle cx="32" cy="32" r="2" fill="#e8f4ff" />
+  safari: { top: "#ffffff", bottom: "#dfe6f2", art: (u) => <>
+    <defs><linearGradient id={u("dial")} x2="0" y2="1"><stop stopColor="#2fc0ff" /><stop offset="1" stopColor="#0a5ff0" /></linearGradient></defs>
+    <circle cx="32" cy="32" r="25" fill={`url(#${u("dial")})`} />
+    <circle cx="32" cy="32" r="21.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeDasharray="1 3.2" opacity=".8" />
+    <path d="m45 19-9.5 17.5L27.5 28Z" fill="#ff3347" /><path d="m19 45 8.5-17 8 8.5Z" fill="#fff" />
+    <circle cx="32" cy="32" r="2" fill="#fff" />
   </> },
-  maps: { top: "#e5f5e6", bottom: "#90cdb5", art: <>
-    <path d="M0 13 16 6l16 7 16-7 16 7v51H0Z" fill="#cbe6ba" />
-    <path d="M0 48 18 32l17 8 29-17v41H0Z" fill="#83cde5" />
+  maps: { top: "#e9f9de", bottom: "#a0e0a8", art: () => <>
+    <path d="M0 13 16 6l16 7 16-7 16 7v51H0Z" fill="#c2f0a0" />
+    <path d="M0 48 18 32l17 8 29-17v41H0Z" fill="#55c8f5" />
     <path d="M0 21 19 34l19-10 26 12M16 0l9 23-9 41M47 0 34 24l14 40" stroke="#fff" strokeWidth="4" fill="none" />
-    <path d="M7 60 23 34l41-14" stroke="#ffd46f" strokeWidth="4" fill="none" />
-    <path d="M48 22c0 6-7 13-7 13s-7-7-7-13a7 7 0 1 1 14 0Z" fill="#f45360" /><circle cx="41" cy="22" r="2.7" fill="white" />
+    <path d="M7 60 23 34l41-14" stroke="#ffc52e" strokeWidth="4" fill="none" />
+    <path d="M48 22c0 6-7 13-7 13s-7-7-7-13a7 7 0 1 1 14 0Z" fill="#ff3347" /><circle cx="41" cy="22" r="2.7" fill="white" />
   </> },
-  weather: { top: "#55beff", bottom: "#256fdb", art: <>
-    <circle cx="38" cy="26" r="13" fill="#ffd86a" />
-    <path d="M11 41a7 7 0 0 1 7-7h2a9 9 0 0 1 16-3 7 7 0 1 1 5 17H18a7 7 0 0 1-7-7Z" fill="#f6fbff" />
+  weather: { top: "#3ab8ff", bottom: "#0f62ee", art: (u) => <>
+    <defs><linearGradient id={u("sun")} x2="0" y2="1"><stop stopColor="#ffe45c" /><stop offset="1" stopColor="#ffb800" /></linearGradient><Glyph id={u("cloud")} tint="#e2efff" /></defs>
+    <circle cx="38.5" cy="25" r="13" fill={`url(#${u("sun")})`} />
+    <path d="M10 41a8 8 0 0 1 8-8h1.5a10 10 0 0 1 18-3.5A8 8 0 1 1 42 49H18a8 8 0 0 1-8-8Z" fill={`url(#${u("cloud")})`} />
   </> },
-  stocks: { top: "#343f58", bottom: "#192131", art: <>
-    <path d="M9 18h46M9 31h46M9 44h46M18 11v42m14-42v42m14-42v42" fill="none" stroke="#8daac8" strokeWidth="1" opacity=".35" />
-    <path d="m9 47 10-12 8 4 7-14 9 4 12-12" fill="none" stroke="#82e5dc" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="55" cy="17" r="3" fill="#c3ffeb" />
+  stocks: { top: "#2b2e37", bottom: "#0b0c10", art: (u) => <>
+    <defs><linearGradient id={u("fill")} x2="0" y2="1"><stop stopColor="#30d158" stopOpacity=".35" /><stop offset="1" stopColor="#30d158" stopOpacity="0" /></linearGradient></defs>
+    <path d="M9 18h46M9 31h46M9 44h46" fill="none" stroke="#fff" strokeWidth="1" opacity=".14" />
+    <path d="m9 46 10-11 8 4 7-14 9 5 12-12v34H9Z" fill={`url(#${u("fill")})`} />
+    <path d="m9 46 10-11 8 4 7-14 9 5 12-12" fill="none" stroke="#34e06a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="55" cy="18" r="3.2" fill="#9dffb9" />
   </> },
-  messages: { top: "#76ec83", bottom: "#20b74d", art: <>
-    <path d="M32 13c13 0 22 7 22 17 0 9-10 17-22 17-4 0-7-.5-10-2l-9 6 3-11c-4-3-6-7-6-11 0-9 10-16 22-16Z" fill="#f9fff7" />
-    <path d="M21 28h22" stroke="#a7e2c1" strokeWidth="2.5" strokeLinecap="round" />
+  messages: { top: "#62f27a", bottom: "#0dbf3f", art: (u) => <>
+    <defs><Glyph id={u("g")} tint="#e5fbe9" /></defs>
+    <path d="M32 13c12.7 0 23 7.6 23 17s-10.3 17-23 17c-2.6 0-5.2-.3-7.6-1-2.5 2.3-6.1 3.9-10.4 4.2 1.9-1.9 3.2-4.1 3.6-6.6C12.5 40.6 9 35.6 9 30c0-9.4 10.3-17 23-17Z" fill={`url(#${u("g")})`} />
   </> },
-  contacts: { top: "#edba98", bottom: "#ba785c", art: <>
-    <rect x="13" y="10" width="35" height="45" rx="5" fill="#fff2df" />
-    <path d="M45 18h7v7h-7zm0 12h7v7h-7zm0 12h7v7h-7z" fill="#7e5352" />
-    <circle cx="30" cy="27" r="6" fill="#cb9075" /><path d="M19 43a11 9 0 0 1 22 0Z" fill="#cb9075" />
+  contacts: { top: "#f0aa74", bottom: "#c4642f", art: () => <>
+    <rect x="13" y="10" width="34" height="45" rx="5" fill="#fff6ea" />
+    <path d="M45 17h7a1.5 1.5 0 0 1 0 8h-7zm0 12h7a1.5 1.5 0 0 1 0 8h-7zm0 12h7a1.5 1.5 0 0 1 0 8h-7z" fill="#8a3f1c" />
+    <circle cx="30" cy="27" r="6.5" fill="#e0895a" /><path d="M18.5 44a11.5 9.5 0 0 1 23 0Z" fill="#e0895a" />
   </> },
-  facetime: { top: "#75e5a9", bottom: "#19ae66", art: <>
-    <rect x="12" y="19" width="27" height="25" rx="7" fill="#effff5" />
-    <path d="m36 27 11-7q5-2 5 3v17q0 5-5 3l-11-7Z" fill="#effff5" />
-    <path d="M19 23h12" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+  facetime: { top: "#4ee87a", bottom: "#07b043", art: (u) => <>
+    <defs><Glyph id={u("g")} tint="#dcf9e4" /></defs>
+    <rect x="9" y="19" width="32" height="26" rx="7.5" fill={`url(#${u("g")})`} />
+    <path d="M43.5 28.6 51.8 22.7c1.7-1.2 4.2 0 4.2 2.1v14.4c0 2.1-2.5 3.3-4.2 2.1l-8.3-5.9Z" fill={`url(#${u("g")})`} />
   </> },
-  calendar: { top: "#fff8f6", bottom: "#e9edf6", art: <CalendarDate /> },
-  reminders: { top: "#fbfcff", bottom: "#e2e9f7", art: <>
-    {["#f2a54e", "#55aaf7", "#f17485"].map((color, i) => <g key={color}><circle cx="15" cy={18 + i * 13} r="3.8" fill={color} /><path d={`M25 ${18 + i * 13}h25`} stroke="#8293ad" strokeWidth="2.5" strokeLinecap="round" /></g>)}
+  calendar: { top: "#ffffff", bottom: "#eceff5", art: () => <CalendarDate /> },
+  reminders: { top: "#ffffff", bottom: "#e6ebf4", art: () => <>
+    {["#ff9500", "#0a84ff", "#ff3b30"].map((color, i) => <g key={color}>
+      <circle cx="16" cy={19 + i * 13} r="5" fill={color} /><circle cx="16" cy={19 + i * 13} r="2.6" fill="#fff" />
+      <path d={`M26 ${19 + i * 13}h24`} stroke="#c3cad6" strokeWidth="2.5" strokeLinecap="round" />
+    </g>)}
   </> },
-  freeform: { top: "#f7f8ff", bottom: "#dce9fb", art: <>
-    <path d="M14 42c2-14 9-20 19-20 9 0 10 12 1 14-8 2-10-10-1-15 10-6 17-2 19 4" fill="none" stroke="#7ba4f5" strokeWidth="5" strokeLinecap="round" />
-    <path d="m20 45 25-25 6 6-25 25-9 2Z" fill="#d0699a" /><path d="m43 22 5-5q2-2 4 0l3 3q2 2 0 4l-6 4Z" fill="#a353a8" />
+  freeform: { top: "#ffffff", bottom: "#dfe9fb", art: () => <>
+    <path d="M14 42c2-14 9-20 19-20 9 0 10 12 1 14-8 2-10-10-1-15 10-6 17-2 19 4" fill="none" stroke="#3d8bff" strokeWidth="5" strokeLinecap="round" />
+    <path d="m20 45 25-25 6 6-25 25-9 2Z" fill="#ff4f9a" /><path d="m43 22 5-5q2-2 4 0l3 3q2 2 0 4l-6 4Z" fill="#b445e0" />
   </> },
-  textedit: { top: "#f8fbff", bottom: "#ccdcf2", art: <>
-    <rect x="14" y="9" width="33" height="45" rx="4" fill="#fff" />
-    <path d="M20 18h20m-20 8h20m-20 8h20m-20 8h13" stroke="#a5b5ca" strokeWidth="2" strokeLinecap="round" />
-    <path d="m33 43 16-17 5 5-16 17-8 3Z" fill="#376cb0" /><path d="m46 28 4-4q2-2 4 0l2 2q2 2 0 4l-4 4Z" fill="#76b8ed" />
+  textedit: { top: "#ffffff", bottom: "#cddcf0", art: () => <>
+    <rect x="14" y="9" width="33" height="45" rx="4" fill="#fff" stroke="#d9e2ee" strokeWidth="1" />
+    <path d="M20 18h20m-20 8h20m-20 8h20m-20 8h13" stroke="#aebdd2" strokeWidth="2" strokeLinecap="round" />
+    <path d="m33 43 16-17 5 5-16 17-8 3Z" fill="#1f6fe6" /><path d="m46 28 4-4q2-2 4 0l2 2q2 2 0 4l-4 4Z" fill="#62b5ff" />
   </> },
-  voice: { top: "#45506d", bottom: "#222739", art: <>
-    <path d="M7 32h50" stroke="#bf7897" strokeWidth="1" opacity=".75" />
-    {[7, 15, 28, 39, 18, 32, 23, 10, 5].map((height, index) => <path key={index} d={`M${12 + index * 5} ${32 - height / 2}v${height}`} stroke={index < 5 ? "#ff82a1" : "#c59bf6"} strokeWidth="2.5" strokeLinecap="round" />)}
+  voice: { top: "#2f3546", bottom: "#101219", art: () => <>
+    <path d="M7 32h50" stroke="#ff5f87" strokeWidth="1" opacity=".55" />
+    {[7, 15, 28, 39, 18, 32, 23, 10, 5].map((height, index) => <path key={index} d={`M${12 + index * 5} ${32 - height / 2}v${height}`} stroke={index < 5 ? "#ff4f7b" : "#b77bff"} strokeWidth="2.6" strokeLinecap="round" />)}
   </> },
-  music: { top: "#ff86a0", bottom: "#e03666", art: <>
-    <path d="M29 17v25c0 4-4 7-9 7-4 0-7-2-7-5s4-7 9-7c1 0 2 0 3 .3V18l22-5v25c0 4-4 7-9 7-4 0-7-2-7-5s4-7 9-7c1 0 2 0 3 .3V22Z" fill="#fff7fa" />
+  music: { top: "#ff6c8a", bottom: "#f5214c", art: (u) => <>
+    <defs><Glyph id={u("g")} tint="#ffe3ea" /></defs>
+    <g fill={`url(#${u("g")})`}>
+      <path d="M26 17.5 48 12.6v6.2L26 23.7Z" />
+      <rect x="26" y="17.5" width="3.2" height="27" rx="1" />
+      <rect x="44.8" y="13" width="3.2" height="26" rx="1" />
+      <ellipse cx="22.6" cy="44.3" rx="6.8" ry="5.2" transform="rotate(-20 22.6 44.3)" />
+      <ellipse cx="41.4" cy="39.4" rx="6.8" ry="5.2" transform="rotate(-20 41.4 39.4)" />
+    </g>
   </> },
-  podcasts: { top: "#c58bfa", bottom: "#7a48cb", art: <>
-    <path d="M21 46a18 18 0 1 1 22 0m-17-6a11 11 0 1 1 12 0" fill="none" stroke="#f8edff" strokeWidth="3.5" strokeLinecap="round" />
-    <circle cx="32" cy="25" r="4" fill="#fff" /><path d="M27 35q5-4 10 0l-2 15q-3 3-6 0Z" fill="#fff" />
+  podcasts: { top: "#d48bff", bottom: "#8836ee", art: () => <>
+    <path d="M21 46a18 18 0 1 1 22 0m-17-6a11 11 0 1 1 12 0" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+    <circle cx="32" cy="25" r="4.2" fill="#fff" /><path d="M27 35q5-4 10 0l-2 15q-3 3-6 0Z" fill="#fff" />
   </> },
-  tv: { top: "#34435d", bottom: "#191f31", art: <>
-    <rect x="10" y="14" width="44" height="34" rx="7" fill="#e4eafa" /><rect x="13" y="17" width="38" height="28" rx="5" fill="#899ac1" />
-    <path d="m28 23 13 8-13 8Z" fill="#faffff" /><path d="M25 52h14" stroke="#c6d5ee" strokeWidth="3" strokeLinecap="round" />
+  tv: { top: "#2b2e37", bottom: "#0b0c10", art: (u) => <>
+    <defs><linearGradient id={u("screen")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#3d8bff" /><stop offset="1" stopColor="#8a4dff" /></linearGradient></defs>
+    <rect x="10" y="13" width="44" height="32" rx="6" fill={`url(#${u("screen")})`} stroke="#fff" strokeWidth="2.4" />
+    <path d="m28.5 22.5 12.5 6.5-12.5 6.5Z" fill="#fff" /><path d="M24 52h16" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
   </> },
-  books: { top: "#ffbc69", bottom: "#ed7b30", art: <>
-    <path d="M11 15q12-4 21 5 9-9 21-5v31q-12-4-21 4-9-8-21-4Z" fill="#fff9ec" />
-    <path d="M32 21v27m-16-25 10 2m-10 5 10 2m12-6 10-2m-10 9 10-2" stroke="#ecad78" strokeWidth="1.5" strokeLinecap="round" />
+  books: { top: "#ffb02e", bottom: "#ff6a00", art: () => <>
+    <path d="M11 15q12-4 21 5 9-9 21-5v31q-12-4-21 4-9-8-21-4Z" fill="#fff" />
+    <path d="M32 21v27m-16-25 10 2m-10 5 10 2m12-6 10-2m-10 9 10-2" stroke="#ffb35c" strokeWidth="1.6" strokeLinecap="round" />
   </> },
-  appstore: { top: "#64c7ff", bottom: "#1674d6", art: <>
-    <path d="M16 41h33M22 49l15-31m-12 0 17 31" fill="none" stroke="#f7fdff" strokeWidth="5.5" strokeLinecap="round" />
-    <circle cx="47" cy="44" r="2.1" fill="#bce6ff" />
+  appstore: { top: "#36b6ff", bottom: "#0a5ff0", art: () => <>
+    <g fill="none" stroke="#fff" strokeWidth="5.4" strokeLinecap="round">
+      <path d="M21.5 46.5 34.5 22" />
+      <path d="M29.5 22 37 36m3.5 6.5 2 4" />
+      <path d="M15.5 38.5h21m6 0h6" />
+    </g>
   </> },
-  clock: { top: "#617399", bottom: "#313c5a", art: <ClockHands /> },
-  calculator: { top: "#61708d", bottom: "#30394d", art: <>
-    <rect x="13" y="8" width="38" height="48" rx="8" fill="#253247" /><rect x="18" y="13" width="28" height="10" rx="3" fill="#a3c4e6" />
-    {Array.from({ length: 9 }, (_, i) => <rect key={i} x={18 + i % 3 * 10} y={28 + Math.floor(i / 3) * 8} width="7" height="5.5" rx="1.8" fill={i % 3 === 2 ? "#ffbd76" : "#e8eef6"} />)}
+  clock: { top: "#2b2e37", bottom: "#0b0c10", art: () => <ClockHands /> },
+  calculator: { top: "#3b3f4a", bottom: "#15171c", art: () => <>
+    <rect x="13" y="8" width="38" height="48" rx="8" fill="#22252d" stroke="#fff" strokeOpacity=".08" />
+    <rect x="18" y="13" width="28" height="10" rx="3" fill="#bfe0ff" />
+    {Array.from({ length: 9 }, (_, i) => <rect key={i} x={18 + i % 3 * 10} y={28 + Math.floor(i / 3) * 8} width="7" height="5.5" rx="1.8" fill={i % 3 === 2 ? "#ff9f0a" : "#eef1f6"} />)}
   </> },
-  settings: { top: "#a2afc4", bottom: "#4f607b", art: <>
-    <circle cx="32" cy="32" r="21" fill="#dbe6f3" /><circle cx="32" cy="32" r="16" fill="#7789a7" />
-    <circle cx="32" cy="32" r="9" fill="#e1eaf5" /><circle cx="32" cy="32" r="4" fill="#7487a4" />
-    {Array.from({ length: 8 }, (_, i) => <path key={i} d="M32 13v6" transform={`rotate(${i * 45} 32 32)`} stroke="#ecf2fa" strokeWidth="3" strokeLinecap="round" />)}
+  settings: { top: "#c3c8d1", bottom: "#6c7381", art: (u) => <>
+    <defs>
+      <linearGradient id={u("gear")} x2="0" y2="1"><stop stopColor="#fafbfc" /><stop offset="1" stopColor="#c6cbd4" /></linearGradient>
+      <linearGradient id={u("hub")} x2="0" y2="1"><stop stopColor="#4d5361" /><stop offset="1" stopColor="#6e7584" /></linearGradient>
+    </defs>
+    <path d={GEAR} fill={`url(#${u("gear")})`} />
+    <circle cx="32" cy="32" r="14" fill={`url(#${u("hub")})`} />
+    <circle cx="32" cy="32" r="9.5" fill={`url(#${u("gear")})`} />
+    {Array.from({ length: 6 }, (_, i) => <path key={i} d="M32 23.5v3.5" transform={`rotate(${i * 60} 32 32)`} stroke="#6e7584" strokeWidth="2" strokeLinecap="round" />)}
+    <circle cx="32" cy="32" r="3.5" fill="#4d5361" />
   </> },
-  activity: { top: "#333e55", bottom: "#151f31", art: <>
-    <path d="M10 16h44M10 26h44M10 36h44M10 46h44M18 12v40m10-40v40m10-40v40m10-40v40" fill="none" stroke="#adc5cd" opacity=".27" />
-    <path d="M8 37h10l6-8 5 11 7-19 6 11h14" fill="none" stroke="#80efad" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+  activity: { top: "#2b2e37", bottom: "#0b0c10", art: () => <>
+    <path d="M10 16h44M10 26h44M10 36h44M10 46h44M18 12v40m10-40v40m10-40v40m10-40v40" fill="none" stroke="#fff" opacity=".12" />
+    <path d="M8 37h10l6-8 5 11 7-19 6 11h14" fill="none" stroke="#34e06a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
   </> },
-  diskutil: { top: "#edf5fd", bottom: "#91a8c3", art: <>
-    <path d="M12 29 20 17h24l8 12v15q0 4-4 4H16q-4 0-4-4Z" fill="#d5e2f0" stroke="#748aa6" strokeWidth="1.5" />
-    <path d="M13 31h38v13q0 3-4 3H17q-4 0-4-3Z" fill="#f0f6fd" /><path d="M20 39h17" stroke="#8296b4" strokeWidth="2" strokeLinecap="round" /><circle cx="45" cy="39" r="2.4" fill="#79bea9" />
+  diskutil: { top: "#f6f9fd", bottom: "#97b0d4", art: () => <>
+    <path d="M12 29 20 17h24l8 12v15q0 4-4 4H16q-4 0-4-4Z" fill="#dbe6f4" stroke="#5f7ca4" strokeWidth="1.5" />
+    <path d="M13 31h38v13q0 3-4 3H17q-4 0-4-3Z" fill="#fff" /><path d="M20 39h17" stroke="#6f88ad" strokeWidth="2" strokeLinecap="round" /><circle cx="45" cy="39" r="2.5" fill="#30d158" />
   </> },
-  fontbook: { top: "#eee6fa", bottom: "#b6a0cc", art: <>
-    <rect x="12" y="12" width="40" height="41" rx="7" fill="#fffafd" />
-    <text x="32" y="43" textAnchor="middle" fontSize="29" fontWeight="700" fontFamily="Georgia, serif" fill="#684884">Aa</text>
+  fontbook: { top: "#f5ecff", bottom: "#b98cf2", art: () => <>
+    <rect x="12" y="12" width="40" height="41" rx="7" fill="#fff" />
+    <text x="32" y="43" textAnchor="middle" fontSize="29" fontWeight="700" fontFamily="Georgia, serif" fill="#6a2fc4">Aa</text>
   </> },
 };
 
 export function LibraryIcon({ id }: { id: LibraryIconId }) {
+  const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { top, bottom, art } = tiles[id];
   if (customIcons[id]) return <DockIcon name={id} />;
   return (
     <span aria-hidden="true" className="dock-icon-tile grid size-full place-items-center">
-      <span className="library-icon-tile grid size-[92%] overflow-hidden rounded-[23%]" style={{ backgroundImage: `linear-gradient(150deg, ${top}, ${bottom})` }}>
-        <svg className="size-full" viewBox="0 0 64 64">{art}</svg>
+      <span className="library-icon-tile grid size-[92%] overflow-hidden rounded-[23%]" style={{ backgroundImage: `linear-gradient(160deg, ${top}, ${bottom})` }}>
+        <svg className="size-full" viewBox="0 0 64 64">{art((name) => `${raw}-${name}`)}</svg>
       </span>
     </span>
   );

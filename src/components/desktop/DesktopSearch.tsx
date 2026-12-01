@@ -1,11 +1,12 @@
 "use client";
 
-import { AppWindow, FileText, Folder, Search } from "lucide-react";
+import { AppWindow, FileText, Search } from "lucide-react";
 import { useCallback, useId, useState } from "react";
 import { notes, projects } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { appCatalog, libraryAppIds } from "./appCatalog";
 import { useDesktop } from "./DesktopContext";
+import { FolderIcon } from "./icons";
 import type { AppId } from "./types";
 
 type Result = {
@@ -14,6 +15,7 @@ type Result = {
   app: AppId;
   payload?: string;
   keywords?: string;
+  color?: string;
 };
 
 const RESULTS: Result[] = [
@@ -27,7 +29,7 @@ const RESULTS: Result[] = [
   { title: "Trash", kind: "App", app: "trash" },
   ...libraryAppIds.map((app): Result => ({ title: appCatalog[app].title, kind: "App", app, keywords: appCatalog[app].keywords })),
   ...projects.map((project): Result => ({
-    title: project.name, kind: "Project", app: "finder", payload: project.id,
+    title: project.name, kind: "Project", app: "finder", payload: project.id, color: project.color,
     keywords: `${project.role} ${project.tags.join(" ")}`,
   })),
   ...notes.map((note): Result => ({
@@ -81,7 +83,7 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
       </label>
       <div id={listId} role="listbox" aria-label="Search results" className="border-t border-black/10 p-1.5">
         {results.map((result, index) => {
-          const Icon = result.kind === "Project" ? Folder : result.kind === "Note" ? FileText : AppWindow;
+          const Icon = result.kind === "Note" ? FileText : AppWindow;
           return (
             <button
               type="button"
@@ -96,7 +98,9 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
                 index === active ? "bg-[#2b61bb] text-white" : "text-[#233149]",
               )}
             >
-              <Icon aria-hidden="true" className="size-4" />
+              {result.kind === "Project"
+                ? <span className="block h-4 w-[17px] shrink-0"><FolderIcon color={result.color} /></span>
+                : <Icon aria-hidden="true" className="size-4" />}
               <span className="min-w-0 flex-1 truncate">{result.title}</span>
               <span className="text-[11px] opacity-80">{result.kind}</span>
             </button>

@@ -258,7 +258,7 @@ export function Finder({ payload }: AppProps) {
                     onDoubleClick={() => go({ kind: "project", id: p.id })}
                     className={cx("flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border border-transparent p-1.5 text-[11px]", p.id === galleryProject.id && "border-[#769bd7] bg-[#dce8fa]")}
                   >
-                    <span className="block h-8 w-11"><FolderIcon color={p.color} /></span>
+                    <span className="block h-11 w-[47px]"><FolderIcon color={p.color} /></span>
                     <span className="max-w-full truncate">{p.name}</span>
                   </button>
                 ))}
@@ -288,7 +288,7 @@ export function Finder({ payload }: AppProps) {
                     )}
                   >
                     <td className="flex items-center gap-2 py-1 pl-5">
-                      <span className="block h-3.5 w-[18px]">
+                      <span className="block h-4 w-[17px]">
                         <FolderIcon color={p.color} />
                       </span>
                       {p.name}
@@ -336,7 +336,7 @@ function ProjectDetail({ project }: { project: Project }) {
   return (
     <article className="mx-auto max-w-xl select-text px-8 py-8">
       <div className="flex items-center gap-5">
-        <div className="h-[72px] w-[88px] shrink-0">
+        <div className="h-[76px] w-[81px] shrink-0">
           <FolderIcon color={project.color} />
         </div>
         <div className="min-w-0">
