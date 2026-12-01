@@ -6,7 +6,7 @@ export const profile = {
   name: "Alanna Brooke",
   initials: "AB",
   title: "Designer & Developer",
-  location: "Your City",
+  location: "São Paulo, Brazil",
   email: "you@example.com",
   // Shown in the terminal prompt: user@host
   handle: "alanna",
