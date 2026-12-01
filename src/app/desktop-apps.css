@@ -713,9 +713,11 @@
   background: rgb(255 255 255 / 96%);
 }
 
-/* Phone: one scrolling page of four columns. */
+/* Phone: pages of four columns that swipe sideways. */
 [data-mobile="true"] .launchpad {
   z-index: 10001;
+  /* Sideways drags turn the page (Launchpad.tsx) instead of scrolling. */
+  touch-action: none;
 }
 
 [data-mobile="true"] .launchpad-search {
@@ -728,18 +730,28 @@
 
 [data-mobile="true"] .launchpad-viewport {
   width: 100%;
-  overflow-y: auto;
 }
 
-[data-mobile="true"] .launchpad-track {
-  display: block;
-  height: auto;
-}
-
+/* Launchpad.tsx works out the rows per page from these sizes. */
 [data-mobile="true"] .launchpad-page {
   align-content: start;
   gap: 22px 0;
-  padding: 22px 12px calc(var(--phone-bottom-height) + 24px);
+  padding: 22px 12px 0;
+}
+
+[data-mobile="true"] .launchpad-dots {
+  height: 32px;
+  margin-bottom: calc(var(--phone-bottom-height) + 6px);
+}
+
+[data-mobile="true"] .launchpad-dots button {
+  width: 24px;
+  height: 24px;
+}
+
+[data-mobile="true"] .launchpad-dots button::before {
+  width: 8px;
+  height: 8px;
 }
 
 [data-mobile="true"] .launchpad-art {
