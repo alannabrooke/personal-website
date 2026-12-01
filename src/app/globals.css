@@ -185,7 +185,7 @@ textarea {
 
 /* Windows 98 desktop (see src/styles/win98). */
 .wallpaper[data-os="win98"] {
-  background: #008080;
+  background: #1f5f94 url("/wallpapers/win98-hills.webp") center / cover no-repeat;
 }
 
 .wallpaper[data-os="win98"]::before {
