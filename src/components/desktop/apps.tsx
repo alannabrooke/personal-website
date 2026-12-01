@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { About } from "@/components/apps/About";
 import { Finder } from "@/components/apps/Finder";
@@ -53,7 +52,8 @@ export const APPS: Record<AppId, AppDef> = {
     name: "Apps",
     title: "Apps",
     Icon: () => <LibraryIcon id="launchpad" />,
-    Component: dynamic(() => import("@/components/apps/library/Launchpad").then((module) => module.Launchpad)),
+    // Drawn full screen by the desktop (see Desktop.tsx), not in a window.
+    Component: () => null,
     size: { w: 850, h: 655 },
     minSize: { w: 330, h: 330 },
     chrome: "toolbar",

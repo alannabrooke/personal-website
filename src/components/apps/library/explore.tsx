@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { githubLink, linkedinLink } from "@/data/content";
 import { cx } from "@/lib/cx";
+import { conditions, defaultWatchlist, ottawa, tickers, type Place, type Ticker } from "./shared";
 import { useLibraryStorage } from "./storage";
 import { Action, Empty, externalAction, field, LibraryFrame, Panel, SourceHeading, SourceItem, SourceRail } from "./ui";
 
@@ -192,8 +193,6 @@ export function SafariApp() {
   );
 }
 
-type Place = { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number };
-const ottawa: Place = { id: 6094817, name: "Ottawa", admin1: "Ontario", country: "Canada", latitude: 45.4215, longitude: -75.6972 };
 const placeName = (place: Place) => [place.name, place.admin1 && place.admin1 !== place.name ? place.admin1 : "", place.country].filter(Boolean).join(", ");
 
 function PlacePicker({ onChoose }: { onChoose: (place: Place) => void }) {
@@ -252,16 +251,6 @@ export function Maps() {
 }
 
 type Forecast = { current: { temperature_2m: number; apparent_temperature: number; weather_code: number }; daily: { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[] } };
-function conditions(code: number) {
-  if (code === 0) return "Clear";
-  if (code <= 3) return "Cloudy";
-  if (code <= 48) return "Fog";
-  if (code <= 57) return "Drizzle";
-  if (code <= 67) return "Rain";
-  if (code <= 77) return "Snow";
-  if (code <= 86) return "Showers";
-  return "Thunderstorms";
-}
 
 function ForecastPanel({ place, celsius }: { place: Place; celsius: boolean }) {
   const [forecast, setForecast] = useState<Forecast | null>(null);
@@ -326,14 +315,6 @@ export function Weather() {
   );
 }
 
-const tickers = {
-  AAPL: { name: "Apple", values: [72, 68, 75, 73, 84, 81, 95, 91, 105, 104, 116, 113] },
-  MSFT: { name: "Microsoft", values: [110, 115, 108, 107, 116, 113, 105, 101, 114, 118, 123, 121] },
-  NVDA: { name: "NVIDIA", values: [57, 50, 54, 63, 68, 62, 69, 73, 67, 80, 89, 96] },
-  GOOGL: { name: "Alphabet", values: [107, 113, 120, 125, 119, 111, 108, 101, 106, 103, 100, 105] },
-} as const;
-type Ticker = keyof typeof tickers;
-const defaultWatchlist: Ticker[] = ["AAPL", "MSFT", "NVDA"];
 
 export function Stocks() {
   const chartId = useId();

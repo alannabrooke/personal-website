@@ -38,6 +38,10 @@ function patch(state: DesktopState, id: AppId, p: Partial<WinState>): DesktopSta
 export function reducer(state: DesktopState, action: DesktopAction): DesktopState {
   switch (action.type) {
     case "open": {
+      // Launching anything else dismisses Launchpad, as on a Mac.
+      if (action.id !== "launchpad" && state.wins.launchpad.open) {
+        state = { ...state, wins: patch(state, "launchpad", closed()) };
+      }
       const w = state.wins[action.id];
       const z = state.topZ + 1;
       if (!w.open) {
@@ -83,6 +87,7 @@ export function reducer(state: DesktopState, action: DesktopAction): DesktopStat
       for (const id of ALL) {
         if (wins[id].open) wins[id] = { ...wins[id], minimized: true };
       }
+      wins.launchpad = closed();
       return { ...state, wins, focused: null };
     }
     case "toggleMax":

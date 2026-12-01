@@ -558,3 +558,532 @@
   border-radius: 24px;
   font-size: 1.6rem;
 }
+
+/* --- Launchpad: full-screen app grid ------------------------------------- */
+.launchpad {
+  position: fixed;
+  inset: 0;
+  /* Under the dock (9000) and menu bar, over every window. */
+  z-index: 8990;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+  /* Darkened so white labels read over any wallpaper. */
+  background: rgb(24 27 34 / 34%);
+  -webkit-backdrop-filter: blur(40px) saturate(140%) brightness(0.76);
+  backdrop-filter: blur(40px) saturate(140%) brightness(0.76);
+}
+
+.launchpad-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(264px, calc(100% - 48px));
+  height: 30px;
+  margin-top: 54px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 18%);
+  border: 0.5px solid rgb(255 255 255 / 32%);
+  box-shadow: 0 1px 8px rgb(0 0 0 / 16%), inset 0 0.5px 0 rgb(255 255 255 / 22%);
+}
+
+.launchpad-search:focus-within {
+  border-color: rgb(255 255 255 / 55%);
+}
+
+.launchpad-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font-size: 13px;
+}
+
+.launchpad-search input::placeholder {
+  color: rgb(255 255 255 / 62%);
+}
+
+.launchpad-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: min(1420px, 90vw);
+  overflow: hidden;
+}
+
+.launchpad-track {
+  display: flex;
+  height: 100%;
+}
+
+.launchpad-page {
+  flex: 0 0 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: min(38px, 3.6vh) 0;
+  padding: 8px 0;
+}
+
+.launchpad-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  outline: none;
+}
+
+.launchpad-app:focus-visible {
+  background: rgb(255 255 255 / 16%);
+}
+
+.launchpad-art {
+  position: relative;
+  display: block;
+  width: clamp(56px, 7.6vh, 80px);
+  height: clamp(56px, 7.6vh, 80px);
+  filter: drop-shadow(0 5px 12px rgb(0 0 0 / 34%));
+}
+
+.launchpad-running {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+  translate: -50% 0;
+}
+
+.launchpad-name {
+  max-width: 132px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+}
+
+.launchpad-empty {
+  position: absolute;
+  inset: 40px 0 auto;
+  text-align: center;
+  font-size: 14px;
+  color: rgb(255 255 255 / 78%);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+/* Clears the dock, which stays visible under Launchpad. */
+.launchpad-dots {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  margin-bottom: 112px;
+}
+
+.launchpad-dots button {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+}
+
+.launchpad-dots button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 38%);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 14%);
+}
+
+.launchpad-dots button.on::before {
+  background: rgb(255 255 255 / 96%);
+}
+
+/* Phone: one scrolling page of four columns. */
+[data-mobile="true"] .launchpad {
+  z-index: 10001;
+}
+
+[data-mobile="true"] .launchpad-search {
+  margin-top: calc(var(--phone-status-height) + 12px);
+  height: 36px;
+  width: calc(100% - 40px);
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+[data-mobile="true"] .launchpad-viewport {
+  width: 100%;
+  overflow-y: auto;
+}
+
+[data-mobile="true"] .launchpad-track {
+  display: block;
+  height: auto;
+}
+
+[data-mobile="true"] .launchpad-page {
+  align-content: start;
+  gap: 22px 0;
+  padding: 22px 12px calc(var(--phone-bottom-height) + 24px);
+}
+
+[data-mobile="true"] .launchpad-art {
+  width: 60px;
+  height: 60px;
+}
+
+[data-mobile="true"] .launchpad-name {
+  max-width: 76px;
+  font-size: 11.5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launchpad {
+    animation: launchpad-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .launchpad .launchpad-viewport {
+    animation: launchpad-grid-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .launchpad[data-leaving="true"] {
+    animation: launchpad-out 180ms ease-in both;
+  }
+
+  .launchpad[data-leaving="true"] .launchpad-viewport {
+    animation: launchpad-grid-out 180ms ease-in both;
+  }
+
+  .launchpad-track {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .launchpad-art {
+    transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .launchpad-app:active .launchpad-art {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes launchpad-in {
+  from { opacity: 0; }
+}
+
+@keyframes launchpad-out {
+  to { opacity: 0; }
+}
+
+@keyframes launchpad-grid-in {
+  from { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes launchpad-grid-out {
+  to { opacity: 0; transform: scale(1.06); }
+}
+
+/* --- Desktop widgets ----------------------------------------------------- */
+.desktop-widgets {
+  position: absolute;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 268px;
+}
+
+/* Too short or narrow to share the screen with windows and icons. */
+@media (max-height: 620px), (max-width: 980px) {
+  .desktop-widgets {
+    display: none;
+  }
+}
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 14px;
+  border-radius: 20px;
+  text-align: left;
+  color: #1d1d1f;
+  background: rgb(246 246 248 / 72%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  border: 0.5px solid rgb(255 255 255 / 55%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 26px -10px rgb(0 0 0 / 30%);
+  outline: none;
+}
+
+.widget:focus-visible {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 80%), 0 10px 26px -10px rgb(0 0 0 / 30%);
+}
+
+.widget b {
+  font-weight: 600;
+}
+
+.widget-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.widget-muted {
+  font-size: 11.5px;
+  color: rgb(60 60 67 / 62%);
+}
+
+/* Calendar */
+.widget-calendar {
+  flex-direction: row;
+  gap: 12px;
+}
+
+.widget-calendar-day {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.widget-calendar-dow {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #ff3b30;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.widget-calendar-num {
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.widget-calendar-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.widget-calendar-event {
+  display: flex;
+  flex-direction: column;
+  padding-left: 7px;
+  border-left: 3px solid #ff3b30;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.widget-calendar-event b,
+.widget-calendar-event span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-calendar-event span {
+  font-size: 11px;
+  color: rgb(60 60 67 / 62%);
+}
+
+.widget-calendar-month {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 134px;
+}
+
+.widget-calendar-month-name {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #ff3b30;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.widget-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.widget-calendar-grid > span {
+  display: grid;
+  place-items: center;
+  height: 17px;
+  font-size: 10px;
+}
+
+.widget-calendar-grid .today {
+  border-radius: 50%;
+  background: #ff3b30;
+  color: #fff;
+  font-weight: 650;
+}
+
+/* Weather: a sky card, like the real widget */
+.widget-weather {
+  color: #fff;
+  background: linear-gradient(180deg, rgb(72 141 204 / 88%), rgb(39 92 153 / 88%));
+  border-color: rgb(255 255 255 / 25%);
+}
+
+.widget-weather .widget-muted {
+  color: rgb(255 255 255 / 78%);
+}
+
+.widget-weather-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.widget-weather-temp {
+  display: block;
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.widget-weather-icon {
+  width: 28px;
+  height: 28px;
+  color: #ffd862;
+}
+
+.widget-weather-cond {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.widget-weather-hours {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 0.5px solid rgb(255 255 255 / 28%);
+}
+
+.widget-weather-hours > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: rgb(255 255 255 / 82%);
+}
+
+.widget-weather-hours svg {
+  color: #ffd862;
+}
+
+.widget-weather-hours b {
+  font-size: 11.5px;
+  color: #fff;
+}
+
+/* Stocks */
+.widget-stocks-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.widget-stock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 0.5px solid rgb(60 60 67 / 18%);
+}
+
+.widget-stock-sym {
+  display: flex;
+  flex-direction: column;
+  width: 64px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.widget-stock-sym .widget-muted {
+  overflow: hidden;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-spark {
+  flex: 1;
+  min-width: 30px;
+  height: 26px;
+}
+
+.widget-stock-num {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 62px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-stock-num > span {
+  margin-top: 1px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.widget-stock-num .up {
+  background: #28a745;
+}
+
+.widget-stock-num .down {
+  background: #e5483d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .widget {
+    transition: transform 160ms ease;
+  }
+
+  .widget:active {
+    transform: scale(0.98);
+  }
+
+  [data-revealed="true"] .widget {
+    animation: desktop-file-reveal 410ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  [data-revealed="true"] .widget:nth-child(2) { animation-delay: 60ms; }
+  [data-revealed="true"] .widget:nth-child(3) { animation-delay: 120ms; }
+}

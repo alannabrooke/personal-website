@@ -1,74 +1,175 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
 import { APPS } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useViewport } from "@/components/desktop/hooks";
 import type { AppId } from "@/components/desktop/types";
-import { Action, field, LibraryFrame } from "./ui";
+import { cx } from "@/lib/cx";
 
-const portfolio = {
-  Portfolio: ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"],
-} satisfies Record<string, AppId[]>;
+const portfolioApps: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"];
+const groupOrder = ["Explore", "Connect", "Create", "Media", "Utilities"];
+const allApps: AppId[] = [
+  ...portfolioApps,
+  ...[...libraryAppIds].sort((a, b) => groupOrder.indexOf(appCatalog[a].group) - groupOrder.indexOf(appCatalog[b].group)),
+];
 
-const launchGroups: Record<string, AppId[]> = { ...portfolio };
-for (const id of libraryAppIds) {
-  const group = appCatalog[id].group;
-  (launchGroups[group] ??= []).push(id);
-}
+const LEAVE_MS = 180;
 
 function appName(id: AppId) {
   return id === "trash" || id === "about" ? APPS[id].title : id === "linkedin" ? "LinkedIn" : APPS[id].name;
 }
 
+/** Columns and rows that fit the screen, like the real grid at each size. */
+function useGridSize(isMobile: boolean) {
+  const { w, h } = useViewport();
+  if (isMobile) return { cols: 4, rows: Infinity };
+  const cols = w >= 1180 ? 7 : w >= 900 ? 6 : 5;
+  const icon = Math.min(80, Math.max(56, h * 0.076));
+  // Search bar above, page dots and the dock below.
+  const rows = Math.floor((h - 128 - 150) / (icon + 52));
+  return { cols, rows: Math.max(2, Math.min(5, rows)) };
+}
+
 export function Launchpad() {
-  const { openApp, closeApp, state } = useDesktop();
+  const { openApp, closeApp, isMobile, state } = useDesktop();
   const [query, setQuery] = useState("");
-  const [selectedGroup, setSelectedGroup] = useState("All");
+  const [page, setPage] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const wheelLock = useRef(0);
+  const { cols, rows } = useGridSize(isMobile);
+
   const search = query.trim().toLowerCase();
-  const groups = Object.keys(launchGroups);
-  const candidates = selectedGroup === "All" ? Object.values(launchGroups).flat() : launchGroups[selectedGroup];
-  const apps = candidates.filter((id) => appName(id).toLowerCase().includes(search));
-  const launch = (id: AppId) => {
-    closeApp("launchpad");
-    openApp(id);
+  const apps = search
+    ? allApps.filter((id) => `${appName(id)} ${id in appCatalog ? appCatalog[id as keyof typeof appCatalog].keywords : ""}`.toLowerCase().includes(search))
+    : allApps;
+  const perPage = cols * rows;
+  const pages: AppId[][] = [];
+  for (let i = 0; i < apps.length; i += perPage) pages.push(apps.slice(i, i + perPage));
+  const pageCount = Math.max(1, pages.length);
+  const current = Math.min(page, pageCount - 1);
+
+  const leave = (then?: () => void) => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => (then ? then() : closeApp("launchpad")), LEAVE_MS);
+  };
+  const launch = (id: AppId) => leave(() => openApp(id));
+  const turn = (by: number) => setPage(Math.max(0, Math.min(pageCount - 1, current + by)));
+
+  useEffect(() => {
+    // Focus search so typing filters straight away, as on a Mac.
+    const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const onPointerUp = (e: ReactPointerEvent) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || isMobile) return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - start.y)) turn(dx < 0 ? 1 : -1);
+    else if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.launchpadEmpty !== undefined) leave();
   };
 
   return (
-    <LibraryFrame title="Apps" controls={<form className="relative w-full max-w-80" onSubmit={(event) => {
-      event.preventDefault();
-      if (search && apps.length) launch(apps[0]);
-    }}>
-      <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#50627b]" />
-      <input aria-label="Search apps" placeholder="Search apps" value={query} onChange={(event) => setQuery(event.target.value)} className={`${field} pl-9`} />
-    </form>}>
-      <div className="min-h-0 flex-1 overflow-auto bg-linear-to-br from-[#edf4ff] to-[#e5eafa] p-4 @min-[510px]:px-6">
-        <div aria-label="App categories" className="mb-3 flex flex-wrap gap-1.5">
-          {["All", ...groups].map((group) => (
-            <Action key={group} primary={selectedGroup === group} aria-pressed={selectedGroup === group}
-              className="min-h-8 px-2.5 text-xs" onClick={() => setSelectedGroup(group)}>{group}</Action>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Apps"
+      data-leaving={leaving}
+      className="launchpad"
+      onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerUp={onPointerUp}
+      onClick={isMobile ? (e) => { if (e.target === e.currentTarget) leave(); } : undefined}
+      onWheel={(e) => {
+        if (isMobile || Math.abs(e.deltaX) < 14 && Math.abs(e.deltaY) < 14) return;
+        const now = Date.now();
+        if (now - wheelLock.current < 450) return;
+        wheelLock.current = now;
+        turn((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (query) setQuery("");
+          else leave();
+        } else if (!query && (e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target === inputRef.current) {
+          e.preventDefault();
+          turn(e.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
+    >
+      <form
+        role="search"
+        className="launchpad-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (search && apps.length) launch(apps[0]);
+        }}
+      >
+        <Search aria-hidden="true" className="size-3.5 shrink-0 opacity-75" />
+        <input
+          ref={inputRef}
+          aria-label="Search apps"
+          placeholder="Search"
+          spellCheck={false}
+          autoComplete="off"
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setPage(0); }}
+        />
+      </form>
+
+      <div className="launchpad-viewport" data-launchpad-empty>
+        {!apps.length && <p role="status" className="launchpad-empty">No results</p>}
+        <div className="launchpad-track" style={{ transform: isMobile ? undefined : `translateX(${-current * 100}%)` }} data-launchpad-empty>
+          {pages.map((ids, index) => (
+            <ul
+              key={index}
+              aria-label={pageCount > 1 ? `Apps, page ${index + 1} of ${pageCount}` : "Apps"}
+              aria-hidden={index !== current && !isMobile ? true : undefined}
+              inert={index !== current && !isMobile}
+              className="launchpad-page"
+              style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+              data-launchpad-empty
+            >
+              {ids.map((id) => {
+                const { Icon } = APPS[id];
+                return (
+                  <li key={id}>
+                    <button type="button" className="launchpad-app" onClick={() => launch(id)}>
+                      <span className="launchpad-art">
+                        <Icon />
+                        {state.wins[id].open && <span aria-hidden="true" className="launchpad-running" />}
+                      </span>
+                      <span className="launchpad-name">{appName(id)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           ))}
         </div>
-        {!apps.length && <p role="status" className="rounded-xl bg-white/60 p-4 text-sm">No apps match “{query}”.</p>}
-        <ul aria-label="Desktop apps" className="grid grid-cols-[repeat(auto-fill,minmax(75px,1fr))] gap-1.5">
-          {apps.map((id) => {
-            const { Icon } = APPS[id];
-            return (
-              <li key={id} className="min-w-0">
-                <button type="button" onClick={() => launch(id)}
-                  className="flex size-full flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center text-xs leading-tight hover:bg-white/65 focus-visible:outline-2 focus-visible:outline-[#315f9e]">
-                  <span className="relative block size-12 @min-[510px]:size-[52px]">
-                    <Icon />
-                    {state.wins[id].open && <span aria-hidden="true" className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-[#3a6297]" />}
-                  </span>
-                  <span className="break-words">{appName(id)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
       </div>
-    </LibraryFrame>
+
+      {!isMobile && (
+        <div className="launchpad-dots">
+          {pageCount > 1 && pages.map((ids, index) => (
+            <button
+              key={ids[0]}
+              type="button"
+              aria-label={`Go to page ${index + 1}`}
+              aria-current={index === current || undefined}
+              className={cx(index === current && "on")}
+              onClick={() => setPage(index)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
