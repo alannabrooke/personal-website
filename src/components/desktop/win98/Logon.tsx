@@ -15,8 +15,8 @@ export function Win98Logon({ touch, loggingIn, onLogOn }: { touch: boolean; logg
   const now = useNowSeconds();
   const date = now === null ? null : new Date(now * 1000);
   return (
-    <div className="flex h-full flex-col items-center justify-center overflow-y-auto p-4">
-      <div className="w98 window win-lock-dialog">
+    <div className="flex h-full flex-col items-center overflow-y-auto p-4">
+      <div className="w98 window win-lock-dialog my-auto">
         <div className="title-bar">
           <div className="title-bar-text">Log On to Windows</div>
         </div>

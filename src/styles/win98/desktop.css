@@ -348,19 +348,30 @@
   text-shadow: none;
 }
 
-/* Lock screen: a log on box with a "click your user" welcome inside (LockScreen.tsx) */
+/* Lock screen: a log on box with a "click your user" welcome inside (LockScreen.tsx).
+   It sits on the same rolling hills as the desktop. */
 .win-lock {
-  background: #008080;
+  background: #1f5f94 url("/wallpapers/win98-hills.webp") center / cover no-repeat;
 }
 
 .win-lock-dialog {
-  width: min(520px, 100%);
+  width: min(680px, 100%);
+  padding: 3px;
+  font-size: 13px;
+  /* 98.css's .window rule does not reach the .w98 root itself, so set the frame here. */
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner), 6px 8px 0 rgb(0 0 0 / 35%);
 }
 
+.win-lock-dialog .title-bar-text {
+  font-size: 13px;
+}
+
+/* Darker than the usual title bar blue so white text stays readable (8:1 at the lightest point). */
 .win-lock-dialog .win-lock-body {
   display: flex;
   margin: 0;
-  background: linear-gradient(180deg, var(--dialog-blue), var(--dialog-blue-light));
+  background: linear-gradient(180deg, var(--dialog-blue), #0a4f9e);
   box-shadow: var(--border-field);
   padding: 2px;
 }
@@ -372,14 +383,15 @@
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  min-height: 190px;
-  padding: 18px;
+  min-height: 260px;
+  padding: 28px;
 }
 
 .win-lock-brand {
   align-items: flex-end;
-  gap: 6px;
+  gap: 10px;
   color: #ffffff;
+  font-size: 15px;
   text-align: right;
   border-right: 1px solid rgb(255 255 255 / 45%);
 }
@@ -389,13 +401,13 @@
 }
 
 .win-lock-flag {
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
 }
 
 .win-lock-wordmark {
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 26px;
+  font-size: 36px;
   font-weight: bold;
   font-style: italic;
   line-height: 1;
@@ -408,17 +420,23 @@
 .win-lock-dialog .win-lock-user {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
   height: auto;
-  padding: 8px;
+  padding: 12px;
+  font-size: 13px;
   text-align: left;
+}
+
+.win-lock-dialog .win-lock-user:focus-visible {
+  outline: 2px solid #ffd75e;
+  outline-offset: 3px;
 }
 
 .win-lock-user img {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
   object-fit: cover;
   box-shadow: var(--border-field);
   padding: 2px;
@@ -429,14 +447,19 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+}
+
+.win-lock-user b {
+  font-size: 15px;
 }
 
 .win-lock-loading {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   color: #ffffff;
+  font-size: 15px;
 }
 
 .win-lock-loading p {
@@ -444,10 +467,15 @@
 }
 
 .win-lock-progress {
-  height: 16px;
+  height: 20px;
   padding: 3px;
   background: #ffffff;
   box-shadow: var(--border-field);
+}
+
+.win-lock-dialog .status-bar-field {
+  padding: 3px 6px;
+  font-size: 12px;
 }
 
 /* Chunky blocks that fill up while the settings "load". */
@@ -463,7 +491,7 @@
   to { width: 100%; }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .win-lock-dialog .win-lock-body {
     flex-direction: column;
   }
@@ -472,6 +500,7 @@
   .win-lock-side {
     flex: none;
     min-height: 0;
+    padding: 20px;
   }
 
   .win-lock-brand {
