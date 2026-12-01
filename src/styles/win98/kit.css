@@ -1,0 +1,650 @@
+/**
+ * Styles for the Windows app kit (src/components/apps/win/kit.tsx):
+ * the menu bar, toolbars, status bar, dialogs and controls that every
+ * Windows program on the site is assembled from. Edit freely.
+ */
+
+.w98-app .win-app {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  color: #000000;
+  background: var(--surface);
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.25;
+  -webkit-font-smoothing: none;
+  cursor: default;
+}
+
+.w98-app .win-app-body {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  background: #ffffff;
+}
+
+.w98-app .win-face {
+  background: var(--surface);
+}
+
+.w98-app .win-glyph {
+  display: block;
+  flex: none;
+}
+
+/* Surfaces */
+.w98-app .win-sunken {
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  padding: 2px;
+}
+
+.w98-app .win-raised {
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .win-well {
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+}
+
+.w98-app .win-etch {
+  height: 2px;
+  flex: none;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-highlight);
+}
+
+.w98-app .win-plain,
+.w98-app .win-plain:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.w98-app .win-link {
+  color: #0000ff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.w98-app .win-link:visited {
+  color: #800080;
+}
+
+.w98-app .win-select {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+/* --- Menu bar ------------------------------------------------------------ */
+.w98-app .win-menu {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 1px 0 1px 1px;
+  background: var(--surface);
+}
+
+.w98-app .win-menu-group {
+  position: relative;
+}
+
+.w98-app .win-menu-group > button {
+  height: 18px;
+  padding: 0 6px;
+}
+
+.w98-app .win-menu-group > button:hover {
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.w98-app .win-menu-group > button[aria-expanded="true"] {
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+  padding: 1px 5px 0 7px;
+}
+
+.w98-app .win-menu-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 150px;
+  padding: 3px;
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner), 2px 2px 0 #00000055;
+}
+
+.w98-app .win-menu-list button {
+  display: flex;
+  width: 100%;
+  height: 18px;
+  align-items: center;
+  padding-right: 18px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.w98-app .win-menu-mark {
+  width: 18px;
+  flex: none;
+  text-align: center;
+  font-size: 9px;
+}
+
+.w98-app .win-menu-label {
+  flex: 1;
+}
+
+.w98-app .win-menu-hint {
+  margin-left: 22px;
+}
+
+.w98-app .win-menu-list button:enabled:hover,
+.w98-app .win-menu-list button:focus-visible {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: none;
+}
+
+.w98-app .win-menu-list button:disabled {
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+.w98-app .win-menu-list hr {
+  height: 2px;
+  margin: 3px 1px;
+  border: 0;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-highlight);
+}
+
+/* --- Toolbars ------------------------------------------------------------ */
+.w98-app .win-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px;
+  min-height: 26px;
+  padding: 2px 3px;
+  background: var(--surface);
+  box-shadow: inset 0 1px var(--button-highlight), inset 0 -1px var(--button-shadow);
+  border-top: 1px solid var(--button-shadow);
+}
+
+.w98-app .win-toolbar-grip {
+  width: 3px;
+  align-self: stretch;
+  margin: 1px 3px 1px 0;
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.w98-app .win-tool {
+  display: inline-flex;
+  min-width: 23px;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 3px;
+  color: #000000;
+}
+
+.w98-app .win-tool-text {
+  min-width: 46px;
+  height: 38px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 4px;
+}
+
+.w98-app .win-tool-side {
+  padding: 0 6px 0 4px;
+}
+
+.w98-app .win-tool:enabled:hover {
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.w98-app .win-tool:enabled:active,
+.w98-app .win-tool[aria-pressed="true"] {
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+}
+
+.w98-app .win-tool[aria-pressed="true"] {
+  background: repeating-conic-gradient(#ffffff 0% 25%, var(--surface) 0% 50%) 0 0 / 2px 2px;
+}
+
+.w98-app .win-tool:enabled:active > * {
+  translate: 1px 1px;
+}
+
+.w98-app .win-tool:disabled {
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+.w98-app .win-tool:disabled .win-glyph {
+  filter: grayscale(1) contrast(0.35) brightness(1.35);
+}
+
+.w98-app .win-tool-sep {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px 3px;
+  border-left: 1px solid var(--button-shadow);
+  border-right: 1px solid var(--button-highlight);
+}
+
+/* A labelled field in a toolbar, such as the Address bar. */
+.w98-app .win-address {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+}
+
+.w98-app .win-address > .win-sunken {
+  display: flex;
+  min-width: 0;
+  height: 22px;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+}
+
+.w98-app .win-address input {
+  min-width: 0;
+  min-height: 0 !important;
+  flex: 1;
+  padding: 0 !important;
+  font-size: 11px;
+}
+
+/* --- Status bar ---------------------------------------------------------- */
+.w98-app .win-status {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px 0 0;
+  background: var(--surface);
+}
+
+.w98-app .win-status-field {
+  overflow: hidden;
+  min-height: 18px;
+  flex: none;
+  padding: 3px 5px 2px;
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .win-status-grow {
+  min-width: 0;
+  flex: 1;
+}
+
+.w98-app .win-status-grip {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, transparent 0 41%, var(--button-highlight) 41% 47%, var(--button-shadow) 47% 59%, transparent 59% 65%, var(--button-highlight) 65% 71%, var(--button-shadow) 71% 83%, transparent 83% 89%, var(--button-highlight) 89% 94%, var(--button-shadow) 94%);
+  pointer-events: none;
+}
+
+[data-mobile="true"] .win-status-grip {
+  display: none;
+}
+
+/* --- Controls ------------------------------------------------------------ */
+.w98-app .win-button {
+  display: inline-flex;
+  min-width: 75px;
+  min-height: 23px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 10px;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .win-button[data-default] {
+  box-shadow: var(--default-button-border-raised-outer), var(--default-button-border-raised-inner);
+}
+
+.w98-app .win-button:enabled:active {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+  padding: 3px 9px 1px 11px;
+}
+
+.w98-app .win-button:disabled {
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+.w98-app .win-button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+.w98-app .win-group {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--button-shadow);
+  box-shadow: 1px 1px 0 var(--button-highlight), inset 1px 1px 0 var(--button-highlight);
+}
+
+.w98-app .win-group > legend {
+  padding: 0 3px;
+}
+
+.w98-app .win-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.w98-app .win-check input {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  min-height: 0 !important;
+  flex: none;
+  margin: 0;
+  padding: 0 !important;
+  background: #ffffff;
+  box-shadow: var(--border-field) !important;
+}
+
+.w98-app .win-check input[type="radio"] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50% !important;
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight), inset 2px 2px var(--window-frame), inset -2px -2px var(--button-face) !important;
+}
+
+.w98-app .win-check input:checked {
+  background: #ffffff url("./icon/checkmark.svg") center / 7px 7px no-repeat;
+}
+
+.w98-app .win-check input[type="radio"]:checked {
+  background: radial-gradient(circle, #000000 0 2px, #ffffff 2.5px);
+}
+
+.w98-app .win-check input:focus-visible + span {
+  outline: 1px dotted #000000;
+}
+
+.w98-app .win-check input:disabled + span {
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+/* Tabs */
+.w98-app .win-tabs {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.w98-app .win-tabs-row {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  padding-left: 2px;
+}
+
+.w98-app .win-tabs-row button {
+  position: relative;
+  top: 2px;
+  min-height: 19px;
+  padding: 2px 8px;
+  background: var(--surface);
+  border-radius: 3px 3px 0 0 !important;
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px 0 var(--window-frame), inset -2px 0 var(--button-shadow);
+}
+
+.w98-app .win-tabs-row button[aria-selected="true"] {
+  z-index: 1;
+  top: 0;
+  min-height: 21px;
+  margin: 0 -2px;
+  padding: 2px 10px 4px;
+}
+
+.w98-app .win-tabs-panel {
+  min-height: 0;
+  flex: 1;
+  padding: 10px;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+/* --- Dialogs ------------------------------------------------------------- */
+.w98-app .win-dialog-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.w98-app .win-dialog {
+  display: flex;
+  max-width: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  padding: 3px;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner), 3px 3px 0 #00000040;
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+.w98-app .win-dialog-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 2px 4px;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--dialog-blue), var(--dialog-blue-light));
+  font-weight: bold;
+}
+
+.w98-app .win-dialog-title > span {
+  overflow: hidden;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .win-dialog-title button {
+  display: grid;
+  width: 16px;
+  height: 14px;
+  flex: none;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .win-dialog-title button:active {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .win-dialog-body {
+  display: flex;
+  min-height: 0;
+  gap: 12px;
+  overflow: auto;
+  padding: 12px 10px 10px;
+}
+
+.w98-app .win-dialog-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  color: #ffffff;
+  background: var(--dialog-blue);
+  border: 1px solid #000000;
+  border-radius: 50% !important;
+  font-family: "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.w98-app .win-dialog-icon-warning {
+  color: #000000;
+  background: #ffd400;
+  border-radius: 3px !important;
+}
+
+.w98-app .win-dialog-buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 10px 10px;
+}
+
+/* --- Details list -------------------------------------------------------- */
+.w98-app .win-details {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.w98-app .win-details table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.w98-app .win-details th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 18px;
+  padding: 0;
+  background: var(--surface);
+  font-weight: normal;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.w98-app .win-details th > span,
+.w98-app .win-details th:last-child {
+  display: block;
+  height: 18px;
+  padding: 3px 6px 0;
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .win-details td {
+  overflow: hidden;
+  max-width: 0;
+  height: 17px;
+  padding: 1px 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .win-details td:last-child,
+.w98-app .win-details th:last-child {
+  width: auto;
+  max-width: none;
+  padding: 0;
+}
+
+.w98-app .win-details tr[aria-selected="true"] td:first-child {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .win-details tr:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -1px;
+}
+
+.w98-app .win-details-empty {
+  padding: 14px;
+  color: var(--button-shadow);
+  text-align: center;
+}
+
+/* Icon views (large icons that wrap, as in a folder window) */
+.w98-app .win-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 76px);
+  align-content: start;
+  gap: 10px 2px;
+  padding: 8px;
+}
+
+.w98-app .win-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  text-align: center;
+}
+
+.w98-app .win-icon > svg,
+.w98-app .win-icon > .win-icon-art {
+  width: 32px;
+  height: 32px;
+}
+
+.w98-app .win-icon > span:last-child {
+  max-width: 72px;
+  padding: 1px 2px;
+  overflow-wrap: anywhere;
+}
+
+.w98-app .win-icon[aria-pressed="true"] > span:last-child,
+.w98-app .win-icon[aria-selected="true"] > span:last-child {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: 1px dotted #ffffff;
+  outline-offset: -1px;
+}
+
+.w98-app .win-icon:focus-visible {
+  outline: none;
+}
+
+.w98-app .win-icon:focus-visible > span:last-child {
+  outline: 1px dotted #000000;
+}
+
+/* Windows programs carry their own menus, so the phone heading is not needed. */
+[data-mobile="true"] .w98-app .win-toolbar {
+  gap: 3px;
+}

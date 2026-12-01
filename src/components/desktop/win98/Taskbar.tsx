@@ -8,6 +8,7 @@ import { useNowSeconds } from "../hooks";
 import { useSwitchOs } from "../os";
 import { WIN98_NAMES } from "./names";
 import type { AppId } from "../types";
+import { useLiveTitle } from "../windowTitles";
 import { WindowsFlag } from "./WindowsFlag";
 
 const START_APPS: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "linkedin", "trash"];
@@ -99,7 +100,7 @@ export function Taskbar() {
             onClick={() => dispatch(active ? { type: "minimize", id } : { type: "focus", id })}
           >
             <span className="w98-icon"><Icon /></span>
-            <span>{WIN98_NAMES[id] ?? (APPS[id].title || APPS[id].name)}</span>
+            <TaskTitle id={id} />
           </button>
         );
       })}
@@ -109,6 +110,11 @@ export function Taskbar() {
       </div>
     </footer>
   );
+}
+
+function TaskTitle({ id }: { id: AppId }) {
+  const live = useLiveTitle(id);
+  return <span>{live ?? WIN98_NAMES[id] ?? (APPS[id].title || APPS[id].name)}</span>;
 }
 
 function Clock() {

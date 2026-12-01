@@ -249,13 +249,13 @@
 
 @layer components {
   .app-ref {
-    --app-accent: #285d9b;
-    --app-ink: #1c2736;
-    --app-muted: #506071;
-    --app-line: #dbe2ec;
+    --app-accent: #0a6cdf;
+    --app-ink: #1d1d1f;
+    --app-muted: #6e6e73;
+    --app-line: #e2e2e6;
     --app-paper: #fff;
-    --app-rail: #edf2f8;
-    --app-chrome: #f1f4f8;
+    --app-rail: #f0f0f2;
+    --app-chrome: #f6f6f7;
     --app-selection: color-mix(in srgb, var(--app-accent) 13%, white);
     color: var(--app-ink);
     background: var(--app-paper);

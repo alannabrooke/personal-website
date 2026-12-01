@@ -1,0 +1,73 @@
+/**
+ * Styles for the Windows versions of the main apps (src/components/apps/win/):
+ * Notepad, Explorer, Outlook Express and friends. They build on kit.css.
+ */
+
+/* --- Notepad ------------------------------------------------------------- */
+.w98-app .notepad-tabs {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  overflow-x: auto;
+  padding: 3px 3px 0;
+  background: var(--surface);
+  scrollbar-width: none;
+}
+
+.w98-app .notepad-tabs button[role="tab"] {
+  display: flex;
+  max-width: 150px;
+  height: 19px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 5px;
+  background: var(--surface);
+  border-radius: 3px 3px 0 0 !important;
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px 0 var(--window-frame), inset -2px 0 var(--button-shadow);
+  white-space: nowrap;
+}
+
+.w98-app .notepad-tabs button[role="tab"] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.w98-app .notepad-tabs button[role="tab"][aria-selected="true"] {
+  height: 22px;
+  padding-bottom: 2px;
+}
+
+.w98-app .notepad-tab-new {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  place-items: center;
+  margin: 0 0 1px 4px;
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .notepad-tab-new:active {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .notepad-text {
+  min-width: 0;
+  flex: 1;
+  resize: none;
+  overflow: auto;
+  padding: 2px 4px;
+  color: #000000;
+  background: #ffffff;
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.3;
+  user-select: text;
+  cursor: text;
+}
+
+.w98-app .notepad-text[data-font="courier"] {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+}

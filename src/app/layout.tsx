@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
-const BOOT_SCRIPT = `try{if(JSON.parse(localStorage.getItem("portfolio-library:desktop")||"{}").os==="win98")document.documentElement.dataset.osBoot="win98"}catch(e){}`;
+const BOOT_SCRIPT = `try{var o=(location.search.match(/[?&]os=(\\w+)/)||[])[1];if(o?/^win/.test(o):JSON.parse(localStorage.getItem("portfolio-library:desktop")||"{}").os==="win98")document.documentElement.dataset.osBoot="win98"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: `${profile.name} · ${profile.title}`,

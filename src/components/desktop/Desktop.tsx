@@ -14,7 +14,8 @@ import { MobileHome } from "./MobileHome";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import type { AppId } from "./types";
-import { useOsPending, useWin98 } from "./os";
+import { APPS } from "./apps";
+import { useOsChoice, useOsPending, useWin98 } from "./os";
 import { loadWin98 } from "./win98/loader";
 import { Window } from "./Window";
 
@@ -31,9 +32,18 @@ export function Desktop() {
 
   // A saved Windows mode downloads its code at start-up. The boot script in layout.tsx keeps
   // the lock screen blank until then; release it once the wait is over either way.
+  const osChoice = useOsChoice();
   useEffect(() => {
-    if (preferences.os === "win98") loadWin98().catch(() => {});
-  }, [preferences.os]);
+    if (osChoice === "win98") loadWin98().catch(() => {});
+  }, [osChoice]);
+  // A link can open straight into an app: /?open=notes (with &doc= for a note, project or photo).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("open");
+    if (!id || !Object.hasOwn(APPS, id)) return;
+    dispatch({ type: "setLocked", locked: false });
+    dispatch({ type: "open", id: id as AppId, payload: params.get("doc") ?? undefined });
+  }, []);
   useEffect(() => {
     // Not during hydration, when the saved mode has not been read yet.
     if (mounted && !osPending) delete document.documentElement.dataset.osBoot;

@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { About } from "@/components/apps/About";
 import { Finder } from "@/components/apps/Finder";
@@ -34,6 +35,8 @@ export type AppDef = {
   title: string;
   Icon: ComponentType;
   Component: ComponentType<AppProps>;
+  /** The Windows program shown instead of Component on the Windows desktop. Loaded on demand. */
+  Win?: ComponentType<AppProps>;
   size: { w: number; h: number };
   minSize: { w: number; h: number };
   /**
@@ -74,6 +77,7 @@ export const APPS: Record<AppId, AppDef> = {
     title: "Notes",
     Icon: NotesIcon,
     Component: Notes,
+    Win: dynamic(() => import("@/components/apps/win/Notepad").then((module) => module.Notepad)),
     size: { w: 960, h: 560 },
     minSize: { w: 480, h: 300 },
     chrome: "toolbar",

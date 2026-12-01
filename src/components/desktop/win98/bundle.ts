@@ -2,6 +2,8 @@
 import "@/styles/win98/98.css";
 import "@/styles/win98/desktop.css";
 import "@/styles/win98/apps.css";
+import "@/styles/win98/kit.css";
+import "@/styles/win98/programs.css";
 import "@/styles/win98/phone.css";
 
 export { PixelIcon } from "./icons";
