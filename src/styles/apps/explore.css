@@ -409,12 +409,29 @@
     }
   }
 
+  /* Holds the page of every tab, so a site waiting behind the front tab gets the same box. */
+  .sf-pages {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+  }
+
   .sf-page {
     min-width: 0;
     min-height: 0;
     flex: 1;
     overflow: auto;
     background: #ffffff;
+  }
+
+  /* A loaded website behind the front tab: out of sight, but still laid out so it keeps its place. */
+  .sf-page[data-background] {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .sf-page:is([data-kind="home"], [data-kind="favorites"]) {

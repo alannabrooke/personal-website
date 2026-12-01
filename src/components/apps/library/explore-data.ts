@@ -188,11 +188,15 @@ export function useFrameCheck(page: Page, loadKey = "", enabled = true): FrameSt
 export type Favorite = { title: string; address: string };
 type Visit = Favorite & { at: number };
 
+// GitHub and LinkedIn refuse to load inside another page, so they open in a new
+// tab. The rest were picked because they do load in the window.
 const defaultFavorites: Favorite[] = [
   { title: "GitHub", address: githubLink.href },
   { title: "LinkedIn", address: linkedinLink.href },
-  { title: "MDN Web Docs", address: "https://developer.mozilla.org/" },
   { title: "Wikipedia", address: "https://en.wikipedia.org/" },
+  { title: "CSS-Tricks", address: "https://css-tricks.com/" },
+  { title: "Typewolf", address: "https://www.typewolf.com/" },
+  { title: "Siteinspire", address: "https://www.siteinspire.com/" },
 ];
 const noVisits: Visit[] = [];
 
@@ -219,8 +223,11 @@ export function useBrowserShelf() {
   };
 }
 
-type Tab = { id: string; pages: Page[]; cursor: number };
-const firstTab: Tab = { id: "first", pages: [homePage], cursor: 0 };
+/** `loads` counts every visit the tab makes: a new page, back, forward or reload. */
+type Tab = { id: string; pages: Page[]; cursor: number; loads: number };
+const firstTab: Tab = { id: "first", pages: [homePage], cursor: 0, loads: 0 };
+/** Different for every visit, so a page is fetched again each time the tab arrives at it. */
+const tabKey = (tab: Tab) => `${tab.id}:${tab.loads}`;
 
 /**
  * The browser's documents: each tab keeps its own back and forward history.
@@ -230,32 +237,35 @@ export function useBrowser(start?: Page) {
   const { record } = useBrowserShelf();
   const [tabs, setTabs] = useState<Tab[]>(() => [start ? { ...firstTab, pages: [start] } : firstTab]);
   const [activeId, setActiveId] = useState(firstTab.id);
-  const [reloads, setReloads] = useState(0);
   const tab = tabs.find((item) => item.id === activeId) ?? tabs[0];
   const page = tab.pages[tab.cursor];
   const change = (update: (tab: Tab) => Tab) => setTabs((items) => items.map((item) => item.id === tab.id ? update(item) : item));
-  const move = (step: number) => change((item) => ({ ...item, cursor: Math.min(item.pages.length - 1, Math.max(0, item.cursor + step)) }));
+  const move = (step: number) => change((item) => {
+    const cursor = Math.min(item.pages.length - 1, Math.max(0, item.cursor + step));
+    return cursor === item.cursor ? item : { ...item, cursor, loads: item.loads + 1 };
+  });
+  const reload = () => change((item) => ({ ...item, loads: item.loads + 1 }));
 
   return {
-    tabs: tabs.map((item) => ({ id: item.id, page: item.pages[item.cursor] })),
+    tabs: tabs.map((item) => ({ id: item.id, page: item.pages[item.cursor], loadKey: tabKey(item) })),
     activeId: tab.id,
     page,
     /** Changes whenever the page should be fetched again. */
-    loadKey: `${tab.id}:${tab.cursor}:${reloads}`,
+    loadKey: tabKey(tab),
     canBack: tab.cursor > 0,
     canForward: tab.cursor < tab.pages.length - 1,
     go: (next: Page) => {
       record(next);
-      if (pageAddress(next) === pageAddress(page)) return setReloads((count) => count + 1);
-      change((item) => ({ ...item, pages: [...item.pages.slice(0, item.cursor + 1), next], cursor: item.cursor + 1 }));
+      if (pageAddress(next) === pageAddress(page)) return reload();
+      change((item) => ({ ...item, pages: [...item.pages.slice(0, item.cursor + 1), next], cursor: item.cursor + 1, loads: item.loads + 1 }));
     },
     back: () => move(-1),
     forward: () => move(1),
-    reload: () => setReloads((count) => count + 1),
+    reload,
     selectTab: setActiveId,
     newTab: (first: Page = homePage) => {
       const id = crypto.randomUUID();
-      setTabs((items) => [...items, { id, pages: [first], cursor: 0 }]);
+      setTabs((items) => [...items, { id, pages: [first], cursor: 0, loads: 0 }]);
       setActiveId(id);
     },
     closeTab: (id: string) => {
