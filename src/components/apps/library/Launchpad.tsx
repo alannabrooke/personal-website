@@ -6,6 +6,8 @@ import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
 import { APPS } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
+import { useOs } from "@/components/desktop/os";
+import { WIN98_NAMES } from "@/components/desktop/win98/names";
 import type { AppId } from "@/components/desktop/types";
 import { cx } from "@/lib/cx";
 
@@ -23,9 +25,11 @@ function appName(id: AppId) {
 }
 
 /** Columns and rows that fit the screen, like the real grid at each size. */
-function useGridSize(isMobile: boolean) {
+function useGridSize(isMobile: boolean, win98: boolean) {
   const { w, h } = useViewport();
   if (isMobile) return { cols: 4, rows: Infinity };
+  // The Windows 98 folder window is one scrolling list.
+  if (win98) return { cols: w >= 700 ? 6 : 4, rows: Infinity };
   const cols = w >= 1180 ? 7 : w >= 900 ? 6 : 5;
   const icon = Math.min(80, Math.max(56, h * 0.076));
   // Search bar above, page dots and the dock below.
@@ -41,11 +45,15 @@ export function Launchpad() {
   const inputRef = useRef<HTMLInputElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
-  const { cols, rows } = useGridSize(isMobile);
+  const win98 = useOs() === "win98";
+  /** One scrolling page (phones and the Windows 98 folder) instead of swipeable pages. */
+  const single = isMobile || win98;
+  const { cols, rows } = useGridSize(isMobile, win98);
+  const label = (id: AppId) => (win98 && WIN98_NAMES[id]) || appName(id);
 
   const search = query.trim().toLowerCase();
   const apps = search
-    ? allApps.filter((id) => `${appName(id)} ${id in appCatalog ? appCatalog[id as keyof typeof appCatalog].keywords : ""}`.toLowerCase().includes(search))
+    ? allApps.filter((id) => `${label(id)} ${appName(id)} ${id in appCatalog ? appCatalog[id as keyof typeof appCatalog].keywords : ""}`.toLowerCase().includes(search))
     : allApps;
   const perPage = cols * rows;
   const pages: AppId[][] = [];
@@ -70,7 +78,7 @@ export function Launchpad() {
   const onPointerUp = (e: ReactPointerEvent) => {
     const start = swipe.current;
     swipe.current = null;
-    if (!start || isMobile) return;
+    if (!start || single) return;
     const dx = e.clientX - start.x;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - start.y)) turn(dx < 0 ? 1 : -1);
     else if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.launchpadEmpty !== undefined) leave();
@@ -82,12 +90,12 @@ export function Launchpad() {
       aria-modal="true"
       aria-label="Apps"
       data-leaving={leaving}
-      className="launchpad"
+      className={cx("launchpad", win98 && "win-programs")}
       onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={onPointerUp}
       onClick={isMobile ? (e) => { if (e.target === e.currentTarget) leave(); } : undefined}
       onWheel={(e) => {
-        if (isMobile || Math.abs(e.deltaX) < 14 && Math.abs(e.deltaY) < 14) return;
+        if (single || Math.abs(e.deltaX) < 14 && Math.abs(e.deltaY) < 14) return;
         const now = Date.now();
         if (now - wheelLock.current < 450) return;
         wheelLock.current = now;
@@ -104,6 +112,16 @@ export function Launchpad() {
         }
       }}
     >
+      {win98 && (
+        <div className="w98">
+          <div className="title-bar">
+            <div className="title-bar-text">Programs</div>
+            <div className="title-bar-controls">
+              <button type="button" aria-label="Close" onClick={() => leave()} />
+            </div>
+          </div>
+        </div>
+      )}
       <form
         role="search"
         className="launchpad-search"
@@ -124,15 +142,15 @@ export function Launchpad() {
         />
       </form>
 
-      <div className="launchpad-viewport" data-launchpad-empty>
+      <div className={cx("launchpad-viewport", win98 && "w98-app")} data-launchpad-empty>
         {!apps.length && <p role="status" className="launchpad-empty">No results</p>}
-        <div className="launchpad-track" style={{ transform: isMobile ? undefined : `translateX(${-current * 100}%)` }} data-launchpad-empty>
+        <div className="launchpad-track" style={{ transform: single ? undefined : `translateX(${-current * 100}%)` }} data-launchpad-empty>
           {pages.map((ids, index) => (
             <ul
               key={index}
               aria-label={pageCount > 1 ? `Apps, page ${index + 1} of ${pageCount}` : "Apps"}
-              aria-hidden={index !== current && !isMobile ? true : undefined}
-              inert={index !== current && !isMobile}
+              aria-hidden={index !== current && !single ? true : undefined}
+              inert={index !== current && !single}
               className="launchpad-page"
               style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
               data-launchpad-empty
@@ -146,7 +164,7 @@ export function Launchpad() {
                         <Icon />
                         {state.wins[id].open && <span aria-hidden="true" className="launchpad-running" />}
                       </span>
-                      <span className="launchpad-name">{appName(id)}</span>
+                      <span className="launchpad-name">{label(id)}</span>
                     </button>
                   </li>
                 );
@@ -156,7 +174,14 @@ export function Launchpad() {
         </div>
       </div>
 
-      {!isMobile && (
+      {win98 && (
+        <div className="w98">
+          <div className="status-bar">
+            <p className="status-bar-field">{apps.length} object(s)</p>
+          </div>
+        </div>
+      )}
+      {!single && (
         <div className="launchpad-dots">
           {pageCount > 1 && pages.map((ids, index) => (
             <button

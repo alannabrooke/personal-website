@@ -236,3 +236,118 @@
   border-top: 1px solid var(--button-shadow);
   border-bottom: 1px solid var(--button-highlight);
 }
+
+/* Programs: the app grid (Launchpad.tsx) drawn as a folder window */
+.launchpad.win-programs {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  align-items: stretch;
+  width: min(640px, calc(100vw - 40px));
+  height: min(470px, calc(100vh - 110px));
+  padding: 3px;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+.win-programs .launchpad-search {
+  width: auto;
+  height: auto;
+  margin: 5px 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.win-programs .launchpad-search input {
+  height: 21px;
+  padding: 2px 4px;
+  color: #000000;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  font: inherit;
+}
+
+.win-programs .launchpad-search input::placeholder {
+  color: var(--button-shadow);
+}
+
+.win-programs .launchpad-viewport {
+  width: auto;
+  overflow-y: auto;
+  padding: 2px;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  animation: none;
+}
+
+.win-programs .launchpad-track {
+  display: block;
+  height: auto;
+}
+
+.win-programs .launchpad-page {
+  align-content: start;
+  gap: 14px 0;
+  padding: 12px 6px;
+}
+
+.win-programs .launchpad-app {
+  gap: 4px;
+  padding: 2px;
+}
+
+.win-programs .launchpad-app:focus-visible {
+  background: none;
+  outline: none;
+}
+
+.win-programs .launchpad-art {
+  width: 32px;
+  height: 32px;
+  filter: none;
+  transition: none;
+}
+
+.win-programs .launchpad-app:active .launchpad-art {
+  transform: none;
+}
+
+.win-programs .launchpad-name {
+  max-width: 84px;
+  padding: 1px 3px;
+  color: #000000;
+  font-size: 11px;
+  font-weight: normal;
+  text-align: center;
+  text-shadow: none;
+  white-space: normal;
+}
+
+.win-programs .launchpad-app:hover .launchpad-name,
+.win-programs .launchpad-app:focus-visible .launchpad-name {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: 1px dotted #ffff7f;
+  outline-offset: -1px;
+}
+
+.win-programs .launchpad-running {
+  display: none;
+}
+
+.win-programs .launchpad-empty {
+  color: #000000;
+  font-size: 11px;
+  text-shadow: none;
+}
