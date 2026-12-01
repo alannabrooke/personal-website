@@ -4,20 +4,20 @@
  */
 
 [data-mobile="true"][data-os="win98"] {
-  --phone-status-height: calc(env(safe-area-inset-top) + 30px);
-  --phone-bottom-height: calc(env(safe-area-inset-bottom) + 34px);
+  --phone-status-height: calc(env(safe-area-inset-top) + 40px);
+  --phone-bottom-height: calc(env(safe-area-inset-bottom) + 56px);
 }
 
 .pocket-bar,
-.pocket-bottom,
+.pocket-nav,
 .pocket-menu,
 .pocket-home {
   font-family: "Pixelated MS Sans Serif", Arial;
-  font-size: 11px;
+  font-size: 12px;
   -webkit-font-smoothing: none;
 }
 
-/* Title bar with Start, the clock and "ok" */
+/* Title bar of the open app */
 .pocket-bar {
   position: absolute;
   z-index: 10000;
@@ -27,62 +27,40 @@
   justify-content: space-between;
   gap: 8px;
   height: var(--phone-status-height);
-  padding: env(safe-area-inset-top) 4px 0;
+  padding: env(safe-area-inset-top) 5px 0 10px;
   color: #ffffff;
   background: linear-gradient(90deg, var(--dialog-blue), var(--dialog-blue-light));
 }
 
-.pocket-start {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  height: 26px;
-  padding: 0 5px;
-  font-weight: bold;
-}
-
-.pocket-start svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-.pocket-start span {
+.pocket-title {
   overflow: hidden;
+  font-size: 14px;
+  font-weight: bold;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pocket-start[aria-expanded="true"] {
-  background: rgb(255 255 255 / 25%);
-}
-
-.pocket-tray {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.pocket-tray button {
+.pocket-close {
   display: grid;
-  min-width: 28px;
-  height: 26px;
+  flex: none;
+  width: 32px;
+  height: 30px;
   place-items: center;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
 }
 
-.pocket-tray .pocket-ok {
-  min-width: 24px;
-  height: 22px;
-  color: var(--dialog-blue);
-  background: #ffffff;
-  border-radius: 50%;
-  font-weight: bold;
+.pocket-close svg {
+  width: 16px;
+  height: 16px;
 }
 
-/* Start menu */
+.pocket-close:active {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+/* Start menu, opening up from the taskbar */
 .pocket-menu-backdrop {
   position: absolute;
   z-index: 10000;
@@ -92,22 +70,31 @@
 .pocket-menu {
   position: absolute;
   z-index: 10001;
-  top: var(--phone-status-height);
+  bottom: var(--phone-bottom-height);
   left: 0;
-  min-width: 180px;
+  width: min(240px, 80%);
   padding: 3px;
   color: #000000;
   background: var(--surface);
   box-shadow: var(--border-window-outer), var(--border-window-inner);
+  font-size: 14px;
 }
 
 .pocket-menu button {
   display: flex;
   align-items: center;
+  gap: 12px;
   width: 100%;
-  height: 36px;
+  height: 48px;
   padding: 0 12px;
   text-align: left;
+}
+
+.pocket-menu-icon {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
 }
 
 .pocket-menu button:active,
@@ -124,10 +111,12 @@
   border-bottom: 1px solid var(--button-highlight);
 }
 
-/* Today screen */
+/* Home screen: shortcuts sit low, in reach of a thumb, with the wallpaper clear above. */
 .pocket-home {
   position: absolute;
-  inset: var(--phone-status-height) 0 var(--phone-bottom-height);
+  inset: env(safe-area-inset-top) 0 var(--phone-bottom-height);
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
 }
 
@@ -135,21 +124,13 @@
   visibility: hidden;
 }
 
-.pocket-today {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 8px 10px;
-  color: #000000;
-  background: var(--surface);
-  box-shadow: inset 0 -1px var(--button-shadow), inset 0 1px var(--button-highlight);
-}
-
 .pocket-grid {
   display: grid;
+  /* Pushes the grid to the bottom, and still scrolls from the top on a short screen. */
+  margin-top: auto;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 2px;
-  padding: 16px max(8px, calc((100% - 430px) / 2)) 20px;
+  gap: 20px 2px;
+  padding: 16px max(8px, calc((100% - 430px) / 2)) 22px;
 }
 
 .pocket-app {
@@ -157,21 +138,24 @@
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: #ffffff;
 }
 
 .pocket-app-art {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
 }
 
 .pocket-app-label {
   max-width: 100%;
-  padding: 1px 2px;
-  line-height: 13px;
+  font-size: 13px;
+  line-height: 16px;
   text-align: center;
+  /* A solid plate, so the labels read over any part of the wallpaper. */
+  padding: 1px 5px;
+  background: rgb(0 0 0 / 62%);
 }
 
 .pocket-app:active .pocket-app-label,
@@ -184,30 +168,69 @@
   outline: none;
 }
 
-/* Command bar */
-.pocket-bottom {
+/* Taskbar: Start, Desktop, Programs and the clock */
+.pocket-nav {
   position: absolute;
   z-index: 10000;
   inset: auto 0 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
+  gap: 4px;
   height: var(--phone-bottom-height);
-  padding: 0 8px env(safe-area-inset-bottom) 4px;
+  padding: 6px 4px calc(env(safe-area-inset-bottom) + 4px);
   color: #000000;
   background: var(--surface);
   box-shadow: inset 0 1px var(--button-face), inset 0 2px var(--button-highlight);
 }
 
-.pocket-bottom button {
-  height: 26px;
-  padding: 0 12px;
+.pocket-nav-button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   background: var(--surface);
   box-shadow: var(--border-raised-outer), var(--border-raised-inner);
 }
 
-.pocket-bottom button:active {
+.pocket-nav-button svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.pocket-start {
+  font-weight: bold;
+}
+
+.pocket-nav-button:active,
+.pocket-nav-button[aria-pressed="true"],
+.pocket-nav-button[aria-expanded="true"] {
   box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.pocket-nav-button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+}
+
+.pocket-tray {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px;
+  white-space: nowrap;
+  box-shadow: var(--border-status-field, inset -1px -1px var(--button-highlight), inset 1px 1px var(--button-shadow));
+}
+
+.pocket-tray button {
+  display: grid;
+  width: 36px;
+  height: 100%;
+  place-items: center;
 }
 
 /* Apps on the phone: bigger touch targets, and 16px inputs so the phone does not zoom in. */
@@ -230,10 +253,44 @@
   font-size: 16px;
 }
 
-/* The app grid, if it is opened on the phone. */
+/* Programs on the phone: pages that swipe sideways, between the title bar and the taskbar. */
 [data-mobile="true"][data-os="win98"] .launchpad {
+  /* Under the title bar and taskbar, which stay in reach. */
+  z-index: 9999;
   color: #ffffff;
   background: #008080;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  /* Sideways drags turn the page (Launchpad.tsx) instead of scrolling. */
+  touch-action: none;
+}
+
+[data-mobile="true"][data-os="win98"] .launchpad-viewport {
+  overflow: hidden;
+}
+
+[data-mobile="true"][data-os="win98"] .launchpad-track {
+  display: flex;
+  height: 100%;
+}
+
+/* Launchpad.tsx works out the rows per page from these sizes. */
+[data-mobile="true"][data-os="win98"] .launchpad-page {
+  padding: 22px 12px 0;
+}
+
+[data-mobile="true"][data-os="win98"] .launchpad-dots {
+  height: 32px;
+  margin-bottom: calc(var(--phone-bottom-height) + 6px);
+}
+
+[data-mobile="true"][data-os="win98"] .launchpad-dots button {
+  width: 24px;
+  height: 24px;
+}
+
+[data-mobile="true"][data-os="win98"] .launchpad-dots button::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
 }

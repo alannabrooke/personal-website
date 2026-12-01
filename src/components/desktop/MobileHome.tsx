@@ -10,15 +10,14 @@ import { useSwitchOs } from "./os";
 import { WindowsFlag } from "./win98/WindowsFlag";
 import type { AppId } from "./types";
 
-const dockApps: AppId[] = ["safari", "messages", "mail", "photos"];
-const firstApps: AppId[] = [
-  "calendar", "preview", "finder", "notes", "weather", "maps", "clock", "reminders",
-  "contacts", "facetime", "music", "podcasts", "tv", "books", "settings", "launchpad",
-];
-const homeApps: AppId[] = [
-  ...firstApps,
+// The dock: two favourites either side of the Apps button, which opens the full app drawer.
+const dockApps: AppId[] = ["safari", "messages", "launchpad", "mail", "photos"];
+// The first screen stays sparse, so the wallpaper shows. These sit in the rows just above the dock.
+const firstApps: AppId[] = ["about", "finder", "notes", "preview", "calendar", "weather", "linkedin", "settings"];
+// Everything else fills the pages to the right.
+const moreApps: AppId[] = [
   ...libraryAppIds.filter((id) => !firstApps.includes(id) && !dockApps.includes(id)),
-  "terminal", "linkedin", "trash", "about",
+  "terminal", "trash",
 ];
 const labels: Partial<Record<AppId, string>> = { finder: "Files", settings: "Settings", linkedin: "LinkedIn", about: "About", trash: "Trash" };
 
@@ -27,12 +26,12 @@ function StatusTime() {
   return <span className="tabular-nums">{seconds !== null && formatClockTime(seconds * 1000)}</span>;
 }
 
-function PhoneApp({ id, dock = false }: { id: AppId; dock?: boolean }) {
+function PhoneApp({ id, dock = false, style }: { id: AppId; dock?: boolean; style?: React.CSSProperties }) {
   const { openApp } = useDesktop();
   const { Icon, name } = APPS[id];
   const label = labels[id] ?? name;
   return (
-    <button type="button" aria-label={label} className={dock ? "phone-app phone-dock-app" : "phone-app"} onClick={() => openApp(id)}>
+    <button type="button" aria-label={label} className={dock ? "phone-app phone-dock-app" : "phone-app"} style={style} onClick={() => openApp(id)}>
       <span className="phone-app-art"><Icon /></span>
       {!dock && <span className="phone-app-label">{label}</span>}
     </button>
@@ -44,7 +43,7 @@ const COLUMNS = 4;
 const GRID_ROW_GAP = 18;
 const GRID_PADDING_Y = 21;
 
-/** Splits the home apps into pages that each fit the space above the dock. */
+/** The sparse first page, then the other apps split into pages that each fit the space above the dock. */
 function useHomePages() {
   const pagesRef = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState(6);
@@ -63,8 +62,10 @@ function useHomePages() {
   }, []);
 
   const perPage = rows * COLUMNS;
-  const pages: AppId[][] = [];
-  for (let i = 0; i < homeApps.length; i += perPage) pages.push(homeApps.slice(i, i + perPage));
+  // On a very short screen the first page may not hold all of its apps: the rest join the later pages.
+  const rest = [...firstApps.slice(perPage), ...moreApps];
+  const pages: AppId[][] = [firstApps.slice(0, perPage)];
+  for (let i = 0; i < rest.length; i += perPage) pages.push(rest.slice(i, i + perPage));
   return { pagesRef, pages, rows };
 }
 
@@ -106,7 +107,10 @@ export function MobileHome() {
         >
           {pages.map((ids, index) => (
             <div key={ids[0]} role="group" aria-label={`Page ${index + 1} of ${pages.length}`} className="phone-home-grid">
-              {ids.map((id) => <PhoneApp key={id} id={id} />)}
+              {/* The first page starts low, leaving the top of the wallpaper clear. */}
+              {ids.map((id, i) => (
+                <PhoneApp key={id} id={id} style={index === 0 ? { gridRowStart: Math.max(1, rows - Math.ceil(ids.length / COLUMNS) + 1) + Math.floor(i / COLUMNS) } : undefined} />
+              ))}
             </div>
           ))}
         </div>
