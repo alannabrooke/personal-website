@@ -348,51 +348,136 @@
   text-shadow: none;
 }
 
-/* Lock screen: the log on box (LockScreen.tsx) */
+/* Lock screen: a log on box with a "click your user" welcome inside (LockScreen.tsx) */
 .win-lock {
   background: #008080;
 }
 
 .win-lock-dialog {
-  width: min(360px, 100%);
-  cursor: default;
+  width: min(520px, 100%);
 }
 
-.win-lock-intro {
+.win-lock-dialog .win-lock-body {
+  display: flex;
+  margin: 0;
+  background: linear-gradient(180deg, var(--dialog-blue), var(--dialog-blue-light));
+  box-shadow: var(--border-field);
+  padding: 2px;
+}
+
+.win-lock-brand,
+.win-lock-side {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 190px;
+  padding: 18px;
+}
+
+.win-lock-brand {
+  align-items: flex-end;
+  gap: 6px;
+  color: #ffffff;
+  text-align: right;
+  border-right: 1px solid rgb(255 255 255 / 45%);
+}
+
+.win-lock-brand p {
+  margin: 0;
+}
+
+.win-lock-flag {
+  width: 56px;
+  height: 56px;
+}
+
+.win-lock-wordmark {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 26px;
+  font-weight: bold;
+  font-style: italic;
+  line-height: 1;
+}
+
+.win-lock-wordmark b {
+  color: #ffd75e;
+}
+
+.win-lock-dialog .win-lock-user {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  text-align: left;
 }
 
-.win-lock-intro > span {
+.win-lock-user img {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  box-shadow: var(--border-field);
+  padding: 2px;
+  background: #ffffff;
 }
 
-.win-lock-dialog .field-row label {
-  flex: none;
-  width: 68px;
-}
-
-.win-lock-dialog .field-row input {
-  flex: 1;
+.win-lock-user > span {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.win-lock-dialog .win-lock-actions {
-  justify-content: flex-end;
-  margin-top: 14px;
-}
-
-.win-lock-hint {
+.win-lock-loading {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  gap: 8px;
   color: #ffffff;
-  font-family: "Pixelated MS Sans Serif", Arial;
-  font-size: 11px;
-  -webkit-font-smoothing: none;
+}
+
+.win-lock-loading p {
+  margin: 0;
+}
+
+.win-lock-progress {
+  height: 16px;
+  padding: 3px;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+}
+
+/* Chunky blocks that fill up while the settings "load". */
+.win-lock-progress span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--dialog-blue) 0 8px, transparent 8px 10px);
+  animation: win-lock-load 1500ms steps(14, end) both;
+}
+
+@keyframes win-lock-load {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .win-lock-dialog .win-lock-body {
+    flex-direction: column;
+  }
+
+  .win-lock-brand,
+  .win-lock-side {
+    flex: none;
+    min-height: 0;
+  }
+
+  .win-lock-brand {
+    align-items: center;
+    text-align: center;
+    border-right: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 45%);
+  }
 }
