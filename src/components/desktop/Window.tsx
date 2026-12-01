@@ -9,7 +9,7 @@ import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
 import { WIN98_NAMES } from "./win98/names";
 import { osInsets, useOs } from "./os";
-import { clampPosition, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir } from "./resize";
+import { clampPosition, fitRect, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir, type Screen } from "./resize";
 import type { AppId, WinState } from "./types";
 
 function resolveRect(app: AppDef, st: WinState, vw: number, vh: number, inset: { top: number; bottom: number }): Rect {
@@ -59,11 +59,16 @@ export function Window({ id }: { id: AppId }) {
     return () => window.clearTimeout(timeout);
   }, [zooming, st.maximized]);
 
-  const rect = live ?? resolveRect(app, st, vw, vh, inset);
-  const canResize = app.resizable !== false && !isMobile && !st.maximized;
+  // Windows keeps whole windows between the menu bar and the taskbar. The Mac lets them hang
+  // off the edges, as long as the title bar stays reachable and they fit the screen.
+  const screen: Screen = { w: vw, h: vh, top: MENU_BAR_H, bottom: win98 ? DOCK_SPACE : 0 };
+  const clampPos = (r: Rect) => win98
+    ? fitRect(r, screen)
+    : clampPosition({ ...r, w: Math.min(r.w, vw), h: Math.min(r.h, vh - MENU_BAR_H) }, screen);
 
-  const screen = { w: vw, h: vh, top: MENU_BAR_H };
-  const clampPos = (r: Rect) => clampPosition(r, screen);
+  // Re-fitted on every render, so resizing the browser never strands a window off screen.
+  const rect = live ?? clampPos(resolveRect(app, st, vw, vh, inset));
+  const canResize = app.resizable !== false && !isMobile && !st.maximized;
 
   const track = (onMove: (dx: number, dy: number) => Rect, commit: (r: Rect) => void) => {
     return (e: ReactPointerEvent) => {
