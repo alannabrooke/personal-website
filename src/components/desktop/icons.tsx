@@ -5,7 +5,7 @@ import { cx } from "@/lib/cx";
 /** An image in public/icons can replace any bundled Dock icon. */
 export function DockIcon({ name }: { name: IconName }) {
   const override = customIcons[name];
-  const extension = name === "terminal" || name === "photos" ? "svg" : "webp";
+  const extension = name === "terminal" || name === "photos" || name === "mail" ? "svg" : "webp";
 
   return (
     <span aria-hidden="true" className={cx("grid size-full place-items-center", !override && name !== "trash" && "dock-icon-tile")}>
@@ -116,48 +116,32 @@ export function AboutIcon() {
   );
 }
 
-/** A tinted folder used in Finder. */
+/** A tinted folder used on the desktop, in Finder and in search. Close to square, like a Mac folder. */
 export function FolderIcon({ color = "#5aa9f6" }: { color?: string }) {
   const id = useIds();
-  const front = "M2 19Q2 14 7 14H57Q62 14 62 19V43Q62 49 56 49H8Q2 49 2 43Z";
+  const back = "M7.5 9Q7.5 4.5 12 4.5H21.5Q24 4.5 25.6 6.4L27.6 9H48Q52.5 9 52.5 13.5V36H7.5Z";
+  const front = "M5.5 20Q5.5 16 9.5 16H50.5Q54.5 16 54.5 20V48Q54.5 53 49.5 53H10.5Q5.5 53 5.5 48Z";
   return (
-    <svg aria-hidden="true" viewBox="0 0 64 52" className="size-full overflow-visible drop-shadow-[0_1px_2px_rgba(6,20,39,0.34)]">
+    <svg aria-hidden="true" viewBox="0 0 60 56" className="size-full overflow-visible drop-shadow-[0_1px_2px_rgba(6,20,39,0.32)]">
       <defs>
-        <linearGradient id={id("glaze")} x2=".23" y2="1">
-          <stop stopColor="#fff" stopOpacity=".45" />
-          <stop offset=".28" stopColor="#fff" stopOpacity=".12" />
-          <stop offset="1" stopColor="#173d79" stopOpacity=".25" />
+        <linearGradient id={id("glaze")} x2="0" y2="1">
+          <stop stopColor="#fff" stopOpacity=".42" />
+          <stop offset=".35" stopColor="#fff" stopOpacity=".14" />
+          <stop offset="1" stopColor="#0e2f66" stopOpacity=".2" />
         </linearGradient>
-      </defs>
-      <path d="M4 9Q4 3 10 3H23Q26 3 28 6L30 9H54Q60 9 60 15V36H4Z" fill={color} stroke="#f2fbff" strokeOpacity=".52" strokeWidth=".9" />
-      <path d="M4 9Q4 3 10 3H23Q26 3 28 6L30 9H54Q60 9 60 15V36H4Z" fill="#163c79" fillOpacity=".19" />
-      <rect x="7" y="11" width="50" height="16" rx="2.4" fill="#f1faff" fillOpacity=".9" />
-      <path d={front} fill={color} />
-      <path d={front} fill={`url(#${id("glaze")})`} stroke="#edf9ff" strokeOpacity=".74" strokeWidth="1" />
-      <path d="M7 16H57" stroke="#fcffff" strokeOpacity=".59" strokeWidth=".9" strokeLinecap="round" />
-      <path d="M7 46Q8 47 12 47H52Q56 47 57 46" fill="none" stroke="#edf9ff" strokeOpacity=".37" strokeWidth=".8" />
-    </svg>
-  );
-}
-
-export function DesktopFolderIcon() {
-  const id = useIds();
-  const back = "M2 8 Q2 3 7 3 H22 Q25 3 27 6 L29 9 H57 Q62 9 62 14 V22 H2 Z";
-  const front = "M2 16 Q2 13 5 13 H59 Q62 13 62 16 V46 Q62 50 58 50 H6 Q2 50 2 46 Z";
-  return (
-    <svg aria-hidden="true" viewBox="0 0 64 52" className="size-full overflow-visible drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.25)]">
-      <defs>
-        <linearGradient id={id("hi")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+        {/* A soft lit edge along the top that fades out, instead of a white outline. */}
+        <linearGradient id={id("rim")} x2="0" y2="1">
+          <stop stopColor="#fff" stopOpacity=".55" />
+          <stop offset=".3" stopColor="#fff" stopOpacity=".08" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={back} fill="#5aa9f6" />
-      <path d={back} fill="#000" opacity="0.14" />
-      <rect x="5" y="9" width="54" height="10" rx="1.5" fill="#fff" opacity="0.9" />
-      <path d={front} fill="#5aa9f6" />
-      <path d={front} fill={`url(#${id("hi")})`} />
-      <rect x="3" y="13.6" width="58" height="0.9" rx="0.45" fill="#fff" opacity="0.55" />
+      <path d={back} fill={color} />
+      <path d={back} fill="#0e2f66" fillOpacity=".22" />
+      <rect x="10" y="11.5" width="40" height="14" rx="2" fill="#fff" fillOpacity=".92" />
+      <path d={front} fill={color} />
+      <path d={front} fill={`url(#${id("glaze")})`} stroke={`url(#${id("rim")})`} strokeWidth=".8" />
+      <path d="M9.5 18.6H50.5" stroke="#fff" strokeOpacity=".3" strokeWidth=".8" strokeLinecap="round" />
     </svg>
   );
 }
