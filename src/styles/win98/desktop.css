@@ -347,3 +347,52 @@
   font-size: 11px;
   text-shadow: none;
 }
+
+/* Lock screen: the log on box (LockScreen.tsx) */
+.win-lock {
+  background: #008080;
+}
+
+.win-lock-dialog {
+  width: min(360px, 100%);
+  cursor: default;
+}
+
+.win-lock-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.win-lock-intro > span {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.win-lock-dialog .field-row label {
+  flex: none;
+  width: 68px;
+}
+
+.win-lock-dialog .field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.win-lock-dialog .win-lock-actions {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.win-lock-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useEffect } from "react";
 import { portraitPhoto, profile } from "@/data/content";
 import { formatClockTime, useMediaQuery, useNowSeconds } from "./hooks";
+import { useOs } from "./os";
+import { PixelIcon } from "./win98/icons";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 const autoOpenSeconds = 3;
@@ -26,8 +28,49 @@ function LockClock() {
   );
 }
 
+/** The Windows 98 lock screen: the classic log on box. Any click or key still opens the desktop. */
+function Win98Logon({ touch }: { touch: boolean }) {
+  const now = useNowSeconds();
+  const date = now === null ? null : new Date(now * 1000);
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4 overflow-y-auto p-4">
+      <div className="w98 window win-lock-dialog">
+        <div className="title-bar">
+          <div className="title-bar-text">Welcome to Windows</div>
+          <div className="title-bar-controls">
+            <button type="button" aria-label="Close" />
+          </div>
+        </div>
+        <div className="window-body">
+          <div className="win-lock-intro">
+            <span aria-hidden="true"><PixelIcon name="computer" /></span>
+            <p>Click OK to open the desktop.</p>
+          </div>
+          <div className="field-row">
+            <label htmlFor="lock-user">User name:</label>
+            <input id="lock-user" type="text" readOnly tabIndex={-1} value={profile.name} />
+          </div>
+          <div className="field-row">
+            <label htmlFor="lock-password">Password:</label>
+            <input id="lock-password" type="text" readOnly tabIndex={-1} autoComplete="off" value="••••••••" />
+          </div>
+          <div className="field-row win-lock-actions">
+            <button type="button" className="default">OK</button>
+            <button type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <p className="win-lock-hint">
+        <time dateTime={date?.toISOString()}>{date && `${dateFormat.format(date)}, ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}</time>
+        <span>{touch ? "Tap to enter" : "Click or press any key to enter"}</span>
+      </p>
+    </div>
+  );
+}
+
 export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => void }) {
   const touch = useMediaQuery("(pointer: coarse)");
+  const win98 = useOs() === "win98";
 
   useEffect(() => {
     if (!locked) return;
@@ -56,9 +99,9 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
       inert={!locked}
       data-locked={locked}
       onClick={onOpen}
-      className="wallpaper lock-screen fixed inset-0 z-[10000] isolate cursor-pointer overflow-clip text-[#faf9f6]"
+      className={`${win98 ? "win-lock" : "wallpaper"} lock-screen fixed inset-0 z-[10000] isolate cursor-pointer overflow-clip text-[#faf9f6]`}
     >
-      <div className="mx-auto flex h-full flex-col items-center justify-between gap-8 overflow-y-auto px-5 pt-[clamp(2rem,15svh,9rem)] pb-[max(2rem,env(safe-area-inset-bottom),9svh)]">
+      {win98 ? <Win98Logon touch={touch} /> : <div className="mx-auto flex h-full flex-col items-center justify-between gap-8 overflow-y-auto px-5 pt-[clamp(2rem,15svh,9rem)] pb-[max(2rem,env(safe-area-inset-bottom),9svh)]">
         <LockClock />
 
         <div className="flex max-w-full flex-col items-center gap-3">
@@ -87,7 +130,7 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
             {touch ? "Tap to enter" : "Click or press any key to enter"}
           </p>
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
