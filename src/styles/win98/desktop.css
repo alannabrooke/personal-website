@@ -172,14 +172,14 @@
 }
 
 .win-menubar > nav button[data-menu-trigger],
-.win-menubar > div button {
+.win-menubar > .menubar-status button {
   height: 20px;
   padding: 0 7px;
   background: none;
 }
 
 .win-menubar button[data-menu-trigger]:hover,
-.win-menubar > div button:hover {
+.win-menubar > .menubar-status button:hover {
   background: none;
   box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
 }
@@ -480,4 +480,70 @@
     border-right: 0;
     border-bottom: 1px solid rgb(255 255 255 / 45%);
   }
+}
+
+/* Desktop search (DesktopSearch.tsx), opened from the menu bar */
+.win-menubar .desktop-search {
+  padding: 3px;
+  color: #000000;
+  background: var(--surface);
+  border: none;
+  box-shadow: var(--border-window-outer), var(--border-window-inner);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+
+.win-menubar .desktop-search label {
+  gap: 6px;
+  padding: 6px 4px;
+}
+
+.win-menubar .desktop-search label svg {
+  width: 14px;
+  height: 14px;
+  color: #000000;
+}
+
+.win-menubar .desktop-search input {
+  height: 21px;
+  padding: 2px 4px;
+  color: #000000;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  font: inherit;
+}
+
+.win-menubar .desktop-search input::placeholder {
+  color: #595959;
+}
+
+.win-menubar .desktop-search [role="listbox"] {
+  padding: 2px;
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--border-field);
+}
+
+.win-menubar .desktop-search [role="option"] {
+  padding: 3px 6px;
+  color: #000000;
+  background: none;
+  font-size: 11px;
+}
+
+.win-menubar .desktop-search [role="option"] > span:last-child {
+  opacity: 1;
+}
+
+.win-menubar .desktop-search [role="option"][aria-selected="true"] {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: 1px dotted #ffff7f;
+  outline-offset: -1px;
+}
+
+.win-menubar .desktop-search p {
+  color: #000000;
+  font-size: 11px;
 }

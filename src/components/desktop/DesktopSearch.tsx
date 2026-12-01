@@ -7,7 +7,9 @@ import { cx } from "@/lib/cx";
 import { appCatalog, libraryAppIds } from "./appCatalog";
 import { useDesktop } from "./DesktopContext";
 import { FolderIcon } from "./icons";
+import { useOs } from "./os";
 import type { AppId } from "./types";
+import { WIN98_NAMES } from "./win98/names";
 
 type Result = {
   title: string;
@@ -43,9 +45,12 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
   const [active, setActive] = useState(0);
   const listId = useId();
   const focusField = useCallback((field: HTMLInputElement | null) => { field?.focus(); }, []);
+  const win98 = useOs() === "win98";
+  // Apps go by their Windows names in Windows mode (the résumé stays a file name).
+  const titleOf = (result: Result) => (win98 && result.kind === "App" && result.app !== "preview" && WIN98_NAMES[result.app]) || result.title;
   const search = query.trim().toLowerCase();
   const results = (search
-    ? RESULTS.filter((result) => `${result.title} ${result.keywords ?? ""}`.toLowerCase().includes(search))
+    ? RESULTS.filter((result) => `${titleOf(result)} ${result.title} ${result.keywords ?? ""}`.toLowerCase().includes(search))
     : RESULTS.filter((result) => result.kind === "App")).slice(0, 7);
 
   const open = (result: Result) => {
@@ -54,7 +59,7 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="fixed top-18 left-1/2 w-[min(520px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-white/70 bg-[#edf2fa]/95 text-[#233149] shadow-[0_22px_64px_rgba(5,13,25,.44)] backdrop-blur-2xl animate-menu-in">
+    <div className="desktop-search fixed top-18 left-1/2 w-[min(520px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-white/70 bg-[#edf2fa]/95 text-[#233149] shadow-[0_22px_64px_rgba(5,13,25,.44)] backdrop-blur-2xl animate-menu-in">
       <label className="flex items-center gap-3 px-4 py-3">
         <Search aria-hidden="true" className="size-5 text-[#536886]" />
         <input
@@ -101,7 +106,7 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
               {result.kind === "Project"
                 ? <span className="block h-4 w-[17px] shrink-0"><FolderIcon color={result.color} /></span>
                 : <Icon aria-hidden="true" className="size-4" />}
-              <span className="min-w-0 flex-1 truncate">{result.title}</span>
+              <span className="min-w-0 flex-1 truncate">{titleOf(result)}</span>
               <span className="text-[11px] opacity-80">{result.kind}</span>
             </button>
           );
