@@ -9,10 +9,10 @@ import { ToolButton, Toolbar } from "./ui";
 
 // Put your résumé at public/resume.pdf and set this to "/resume.pdf" to enable the download button.
 const RESUME_PDF: string | null = null;
-const PAGE_WIDTH = 612;
-const PAGE_HEIGHT = 792;
-const MIN_ZOOM = 0.3;
-const MAX_ZOOM = 2;
+export const PAGE_WIDTH = 612;
+export const PAGE_HEIGHT = 792;
+export const MIN_ZOOM = 0.3;
+export const MAX_ZOOM = 2;
 
 export function Preview() {
   const { isMobile } = useDesktop();
@@ -98,7 +98,7 @@ export function Preview() {
   );
 }
 
-function ResumePage() {
+export function ResumePage() {
   return (
     <article className="h-[792px] w-[612px] select-text bg-white px-14 py-12 text-[#1d1d1f]">
       <header className="border-b border-black/15 pb-4">

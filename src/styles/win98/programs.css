@@ -71,3 +71,584 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 14px;
 }
+
+/* --- Explorer and Recycle Bin -------------------------------------------- */
+.w98-app .explorer-tree {
+  width: 172px;
+  flex: none;
+  overflow: auto;
+  padding: 2px;
+}
+
+.w98-app .explorer-tree-title {
+  margin-bottom: 2px;
+  padding: 3px 5px;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .explorer-tree button {
+  display: flex;
+  width: 100%;
+  min-height: 18px;
+  align-items: center;
+  gap: 3px;
+  padding-right: 4px;
+  color: #000000;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.w98-app .explorer-tree button > span:last-child {
+  padding: 1px 2px;
+}
+
+.w98-app .explorer-tree button[aria-current="true"] > span:last-child {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .explorer-tree button:enabled:hover > span:last-child {
+  text-decoration: underline;
+}
+
+.w98-app .explorer-tree-box {
+  display: grid;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  place-items: center;
+  background: #ffffff;
+  border: 1px solid var(--button-shadow);
+  font-size: 9px;
+  line-height: 1;
+}
+
+/* The web view panel: white, with the soft blue cloud wash Windows 98 used. */
+.w98-app .explorer-web {
+  width: 168px;
+  flex: none;
+  overflow: auto;
+  padding: 12px 10px;
+  background: #ffffff radial-gradient(ellipse 120% 90px at 0 0, #a8c8f0 0%, #d8e8fa 45%, #ffffff 100%) no-repeat;
+  border-right: 1px solid var(--surface);
+  line-height: 1.35;
+  user-select: text;
+}
+
+.w98-app .explorer-web h2 {
+  margin-top: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-app .explorer-web-rule {
+  height: 2px;
+  margin: 6px 0 10px;
+  background: linear-gradient(90deg, #f0a030, #d04040 35%, #4060c0 70%, #40a060);
+}
+
+.w98-app .explorer-web p {
+  margin-bottom: 9px;
+}
+
+.w98-app .explorer-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 20px);
+  justify-content: start;
+  gap: 0 18px;
+  height: 100%;
+  padding: 4px;
+}
+
+.w98-app .explorer-list .win-icon {
+  flex-direction: row;
+  gap: 3px;
+  padding: 0;
+  text-align: left;
+}
+
+.w98-app .explorer-list .win-icon > .win-icon-art {
+  width: 16px;
+  height: 16px;
+}
+
+.w98-app .explorer-list .win-icon > span:last-child {
+  max-width: none;
+  white-space: nowrap;
+}
+
+.w98-app .explorer-page {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  background: #ffffff;
+  user-select: text;
+}
+
+.w98-app .explorer-page header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  background: linear-gradient(90deg, #a8c8f0, #e4eefb 55%, #ffffff);
+  border-bottom: 2px solid;
+  border-image: linear-gradient(90deg, #f0a030, #d04040 35%, #4060c0 70%, #40a060) 1;
+}
+
+.w98-app .explorer-page h2 {
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-app .explorer-page-body {
+  max-width: 560px;
+  padding: 16px 18px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-app .explorer-page-body > * + * {
+  margin-top: 12px;
+}
+
+.w98-app .explorer-page-body th {
+  padding: 2px 14px 2px 0;
+  color: #404040;
+  font-weight: bold;
+  text-align: left;
+  vertical-align: top;
+}
+
+.w98-app .explorer-page-body .win-button {
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+.w98-app .explorer-props {
+  display: grid;
+  gap: 10px;
+}
+
+.w98-app .explorer-props dl {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 7px 6px;
+}
+
+/* --- Outlook Express ------------------------------------------------------ */
+.w98-app .oe-folders {
+  width: 150px;
+  flex: none;
+  overflow: auto;
+}
+
+.w98-app .oe-folders-title {
+  margin-bottom: 2px;
+  padding: 3px 5px;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .oe-folder {
+  display: flex;
+  width: 100%;
+  min-height: 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  color: #000000;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.w98-app .oe-folder[aria-current="true"] > span {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  padding: 1px 2px;
+}
+
+.w98-app .oe-folder-tabs {
+  flex: none;
+  gap: 4px;
+}
+
+.w98-app .oe-folder-tabs button {
+  min-height: 22px;
+  flex: 1;
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+}
+
+.w98-app .oe-folder-tabs button[aria-selected="true"] {
+  font-weight: bold;
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .oe-preview-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  padding: 5px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--button-shadow);
+}
+
+.w98-app .oe-preview-body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 10px 12px;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-app .oe-preview-body > p + p {
+  margin-top: 10px;
+}
+
+.w98-app .oe-preview-body .win-button {
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+.w98-app .oe-headers {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 7px 8px;
+}
+
+.w98-app .oe-header-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.w98-app .oe-recipient {
+  overflow: hidden;
+  min-height: 21px;
+  padding: 4px 5px 3px;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-app .oe-headers input {
+  min-width: 0;
+  padding: 2px 5px;
+}
+
+.w98-app .oe-body {
+  min-width: 0;
+  flex: 1;
+  resize: none;
+  padding: 6px 8px;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  user-select: text;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Document Viewer ------------------------------------------------------ */
+.w98-app .docviewer-zoom {
+  height: 21px;
+  margin: 0 3px;
+  padding: 0 2px;
+}
+
+.w98-app .docviewer-thumbs {
+  width: 96px;
+  flex: none;
+  overflow: auto;
+  padding: 8px 6px;
+  background: var(--button-shadow);
+}
+
+.w98-app .docviewer-thumbs button {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 3px;
+  color: #ffffff;
+}
+
+.w98-app .docviewer-thumb {
+  display: block;
+  overflow: hidden;
+  width: 70px;
+  height: 91px;
+  background: #ffffff;
+  outline: 2px solid var(--dialog-blue);
+}
+
+.w98-app .docviewer-thumb > span {
+  display: block;
+  transform: scale(0.115);
+  transform-origin: top left;
+}
+
+.w98-app .docviewer-canvas {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  background: var(--button-shadow);
+}
+
+.w98-app .docviewer-page {
+  overflow: hidden;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #000000;
+  box-shadow: 3px 3px 0 #404040;
+}
+
+/* --- My Pictures ---------------------------------------------------------- */
+.w98-app .pictures-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 108px);
+  align-content: start;
+  gap: 8px 4px;
+  padding: 8px;
+}
+
+.w98-app .pictures-tile {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+}
+
+.w98-app .pictures-thumb {
+  display: grid;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+  padding: 3px;
+  background: #ffffff;
+  border: 1px solid var(--surface);
+}
+
+.w98-app .pictures-thumb img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+.w98-app .pictures-tile > span:last-child {
+  max-width: 104px;
+  padding: 1px 3px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.w98-app .pictures-tile[aria-pressed="true"] .pictures-thumb {
+  border: 3px solid var(--dialog-blue);
+  padding: 1px;
+}
+
+.w98-app .pictures-tile[aria-pressed="true"] > span:last-child {
+  color: #ffffff;
+  background: var(--dialog-blue);
+}
+
+.w98-app .pictures-tile:focus-visible {
+  outline: 1px dotted #000000;
+}
+
+.w98-app .pictures-preview {
+  display: grid;
+  height: 120px;
+  place-items: center;
+  margin-bottom: 8px;
+  padding: 3px;
+  background: #ffffff;
+  border: 1px solid var(--button-shadow);
+}
+
+.w98-app .pictures-preview img {
+  width: 100%;
+  height: 112px;
+  object-fit: contain;
+}
+
+.w98-app .pictures-viewer {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  background: var(--button-shadow);
+  outline: none;
+}
+
+.w98-app .pictures-viewer img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  object-fit: contain;
+}
+
+/* Zoomed: the picture at its real size, scrolled inside the frame. */
+.w98-app .pictures-viewer[data-zoomed="true"] img {
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: none;
+  margin: 8px;
+}
+
+/* --- MS-DOS Prompt -------------------------------------------------------- */
+.w98-app .dos-font {
+  height: 21px;
+  padding: 0 2px;
+  color: #000000;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+}
+
+.w98-app .dos-screen {
+  padding: 4px 6px;
+  color: #c0c0c0;
+  background: #000000;
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: inherit;
+  line-height: 1.25;
+  cursor: text;
+}
+
+.w98-app .dos-screen :is(span, a, input, div) {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.w98-app .dos-screen input {
+  caret-color: #c0c0c0;
+  caret-shape: underscore;
+}
+
+/* --- A plain 1990s web page (LinkedIn preview) ---------------------------- */
+.w98-app .webpage {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 0 0 14px;
+  background: #ffffff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 1.35;
+  user-select: text;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-app .webpage > * {
+  margin: 10px 14px 0;
+}
+
+.w98-app .webpage h1 {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.w98-app .webpage hr {
+  border: 0;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-face);
+}
+
+.w98-app .webpage :is(a, button) {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.w98-app .webpage-linkedin {
+  margin: 0;
+  padding: 8px 14px;
+  color: #ffffff;
+  background: #0a66c2;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* --- About Windows -------------------------------------------------------- */
+.w98-app .winver {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  padding: 10px;
+}
+
+.w98-app .winver-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #ffffff;
+  box-shadow: var(--border-field);
+  font-family: Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w98-app .winver-banner > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  line-height: 1;
+}
+
+.w98-app .winver-banner span {
+  flex-basis: 100%;
+  font-size: 11px;
+}
+
+.w98-app .winver-banner b {
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.w98-app .winver-banner i {
+  font-size: 26px;
+  font-style: normal;
+  font-weight: 300;
+}
+
+.w98-app .winver-text {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 8px;
+  line-height: 1.4;
+}

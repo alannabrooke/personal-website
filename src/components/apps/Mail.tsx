@@ -6,59 +6,21 @@ import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { profile } from "@/data/content";
 import { cx } from "@/lib/cx";
+import { useMailDrafts } from "./mailDrafts";
 import { ToolButton, Toolbar } from "./ui";
-
-type Draft = { id: string; subject: string; body: string };
-const DRAFT_KEY = "portfolio.mail-drafts.v1";
-let inMemoryDrafts: Draft[] = [];
-let memoryOnly = false;
-
-function readDrafts(): Draft[] {
-  if (memoryOnly) return inMemoryDrafts;
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "[]");
-    return Array.isArray(value) ? value.filter((draft): draft is Draft =>
-      draft && typeof draft.id === "string" && typeof draft.subject === "string" && typeof draft.body === "string",
-    ) : [];
-  } catch {
-    return inMemoryDrafts;
-  }
-}
 
 export function MailApp() {
   const { isMobile } = useDesktop();
-  const [drafts, setDrafts] = useState(readDrafts);
-  const [activeId, setActiveId] = useState(() => drafts[0]?.id ?? crypto.randomUUID());
+  const { drafts, current, activeId, setActiveId, compose: newDraft, updateDraft, send } = useMailDrafts();
   const [showDrafts, setShowDrafts] = useState(false);
-  const current = drafts.find((draft) => draft.id === activeId) ?? { id: activeId, subject: "", body: "" };
 
   const compose = () => {
-    setActiveId(crypto.randomUUID());
+    newDraft();
     if (isMobile) setShowDrafts(false);
   };
   useWindowCommands("mail", (command) => {
     if (command === "new-message") compose();
   });
-
-  const updateDraft = (changes: Partial<Pick<Draft, "subject" | "body">>) => {
-    const stored = readDrafts();
-    const edited = { ...(stored.find((draft) => draft.id === activeId) ?? current), ...changes };
-    const remaining = stored.filter((draft) => draft.id !== activeId);
-    const next = edited.subject || edited.body ? [edited, ...remaining] : remaining;
-    inMemoryDrafts = next;
-    setDrafts(next);
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(next));
-      memoryOnly = false;
-    } catch {
-      memoryOnly = true;
-    }
-  };
-
-  const send = () => {
-    const params = new URLSearchParams({ subject: current.subject || "Hello!", body: current.body });
-    window.location.href = `mailto:${profile.email}?${params.toString().replace(/\+/g, "%20")}`;
-  };
 
   return (
     <form className="flex h-full flex-col bg-white" onSubmit={(e) => { e.preventDefault(); send(); }}>

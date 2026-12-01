@@ -1,61 +1,24 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, FolderOpen, Heart, Images, LayoutGrid, Plus, Search } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useState } from "react";
 import type { AppProps } from "@/components/desktop/apps";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
-import { portfolioPhotos } from "@/data/content";
-import { useLibraryStorage } from "./library/storage";
+import { usePhotoLibrary, type Photo } from "./photoLibrary";
 import { Empty, field, SourceHeading, SourceItem, SourceRail } from "./library/ui";
 import { ToolButton, Toolbar } from "./ui";
 
-type Photo = { id: string; title: string; src: string; alt?: string };
-type LibraryImage = { id: string; title: string; file: File; addedAt: number };
-const noFavorites: string[] = [];
 const views = [
   { id: "library", title: "Library", Icon: Images },
   { id: "favorites", title: "Favorites", Icon: Heart },
   { id: "imports", title: "Imports", Icon: FolderOpen },
 ] as const;
 
-function openLibrary() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("portfolio-photos", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("photos", { keyPath: "id" });
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function withPhotoStore<T>(
-  mode: IDBTransactionMode,
-  operation: (store: IDBObjectStore) => IDBRequest<T> | void,
-) {
-  const db = await openLibrary();
-  try {
-    return await new Promise<T | undefined>((resolve, reject) => {
-      const transaction = db.transaction("photos", mode);
-      const request = operation(transaction.objectStore("photos"));
-      transaction.oncomplete = () => resolve(request?.result);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
 export function Photos({ payload }: AppProps) {
-  const [imports, setImports] = useState<Photo[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(payload ?? null);
-  const [importing, setImporting] = useState(false);
-  const [importError, setImportError] = useState("");
-  const [favourites, setFavourites] = useLibraryStorage("photo-favourites", noFavorites);
+  const { gallery, imports, importing, importError, favourites, toggleFavourite, fileInput, importPhotos, showFilePicker } = usePhotoLibrary(() => setSelectedId(null));
   const [view, setView] = useState<(typeof views)[number]["id"]>("library");
   const [query, setQuery] = useState("");
-  const fileInput = useRef<HTMLInputElement>(null);
-  const urls = useRef(new Map<string, string>());
-  const mounted = useRef(false);
-  const gallery: Photo[] = [...portfolioPhotos, ...imports];
   const source = view === "imports" ? imports : view === "favorites" ? gallery.filter((photo) => favourites.includes(photo.id)) : gallery;
   const results = source.filter((photo) => photo.title.toLowerCase().includes(query.trim().toLowerCase()));
   const selected = gallery.find((photo) => photo.id === selectedId);
@@ -65,70 +28,6 @@ export function Photos({ payload }: AppProps) {
     element?.focus();
   }, []);
 
-  const addToGallery = useCallback((saved: LibraryImage[]) => {
-    const added = saved.map(({ id, title, file }) => {
-      let src = urls.current.get(id);
-      if (!src) {
-        src = URL.createObjectURL(file);
-        urls.current.set(id, src);
-      }
-      return { id, title, src };
-    });
-    setImports((current) => [...new Map([...current, ...added].map((photo) => [photo.id, photo])).values()]);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    mounted.current = true;
-    const urlsToRelease = urls.current;
-    void withPhotoStore<LibraryImage[]>("readonly", (store) => store.getAll()).then((saved) => {
-      if (active && saved?.length) addToGallery(saved.toSorted((a, b) => a.addedAt - b.addedAt));
-    }).catch(() => {});
-    return () => {
-      active = false;
-      mounted.current = false;
-      urlsToRelease.forEach((url) => URL.revokeObjectURL(url));
-      urlsToRelease.clear();
-    };
-  }, [addToGallery]);
-
-  const importPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.currentTarget.files ?? []);
-    event.currentTarget.value = "";
-    if (!files.length) return;
-    if (files.some((file) => !file.type.startsWith("image/"))) {
-      setImportError("Choose image files to add to Photos.");
-      return;
-    }
-
-    setImporting(true);
-    setImportError("");
-    const addedAt = Date.now();
-    const images = files.map((file, i): LibraryImage => ({
-      id: crypto.randomUUID(),
-      title: file.name.replace(/\.[^.]+$/, "") || file.name,
-      addedAt: addedAt + i,
-      file,
-    }));
-
-    try {
-      await withPhotoStore("readwrite", (store) => {
-        for (const image of images) store.add(image);
-      });
-      if (mounted.current) {
-        addToGallery(images);
-        setSelectedId(null);
-      }
-    } catch {
-      if (mounted.current) setImportError("Photos could not save these files in this browser.");
-    } finally {
-      if (mounted.current) setImporting(false);
-    }
-  };
-
-  const showFilePicker = () => {
-    if (!importing) fileInput.current?.click();
-  };
   const move = (delta: number) => {
     const next = pages[index + delta];
     if (index >= 0 && next) setSelectedId(next.id);
@@ -160,7 +59,7 @@ export function Photos({ payload }: AppProps) {
           <div className="flex">
             <ToolButton label="Previous Photo" disabled={index <= 0} onClick={() => move(-1)}><ChevronLeft className="size-4" /></ToolButton>
             <ToolButton label="Next Photo" disabled={index === pages.length - 1} onClick={() => move(1)}><ChevronRight className="size-4" /></ToolButton>
-            <ToolButton label="Favorite" pressed={favourites.includes(selected.id)} onClick={() => setFavourites((ids) => ids.includes(selected.id) ? ids.filter((id) => id !== selected.id) : [...ids, selected.id])}>
+            <ToolButton label="Favorite" pressed={favourites.includes(selected.id)} onClick={() => toggleFavourite(selected.id)}>
               <Heart className={favourites.includes(selected.id) ? "size-4 fill-[#e25975] text-[#e25975]" : "size-4"} />
             </ToolButton>
           </div>
