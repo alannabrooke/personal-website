@@ -30,10 +30,9 @@ function appName(id: AppId) {
 /** Columns and rows that fit the screen, like the real grid at each size. */
 function useGridSize(isMobile: boolean, win98: boolean) {
   const { w, h } = useViewport();
-  // The Windows phone turns pages sideways: as many rows as fit between the search box and the page dots.
-  // Keep in step with the paged rules in phone.css.
-  if (isMobile && win98) return { cols: 4, rows: Math.max(1, Math.floor((h - 190) / 115)) };
-  if (isMobile) return { cols: 4, rows: Infinity };
+  // Phones turn pages sideways: as many rows as fit between the search box and the page dots.
+  // Keep in step with the phone rules in desktop-apps.css. The Windows taskbar is taller than the Mac home bar.
+  if (isMobile) return { cols: 4, rows: Math.max(1, Math.floor((h - (win98 ? 190 : 160)) / 115)) };
   // The Windows 98 folder window is one scrolling list.
   if (win98) return { cols: w >= 700 ? 6 : 4, rows: Infinity };
   const cols = w >= 1180 ? 7 : w >= 900 ? 6 : 5;
@@ -52,10 +51,10 @@ export function Launchpad() {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
   const win98 = useOs() === "win98";
-  /** One scrolling page (the Mac phone and the Windows 98 folder) instead of swipeable pages. */
-  const single = isMobile !== win98;
   /** The folder window frame, on the Windows desktop only. */
   const windowed = win98 && !isMobile;
+  /** One scrolling page (the Windows 98 folder) instead of swipeable pages. */
+  const single = windowed;
   const { cols, rows } = useGridSize(isMobile, win98);
   const label = (id: AppId) => (win98 && WIN98_NAMES[id]) || appName(id);
 

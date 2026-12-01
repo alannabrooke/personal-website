@@ -253,7 +253,7 @@
   font-size: 16px;
 }
 
-/* Programs on the phone: pages that swipe sideways, between the title bar and the taskbar. */
+/* Programs on the phone sits between the title bar and the taskbar. */
 [data-mobile="true"][data-os="win98"] .launchpad {
   /* Under the title bar and taskbar, which stay in reach. */
   z-index: 9999;
@@ -261,36 +261,8 @@
   background: #008080;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  /* Sideways drags turn the page (Launchpad.tsx) instead of scrolling. */
-  touch-action: none;
-}
-
-[data-mobile="true"][data-os="win98"] .launchpad-viewport {
-  overflow: hidden;
-}
-
-[data-mobile="true"][data-os="win98"] .launchpad-track {
-  display: flex;
-  height: 100%;
-}
-
-/* Launchpad.tsx works out the rows per page from these sizes. */
-[data-mobile="true"][data-os="win98"] .launchpad-page {
-  padding: 22px 12px 0;
-}
-
-[data-mobile="true"][data-os="win98"] .launchpad-dots {
-  height: 32px;
-  margin-bottom: calc(var(--phone-bottom-height) + 6px);
-}
-
-[data-mobile="true"][data-os="win98"] .launchpad-dots button {
-  width: 24px;
-  height: 24px;
 }
 
 [data-mobile="true"][data-os="win98"] .launchpad-dots button::before {
-  width: 8px;
-  height: 8px;
   border-radius: 0;
 }
