@@ -13,7 +13,7 @@ import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { githubLink, linkedinLink, profile } from "@/data/content";
 import {
   addressPage, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, frameSandbox, homePage, isInternal,
-  mapLayers, pageAddress, pageName, placeLatitude, placeLongitude, placeName, placePayload, placeRegion, price, projectPage, projects, quoteOf,
+  linkedPage, mapLayers, pageAddress, pageName, placeLatitude, placeLongitude, placeName, placePayload, placeRegion, price, projectPage, projectSite, projects, quoteOf,
   seriesDate, signed, skyOf, stockRanges, stockSeries, timeText, useAtlas, useBrowser, useBrowserShelf, usePlaceSearch, useTodayKey, useWatchlist,
   useFrameCheck, useWeather, useWikipedia, uvText, windText, youtubeId,
   type FrameState, type Page, type Place, type PlaceSearch, type Quote, type StockRange, type WikiState,
@@ -107,6 +107,7 @@ function ProjectDoc({ id, nav }: { id: string; nav: Nav }) {
   const project = projects[index];
   if (!project) return <div className="ie-doc"><h1>Page not found</h1><p><PageLink to={homePage} nav={nav}>Back to the home page</PageLink></p></div>;
   const previous = projects[index - 1], next = projects[index + 1];
+  const site = projectSite(project);
   return (
     <div className="ie-doc">
       <p className="ie-small"><PageLink to={homePage} nav={nav}>Alanna&apos;s Home Page</PageLink> &gt; My Projects &gt; {project.name}</p>
@@ -117,11 +118,12 @@ function ProjectDoc({ id, nav }: { id: string; nav: Nav }) {
           <tr><th scope="row">Role</th><td>{project.role}</td></tr>
           <tr><th scope="row">Year</th><td>{project.year}</td></tr>
           <tr><th scope="row">Made with</th><td>{project.tags.join(", ")}</td></tr>
-          <tr><th scope="row">Web site</th><td>{project.href ? <PageLink to={addressPage(project.href)} nav={nav}>{project.href}</PageLink> : "Not on the Web yet"}</td></tr>
+          <tr><th scope="row">Web site</th><td>{site ? <PageLink to={site} nav={nav}>{project.href}</PageLink> : project.href ? <OutLink href={project.href} nav={nav}>{project.href}</OutLink> : "Not on the Web yet"}</td></tr>
         </tbody>
       </table>
       <p>{project.description}</p>
-      {project.href && <p><b><PageLink to={addressPage(project.href)} nav={nav}>Visit the {project.name} Web site</PageLink></b> (or <OutLink href={project.href} nav={nav}>open it in a new window</OutLink>)</p>}
+      {site ? <p><b><PageLink to={site} nav={nav}>Visit the {project.name} Web site</PageLink></b> (or <OutLink href={project.href ?? ""} nav={nav}>open it in a new window</OutLink>)</p>
+        : project.href && <p><b><OutLink href={project.href} nav={nav}>Open the {project.name} Web site</OutLink></b> (in a new window)</p>}
       <hr />
       <p className="ie-pager">
         [ {previous ? <PageLink to={projectPage(previous)} nav={nav}>&lt;&lt; {previous.name}</PageLink> : <span>&lt;&lt; Previous</span>}
@@ -246,7 +248,7 @@ type ExplorerBar = "search" | "favorites" | "history";
 
 export function InternetExplorer({ payload }: { payload?: string }) {
   const { openApp } = useDesktop();
-  const browser = useBrowser(payload ? addressPage(payload) : undefined);
+  const browser = useBrowser(linkedPage(payload));
   const shelf = useBrowserShelf();
   const visits = useVisitCount();
   const [prefs, setPrefs] = useLibraryStorage("internet-explorer", iePrefs);

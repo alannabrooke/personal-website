@@ -10,7 +10,7 @@ import { useDesktop } from "@/components/desktop/DesktopContext";
 import { cx } from "@/lib/cx";
 import {
   addressPage, allSymbols, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, findProject, frameSandbox, homePage,
-  homePlace, mapLayers, pageAddress, pageName, placeCoordinates, placePayload, placeRegion, price, projectPage, projects, quoteOf, readingList,
+  homePlace, linkedPage, mapLayers, pageAddress, pageName, placeCoordinates, placePayload, placeRegion, price, projectPage, projectSite, projects, quoteOf, readingList,
   seriesDate, signed, skyOf, stockRanges, stockSeries, timeText, useAtlas, useBrowser, useBrowserShelf, useFrameCheck, usePlaceSearch, useTodayKey,
   useWatchlist, useWeather, useWikipedia, uvText, windText, youtubeId,
   type ForecastEntry, type FrameState, type MapLayer, type Page, type Place, type Quote, type Sky, type StockRange, type WikiState,
@@ -125,6 +125,7 @@ function ProjectPage({ id, open }: { id: string; open: Open }) {
   const project = projects[index];
   if (!project) return <div className="sf-doc"><p className="sf-note">This project page does not exist.</p></div>;
   const previous = projects[index - 1], next = projects[index + 1];
+  const site = projectSite(project);
   return (
     <article className="sf-doc">
       <header className="sf-hero" style={{ "--tint": project.color } as CSSProperties}>
@@ -138,8 +139,8 @@ function ProjectPage({ id, open }: { id: string; open: Open }) {
       </ul>
       {project.href && (
         <p className="sf-actions">
-          <button type="button" className="sf-cta" onClick={(event) => open(addressPage(project.href ?? ""), event)}>Visit Website <ChevronRight aria-hidden="true" /></button>
-          <a className="sf-link" href={project.href} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+          {site && <button type="button" className="sf-cta" onClick={(event) => open(site, event)}>Visit Website <ChevronRight aria-hidden="true" /></button>}
+          <a className={site ? "sf-link" : "sf-cta"} href={project.href} target="_blank" rel="noopener noreferrer">{site ? "Open in a new tab" : <>Open Website <ArrowUpRight aria-hidden="true" /></>}</a>
         </p>
       )}
       <nav className="sf-pager" aria-label="More projects">
@@ -250,7 +251,7 @@ function SafariSidebar({ shelf, page, open }: { shelf: Shelf; page: Page; open: 
 
 export function SafariApp({ payload }: { payload?: string }) {
   const { isMobile } = useDesktop();
-  const browser = useBrowser(payload ? addressPage(payload) : undefined);
+  const browser = useBrowser(linkedPage(payload));
   const shelf = useBrowserShelf();
   const [input, setInput] = useState<string | null>(null);
   const [sidebar, setSidebar] = useState(false);

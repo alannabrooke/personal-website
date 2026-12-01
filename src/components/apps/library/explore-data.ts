@@ -116,6 +116,27 @@ export function youtubeId(address: string) {
 
 export const canFrame = (address: string) => framableHosts.includes(new URL(address).hostname);
 
+/** The website a project links to, as a page the browser can open. Links that are not web addresses stay ordinary links. */
+export const projectSite = (project: Project): Page | null => project.href && /^https?:\/\//i.test(project.href) ? addressPage(project.href) : null;
+
+/**
+ * The page to start on when the browser is opened from outside it: a link to the
+ * portfolio (/?open=safari&doc=...) or another app. Outside websites only open
+ * this way when they are Alanna's own (project sites and `framableHosts`), so a
+ * link to the portfolio cannot make it show someone else's website.
+ */
+export function linkedPage(payload?: string): Page | undefined {
+  if (!payload) return undefined;
+  const page = addressPage(payload);
+  if (page.kind !== "web") return page;
+  const host = new URL(page.url).hostname;
+  const own = canFrame(page.url) || projects.some((project) => {
+    const site = projectSite(project);
+    return site?.kind === "web" && new URL(site.url).hostname === host;
+  });
+  return own ? page : undefined;
+}
+
 /**
  * What the browser does with a web address: "frame" shows the site in the window,
  * "blocked" offers a new tab because the site refused or could not be reached.

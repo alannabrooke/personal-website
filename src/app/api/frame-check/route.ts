@@ -18,7 +18,8 @@ for (const [network, prefix] of [
   ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
   ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 3],
 ] as const) internal.addSubnet(network, prefix, "ipv4");
-for (const [network, prefix] of [["::", 127], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8], ["64:ff9b::", 96]] as const) internal.addSubnet(network, prefix, "ipv6");
+// The first, 2001:: and 2002:: ranges are IPv6 forms that carry an IPv4 address inside them.
+for (const [network, prefix] of [["::", 96], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8], ["64:ff9b::", 96], ["2001::", 32], ["2002::", 16]] as const) internal.addSubnet(network, prefix, "ipv6");
 
 function isInternal(address: string) {
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
@@ -41,17 +42,33 @@ async function isPublic(url: URL) {
   }
 }
 
-/** Whether the response headers let a page on `origin` show this one in a frame. */
-function allowsFraming(headers: Headers, origin: URL) {
-  if (headers.has("x-frame-options")) return false;
+/** Whether one `frame-ancestors` source, such as `https://*.example.com`, covers a page on `origin`. */
+function sourceCovers(source: string, origin: URL, target: URL) {
+  if (source === "*") return true;
+  if (source === "'self'") return target.origin === origin.origin;
+  if (/^[a-z][a-z0-9+.-]*:$/.test(source)) return source === origin.protocol;
+  const parts = /^(?:([a-z][a-z0-9+.-]*):\/\/)?(\*\.)?([^:/']+)(?::(\d+|\*))?(?:\/.*)?$/.exec(source);
+  if (!parts) return false;
+  const [, scheme, wildcard, host, port] = parts;
+  if (scheme && `${scheme}:` !== origin.protocol) return false;
+  if (port !== "*" && (port ?? "") !== origin.port && !(port === (origin.protocol === "https:" ? "443" : "80") && !origin.port)) return false;
+  return wildcard ? origin.hostname.endsWith(`.${host}`) : host === "*" || host === origin.hostname;
+}
+
+/** Whether the response headers let a page on `origin` show the page at `target` in a frame. */
+function allowsFraming(headers: Headers, origin: URL, target: URL) {
+  let ruled = false;
   // Several policies can arrive joined by commas, and every one of them has to agree.
   for (const policy of (headers.get("content-security-policy") ?? "").split(",")) {
-    const directive = policy.split(";").map((part) => part.trim().split(/\s+/)).find((words) => words[0].toLowerCase() === "frame-ancestors");
+    const directive = policy.split(";").map((part) => part.trim().toLowerCase().split(/\s+/)).find((words) => words[0] === "frame-ancestors");
     if (!directive) continue;
-    const sources = directive.slice(1).map((source) => source.toLowerCase());
-    if (!sources.some((source) => source === "*" || source === `${origin.protocol}` || source === origin.origin || source === origin.host)) return false;
+    ruled = true;
+    if (!directive.slice(1).some((source) => sourceCovers(source, origin, target))) return false;
   }
-  return true;
+  // Browsers ignore X-Frame-Options when frame-ancestors is sent, and ignore values other than these two.
+  if (ruled) return true;
+  const options = (headers.get("x-frame-options") ?? "").toLowerCase().split(",").map((value) => value.trim());
+  return !options.some((value) => value === "deny" || (value === "sameorigin" && target.origin !== origin.origin));
 }
 
 type Verdict = { frame: true; src: string } | { frame: false; reason: "refused" | "unreachable" | "invalid" };
@@ -73,7 +90,7 @@ async function check(address: string, origin: URL): Promise<Verdict> {
         signal,
         headers: { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; frame-check)" },
       });
-      void response.body?.cancel();
+      void response.body?.cancel().catch(() => {});
       const next = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
       if (next) {
         url = new URL(next, url);
@@ -81,7 +98,7 @@ async function check(address: string, origin: URL): Promise<Verdict> {
       }
       // A secure page cannot show an insecure one, so the page has to end up on https.
       if (url.protocol !== "https:") return { frame: false, reason: "refused" };
-      return allowsFraming(response.headers, origin) ? { frame: true, src: url.href } : { frame: false, reason: "refused" };
+      return allowsFraming(response.headers, origin, url) ? { frame: true, src: url.href } : { frame: false, reason: "refused" };
     }
   } catch {
     // Timed out, refused the connection, or sent a bad redirect.
@@ -90,6 +107,10 @@ async function check(address: string, origin: URL): Promise<Verdict> {
 }
 
 export async function GET(request: Request) {
+  // Only the site's own pages may ask. Browsers label every request, so another
+  // website cannot use its visitors to make this server fetch addresses.
+  const from = request.headers.get("sec-fetch-site");
+  if (from && from !== "same-origin") return Response.json({ frame: false, reason: "invalid" } satisfies Verdict, { status: 403 });
   const here = new URL(request.url);
   const address = here.searchParams.get("url") ?? "";
   if (!address || address.length > 2048) return Response.json({ frame: false, reason: "invalid" } satisfies Verdict, { status: 400 });
