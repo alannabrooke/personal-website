@@ -8,7 +8,8 @@ import { APPS } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { DesktopSearch } from "./DesktopSearch";
 import { useNowSeconds } from "./hooks";
-import { useSwitchOs } from "./os";
+import { useOs, useSwitchOs } from "./os";
+import { WIN98_NAMES } from "./win98/names";
 import { WindowsFlag } from "./win98/WindowsFlag";
 import { MENU_BAR_H, type AppId } from "./types";
 import { sendWindowCommand, type WindowCommand } from "./windowCommands";
@@ -27,10 +28,11 @@ export function MenuBar() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const barRef = useRef<HTMLElement>(null);
   const switchOs = useSwitchOs();
+  const win98 = useOs() === "win98";
 
   const focused = state.focused;
   const app = focused ?? "finder";
-  const appName = APPS[app].name;
+  const appName = (win98 && WIN98_NAMES[app === "trash" ? "finder" : app]) || APPS[app].name;
   const command = (value: WindowCommand) => () => sendWindowCommand(app, value);
 
   useEffect(() => {
@@ -67,7 +69,7 @@ export function MenuBar() {
     ...(app === "notes" ? [{ label: "New Note", action: command("new-note") }] : []),
     ...(app === "mail" ? [{ label: "New Message", action: command("new-message") }] : []),
     ...(app === "photos" ? [{ label: "Import Photos…", action: command("import-photos") }] : []),
-    ...(appName === "Finder" ? [{ label: "Open Projects", action: () => openApp("finder", "projects") }] : []),
+    ...(APPS[app].name === "Finder" ? [{ label: "Open Projects", action: () => openApp("finder", "projects") }] : []),
     ...(app === "preview" ? [{ label: "Open Résumé", action: () => openApp("preview", "resume") }] : []),
     { label: "Close Window", disabled: !focused, action: () => focused && closeApp(focused) },
   ];
@@ -94,7 +96,7 @@ export function MenuBar() {
     {
       id: "logo",
       mobile: true,
-      label: <Sparkle aria-hidden="true" className="size-[15px] fill-current" />,
+      label: win98 ? <WindowsFlag className="size-[14px]" /> : <Sparkle aria-hidden="true" className="size-[15px] fill-current" />,
       items: [
         { label: "About This Site", action: () => openApp("about") },
         { label: "Apps", action: () => openApp("launchpad") },
@@ -135,7 +137,7 @@ export function MenuBar() {
       label: "View",
       items: [...viewActions, ...(viewActions.length ? [SEP] : []), { label: "Toggle Full Screen", action: enterFullScreen }],
     },
-    ...(appName === "Finder" ? [{
+    ...(APPS[app].name === "Finder" ? [{
       id: "go",
       label: "Go",
       items: [
@@ -188,7 +190,10 @@ export function MenuBar() {
     <header
       ref={barRef}
       style={{ height: MENU_BAR_H }}
-      className="fixed inset-x-0 top-0 z-[10000] flex items-center justify-between bg-black/20 px-2 text-[13px] text-white shadow-[0_0.5px_0_rgba(0,0,0,0.15)] backdrop-blur-2xl [text-shadow:0_0_6px_rgba(0,0,0,0.25)]"
+      className={cx(
+        "fixed inset-x-0 top-0 z-[10000] flex items-center justify-between px-2 text-[13px]",
+        win98 ? "win-menubar" : "bg-black/20 text-white shadow-[0_0.5px_0_rgba(0,0,0,0.15)] backdrop-blur-2xl [text-shadow:0_0_6px_rgba(0,0,0,0.25)]",
+      )}
     >
       <nav aria-label="Desktop menu bar" className="flex h-full items-center">
         {visible.map((m) => (
@@ -238,15 +243,16 @@ export function MenuBar() {
         {!isMobile && (
           <button
             type="button"
-            aria-label="Switch to Windows 98"
-            title="Switch to Windows 98"
+            data-os-toggle
+            aria-label={win98 ? "Switch to Mac" : "Switch to Windows 98"}
+            title={win98 ? "Switch to Mac" : "Switch to Windows 98"}
             onClick={(e) => {
               setOpenMenu(null);
               switchOs(e.currentTarget);
             }}
             className={STATUS_BUTTON}
           >
-            <WindowsFlag className="size-[14px]" />
+            {win98 ? <Sparkle aria-hidden="true" className="size-[14px] fill-current" /> : <WindowsFlag className="size-[14px]" />}
           </button>
         )}
         <button

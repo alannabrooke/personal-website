@@ -6,6 +6,7 @@ import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
 import { useNowSeconds } from "../hooks";
 import { useSwitchOs } from "../os";
+import { WIN98_NAMES } from "./names";
 import type { AppId } from "../types";
 import { WindowsFlag } from "./WindowsFlag";
 
@@ -73,10 +74,10 @@ export function Taskbar() {
         <div role="menu" aria-label="Start menu" className="window w98-start-menu">
           <div className="w98-start-banner">Alanna 98</div>
           <ul>
-            {START_APPS.map((id) => appItem(id, id === "trash" ? "Recycle Bin" : APPS[id].name))}
+            {START_APPS.map((id) => appItem(id, WIN98_NAMES[id] ?? APPS[id].name))}
             <li><hr /></li>
-            {appItem("launchpad", "All Programs")}
-            {appItem("settings", "Settings")}
+            {appItem("launchpad", "Programs")}
+            {appItem("settings", "Control Panel")}
             <li><hr /></li>
             {item("Switch to Mac", <Sparkle className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
             {item("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
@@ -98,21 +99,12 @@ export function Taskbar() {
             onClick={() => dispatch(active ? { type: "minimize", id } : { type: "focus", id })}
           >
             <span className="w98-icon"><Icon /></span>
-            <span>{APPS[id].title || APPS[id].name}</span>
+            <span>{WIN98_NAMES[id] ?? (APPS[id].title || APPS[id].name)}</span>
           </button>
         );
       })}
 
       <div className="w98-tray">
-        <button
-          data-os-toggle
-          type="button"
-          aria-label="Switch to Mac"
-          title="Switch to Mac"
-          onClick={(e) => switchOs(e.currentTarget)}
-        >
-          <Sparkle aria-hidden="true" className="size-[14px] fill-current text-black" />
-        </button>
         <Clock />
       </div>
     </footer>

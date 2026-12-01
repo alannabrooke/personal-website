@@ -17,6 +17,7 @@ import type { AppId } from "./types";
 import { Taskbar } from "./win98/Taskbar";
 import "@/styles/win98/98.css";
 import "@/styles/win98/desktop.css";
+import "@/styles/win98/apps.css";
 import { Window } from "./Window";
 
 export function Desktop() {
@@ -63,6 +64,7 @@ export function Desktop() {
         }}
       >
         {isMobile ? <MobileHome /> : win98 ? <>
+          <MenuBar />
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
           <Taskbar />
         </> : <>

@@ -3,6 +3,8 @@ import { customIcons } from "@/data/content";
 import type { LibraryAppId } from "./appCatalog";
 import { useNowSeconds } from "./hooks";
 import { DockIcon } from "./icons";
+import { useOs } from "./os";
+import { PixelIcon } from "./win98/icons";
 
 type LibraryIconId = LibraryAppId | "launchpad";
 /** `u` makes a gradient id unique to this icon instance. */
@@ -186,6 +188,18 @@ const tiles: Record<LibraryIconId, Tile> = {
 export function LibraryIcon({ id }: { id: LibraryIconId }) {
   const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { top, bottom, art } = tiles[id];
+  const win98 = useOs() === "win98";
+  if (win98 && id === "launchpad") return <PixelIcon name="programs" />;
+  // Other library apps keep their artwork on a flat, square, bevelled tile.
+  if (win98) {
+    return (
+      <span aria-hidden="true" className="grid size-full place-items-center">
+        <span className="grid size-[88%] overflow-hidden border border-black" style={{ background: top, boxShadow: "inset 1px 1px #ffffffaa, inset -1px -1px #00000066" }}>
+          <svg className="size-full" viewBox="0 0 64 64" shapeRendering="crispEdges">{art((name) => `${raw}-${name}`)}</svg>
+        </span>
+      </span>
+    );
+  }
   if (customIcons[id]) return <DockIcon name={id} />;
   return (
     <span aria-hidden="true" className="dock-icon-tile grid size-full place-items-center">

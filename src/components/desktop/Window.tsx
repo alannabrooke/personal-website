@@ -7,6 +7,7 @@ import { APPS, type AppDef } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
+import { WIN98_NAMES } from "./win98/names";
 import { osInsets, useOs } from "./os";
 import type { AppId, WinState } from "./types";
 
@@ -225,7 +226,7 @@ export function Window({ id }: { id: AppId }) {
         <div data-drag-region className={cx("title-bar shrink-0", !active && "inactive")}>
           <div className="title-bar-text flex min-w-0 items-center gap-1">
             <span className="size-4 shrink-0"><app.Icon /></span>
-            <span className="truncate">{app.title || app.name}</span>
+            <span className="truncate">{WIN98_NAMES[id] ?? (app.title || app.name)}</span>
           </div>
           <div className="title-bar-controls" data-no-drag>
             {app.resizable !== false && (
@@ -265,7 +266,7 @@ export function Window({ id }: { id: AppId }) {
         </div>
       )}
 
-      <div className={cx("relative min-h-0 flex-1", win98 && cx("w98-stop", surface), !active && "[&_[data-drag-region]]:opacity-90")}>
+      <div className={cx("relative min-h-0 flex-1", win98 && cx("w98-stop w98-app", app.dark && "w98-dark", surface), !active && "[&_[data-drag-region]]:opacity-90")}>
         <Component key={st.payloadVersion} payload={st.payload} />
       </div>
 

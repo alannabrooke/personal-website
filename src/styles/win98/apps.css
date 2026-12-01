@@ -1,0 +1,213 @@
+/**
+ * Windows 98 look for what is inside the windows. App contents are not in the
+ * 98.css scope (its global button rules would break their layouts), so this
+ * file restyles the shared app pieces instead. Edit freely.
+ */
+
+.w98-app {
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: none;
+}
+
+/* Square corners and flat surfaces everywhere, except true circles. */
+.w98-app *:not(.rounded-full, .clock-face, .clock-face *) {
+  border-radius: 0;
+}
+
+.w98-app * {
+  box-shadow: none;
+  text-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  letter-spacing: 0;
+}
+
+.w98-app :is(button, input, select, textarea, label, .app-toolbar, .app-ref-toolbar, .app-ref-rail, .app-sidebar-heading) {
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  font-weight: normal;
+}
+
+/* Toolbars */
+.w98-app :is(.app-toolbar, .app-ref-toolbar) {
+  min-height: 34px;
+  height: auto;
+  padding: 4px 6px;
+  color: #000000;
+  background: var(--surface);
+  border-bottom: 1px solid var(--button-shadow);
+  box-shadow: inset 0 1px var(--button-highlight);
+}
+
+.w98-app .app-ref-toolbar-title {
+  font-weight: bold;
+}
+
+.w98-app .app-tool-button {
+  height: 24px;
+  min-width: 24px;
+  color: #000000;
+}
+
+.w98-app .app-tool-button:enabled:hover {
+  background: none;
+  box-shadow: inset 1px 1px var(--button-highlight), inset -1px -1px var(--button-shadow);
+}
+
+.w98-app .app-tool-button:enabled:active,
+.w98-app .app-tool-button[aria-pressed="true"] {
+  background: none;
+  box-shadow: inset 1px 1px var(--button-shadow), inset -1px -1px var(--button-highlight);
+}
+
+.w98-app .app-tool-button:disabled {
+  color: var(--button-shadow);
+}
+
+/* Sidebars and lists */
+.w98-app .app-sidebar-heading {
+  color: #000000;
+  font-weight: bold;
+}
+
+.w98-app .app-sidebar-item {
+  height: 22px;
+  color: #000000;
+}
+
+.w98-app :is(.app-sidebar-item, .app-ref-row):hover {
+  background: none;
+  outline: 1px dotted #000000;
+  outline-offset: -1px;
+}
+
+.w98-app .app-sidebar-item[aria-current="true"],
+.w98-app .app-ref-row[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  font-weight: normal;
+}
+
+.w98-app .app-sidebar-item[aria-current="true"] *,
+.w98-app .app-ref-row[aria-pressed="true"] svg {
+  color: #ffffff;
+}
+
+/* The library apps' shared design tokens */
+.w98-app .app-ref {
+  --app-accent: var(--dialog-blue);
+  --app-ink: #000000;
+  --app-muted: #404040;
+  --app-line: var(--button-shadow);
+  --app-paper: #ffffff;
+  --app-rail: #ffffff;
+  --app-chrome: var(--surface);
+  --app-selection: #d5d5ea;
+}
+
+.w98-app .app-ref-rail {
+  background: #ffffff;
+}
+
+.w98-app .app-ref-row {
+  min-height: 22px;
+  padding: 2px 6px;
+}
+
+.w98-app .app-ref-panel {
+  border: 1px solid var(--button-shadow);
+  box-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+/* Buttons */
+.w98-app .app-ref-action,
+.w98-app .app-ref-action[data-primary="true"],
+.w98-app .app-ref-action.app-ref-external {
+  min-height: 23px;
+  padding: 2px 12px;
+  color: #000000;
+  background: var(--surface);
+  border: none;
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+  filter: none;
+}
+
+.w98-app .app-ref-action[data-primary="true"] {
+  box-shadow: var(--default-button-border-raised-outer), var(--default-button-border-raised-inner);
+}
+
+.w98-app .app-ref-action:enabled:active {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+}
+
+.w98-app .app-ref-action:disabled {
+  opacity: 1;
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+.w98-app :is(button, a, input, textarea, select):focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -3px;
+}
+
+/* Text fields (dark apps such as the terminal keep their own) */
+.w98-app:not(.w98-dark) :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]), textarea, select) {
+  color: #000000;
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--border-field);
+}
+
+.w98-app:not(.w98-dark) input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]) {
+  min-height: 21px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* Scrollbars, copied from 98.css */
+@scope (.w98-app) {
+  ::-webkit-scrollbar {
+    width: 16px;
+  }
+  ::-webkit-scrollbar:horizontal {
+    height: 17px;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--button-face);
+  }
+
+  ::-webkit-scrollbar-track {
+    background-image: url("./icon/scrollbar-background.svg");
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--button-face);
+    box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+  }
+
+  ::-webkit-scrollbar-button:horizontal:start:decrement,
+  ::-webkit-scrollbar-button:horizontal:end:increment,
+  ::-webkit-scrollbar-button:vertical:start:decrement,
+  ::-webkit-scrollbar-button:vertical:end:increment {
+    display: block;
+  }
+
+  ::-webkit-scrollbar-button:vertical:start {
+    height: 17px;
+    background-image: url("./icon/button-up.svg");
+  }
+  ::-webkit-scrollbar-button:vertical:end {
+    height: 17px;
+    background-image: url("./icon/button-down.svg");
+  }
+  ::-webkit-scrollbar-button:horizontal:start {
+    width: 16px;
+    background-image: url("./icon/button-left.svg");
+  }
+  ::-webkit-scrollbar-button:horizontal:end {
+    width: 16px;
+    background-image: url("./icon/button-right.svg");
+  }
+}

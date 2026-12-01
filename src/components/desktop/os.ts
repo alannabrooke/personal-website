@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { flushSync } from "react-dom";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
-import { useDesktop } from "./DesktopContext";
+import { useIsMobile } from "./hooks";
 import { MENU_BAR_H, DOCK_SPACE } from "./types";
 
 export type Os = "mac" | "win98";
@@ -11,12 +11,12 @@ export type Os = "mac" | "win98";
 export const TASKBAR_H = 30;
 
 /** Space the desktop chrome takes at the top and bottom of the screen. */
-export const osInsets = (os: Os) => (os === "win98" ? { top: 0, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
+export const osInsets = (os: Os) => (os === "win98" ? { top: MENU_BAR_H, bottom: TASKBAR_H } : { top: MENU_BAR_H, bottom: DOCK_SPACE });
 
 /** Which desktop is showing. Phones always get the Mac-style home screen. */
 export function useOs(): Os {
   const [preferences] = useDesktopPreferences();
-  const { isMobile } = useDesktop();
+  const isMobile = useIsMobile();
   return !isMobile && preferences.os === "win98" ? "win98" : "mac";
 }
 

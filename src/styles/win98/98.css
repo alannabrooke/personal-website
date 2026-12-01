@@ -9,7 +9,8 @@
  * inside a .w98 container and stops at any .w98-stop element.
  */
 
-.w98 {
+.w98,
+[data-os="win98"] {
   /* Color */
   --text-color: #222222;
   --surface: #c0c0c0;
