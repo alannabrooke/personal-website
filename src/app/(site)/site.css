@@ -1,0 +1,1401 @@
+/* The pages beside the desktop: /about, /work, /writing, /lab and /resume.
+   Written by hand, no Tailwind. The palette comes from the studio portraits:
+   paper, studio grey, ink, and one lipstick red.
+
+   Every rule is scoped to .site (or to a document that contains it), so nothing here
+   can touch the 404 screen, which renders outside this layout.
+
+   Contents: tokens, base, shell (masthead, footer), type and shared pieces,
+   pages (about, work, case study, writing, lab, résumé), motion, print. */
+
+/* ---------- Tokens ---------- */
+
+:root:has(.site) {
+  color-scheme: light dark;
+
+  --paper: #f3f1ec;
+  --studio: #c9ccc8;
+  --ink: #0e0f10;
+  --red: #c8443c;
+
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: #5b5d5a;
+  --rule: rgb(14 15 16 / 16%);
+  --wash: rgb(14 15 16 / 5%);
+  /* --accent decorates (rules, dots, covers). --accent-text is the red that passes 4.5:1 as text. */
+  --accent: var(--red);
+  --accent-text: #b0362f;
+
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* System mono first: the web font is only fetched where no system mono exists. */
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, var(--font-jetbrains), monospace;
+
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.4rem);
+  --step-2: clamp(1.5rem, 1.3rem + 1vw, 2.2rem);
+  --step-3: clamp(1.9rem, 1.45rem + 2.2vw, 3.4rem);
+  --step-4: clamp(2.25rem, 1.4rem + 4vw, 5rem);
+  --step-5: clamp(3rem, 1.2rem + 8.5vw, 9.5rem);
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --gap: clamp(1rem, 2vw, 2rem);
+  --space: clamp(2.5rem, 6vw, 5.5rem);
+  --radius: 0.25rem;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  background: var(--bg);
+  scroll-padding-top: 2rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(.site) {
+    --bg: var(--ink);
+    --fg: var(--paper);
+    --muted: #a5a7a2;
+    --rule: rgb(243 241 236 / 18%);
+    --wash: rgb(243 241 236 / 7%);
+    --accent-text: #e6695f;
+  }
+}
+
+/* ---------- Base ---------- */
+
+:root:has(.site) body {
+  margin: 0;
+}
+
+.site,
+.site *,
+.site *::before,
+.site *::after {
+  box-sizing: border-box;
+}
+
+.site {
+  /* Declared here, not on the root: --font-display is set on this element by next/font. */
+  --serif: var(--font-display), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--step-0) / 1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.site main {
+  flex: 1;
+}
+
+.site main:focus {
+  outline: none;
+}
+
+.site :where(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, pre) {
+  margin: 0;
+}
+
+.site :where(h1, h2, h3) {
+  font-size: inherit;
+  font-weight: inherit;
+  overflow-wrap: break-word;
+}
+
+.site :where([role="list"]) {
+  padding: 0;
+  list-style: none;
+}
+
+.site :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site :where(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.site ::selection {
+  background: var(--red);
+  color: #fff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  z-index: 10;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--fg);
+  color: var(--bg);
+  translate: 0 -300%;
+}
+
+.skip:focus {
+  translate: 0;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 84rem);
+  margin-inline: auto;
+}
+
+.wrap-wide {
+  width: min(100% - 2 * var(--gutter), 104rem);
+}
+
+/* ---------- Type and shared pieces ---------- */
+
+.label {
+  color: var(--muted);
+  font: 500 0.72rem / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.display {
+  font: 400 var(--step-5) / 0.92 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.display-long {
+  font-size: var(--step-4);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.lead {
+  max-width: 34em;
+  font: 400 var(--step-2) / 1.22 var(--serif);
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+/* An underline that wipes in from the left and leaves to the right. */
+.wipe {
+  padding-bottom: 0.1em;
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0% 1px no-repeat;
+  transition: background-size 0.4s var(--ease-out);
+}
+
+.wipe:hover,
+.wipe:focus-visible,
+.wipe[aria-current] {
+  background-position: 0% 100%;
+  background-size: 100% 1px;
+}
+
+.arrow-link {
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: baseline;
+  border-bottom: 1px solid var(--accent);
+  font-weight: 500;
+}
+
+.arrow-link::after {
+  content: "\2192";
+  content: "\2192" / "";
+  transition: translate 0.3s var(--ease-out);
+}
+
+.arrow-out::after {
+  content: "\2197\FE0E";
+  content: "\2197\FE0E" / "";
+}
+
+.arrow-link:hover::after {
+  translate: 0.25em 0;
+}
+
+.arrow-out:hover::after {
+  translate: 0.15em -0.15em;
+}
+
+.button,
+.pill {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--fg);
+  border-radius: 99rem;
+  background: none;
+  color: var(--fg);
+  font: 500 0.72rem / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.button:hover,
+.pill:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tags li {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 99rem;
+  font: 500 0.72rem / 1.5 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.rows li {
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--rule);
+}
+
+.rows li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.page {
+  padding-bottom: var(--space);
+  counter-reset: section;
+}
+
+.intro {
+  padding-block: clamp(3rem, 8vw, 7rem) clamp(2rem, 5vw, 4rem);
+}
+
+.intro .label {
+  margin-bottom: clamp(1rem, 2vw, 1.75rem);
+}
+
+.intro .lead,
+.intro .tags,
+.intro .button {
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* A numbered section. The number is a counter, so sections can be added or moved freely. */
+.section {
+  display: grid;
+  gap: 1.25rem var(--gap);
+  padding-block: clamp(2rem, 4.5vw, 4rem);
+  border-top: 1px solid var(--rule);
+}
+
+.section-title,
+.prose h2::before {
+  color: var(--muted);
+  font: 500 0.72rem / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-title::before,
+.prose h2::before {
+  counter-increment: section;
+  content: counter(section, decimal-leading-zero);
+  margin-right: 1em;
+  color: var(--accent-text);
+}
+
+.section-body {
+  max-width: 46rem;
+}
+
+.section-body > * + * {
+  margin-top: 1.25em;
+}
+
+@media (min-width: 60rem) {
+  .section,
+  .tool-about {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .section-title,
+  .tool-about > h2 {
+    grid-column: 1 / span 3;
+  }
+
+  .section-body,
+  .tool-about > div {
+    grid-column: 5 / -1;
+  }
+}
+
+/* A generative cover (components/site/Cover.tsx). The tones are mixed from one colour. */
+.cover {
+  width: 100%;
+  height: 100%;
+  background: var(--tint);
+}
+
+.cover-base {
+  fill: var(--tint);
+}
+
+.cover-deep {
+  fill: color-mix(in oklab, var(--tint) 52%, #0e0f10);
+}
+
+.cover-pale {
+  fill: color-mix(in oklab, var(--tint) 38%, #f3f1ec);
+}
+
+.cover-ink {
+  fill: #0e0f10;
+}
+
+.cover-paper {
+  fill: #f3f1ec;
+}
+
+/* ---------- Shell: masthead ---------- */
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wordmark {
+  grid-area: 1 / 1;
+  justify-self: start;
+  font: 400 1.5rem / 1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.pill {
+  grid-area: 1 / 2;
+}
+
+.nav {
+  grid-area: 2 / 1 / auto / -1;
+}
+
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+/* Bigger tap targets without moving the text. */
+.nav a {
+  display: inline-block;
+  padding-block: 0.3rem;
+}
+
+/* On the narrowest screens the pill reads "Desktop". The full name stays for screen readers. */
+@media (max-width: 26rem) {
+  .pill-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A nod to the window controls of the desktop it opens: hover to see all three. */
+.pill-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow:
+    0 0 #febc2e,
+    0 0 #28c840;
+  transition:
+    box-shadow 0.35s var(--ease-out),
+    margin 0.35s var(--ease-out);
+}
+
+.pill:hover .pill-dot,
+.pill:focus-visible .pill-dot {
+  margin-right: 1.5rem;
+  box-shadow:
+    0.75rem 0 #febc2e,
+    1.5rem 0 #28c840;
+}
+
+@media (min-width: 48rem) {
+  .masthead {
+    grid-template-columns: 1fr auto auto;
+    gap: 2rem;
+  }
+
+  .nav {
+    grid-area: 1 / 2;
+  }
+
+  .nav ul {
+    gap: 1.15rem;
+  }
+
+  .pill {
+    grid-area: 1 / 3;
+  }
+}
+
+/* ---------- Shell: footer ---------- */
+
+.footer {
+  overflow: hidden;
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+  border-top: 1px solid var(--fg);
+}
+
+.footer-mail {
+  display: inline-block;
+  margin-top: 0.75rem;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px no-repeat;
+  font: 400 var(--step-4) / 1.1 var(--serif);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  transition: background-size 0.5s var(--ease-out);
+}
+
+.footer-mail:hover {
+  background-position: 100% 100%;
+  background-size: 0% 2px;
+}
+
+.footer-note {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 2rem var(--gap);
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  font-size: 0.95rem;
+}
+
+.footer-grid .label {
+  margin-bottom: 0.6rem;
+}
+
+.footer-grid li + li {
+  margin-top: 0.25rem;
+}
+
+.clock {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The name, set as wide as the page and cut off by its bottom edge. */
+.footer-name {
+  margin: clamp(2rem, 5vw, 4rem) 0 -0.17em;
+  font: 400 18.6vw / 0.8 var(--serif);
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- About ---------- */
+
+.about-hero {
+  display: grid;
+  gap: 2rem var(--gap);
+  padding-block: clamp(2.5rem, 6vw, 5rem) var(--space);
+}
+
+.about-hero .label {
+  margin-bottom: clamp(1rem, 2vw, 1.75rem);
+}
+
+.portrait picture {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--studio);
+  aspect-ratio: 4 / 5;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 78%;
+  transition: scale 1.2s var(--ease-out);
+}
+
+.portrait:hover img {
+  scale: 1.03;
+}
+
+.portrait figcaption {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 60rem) {
+  .about-hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .about-hero-text {
+    grid-column: 1 / span 7;
+  }
+
+  .portrait {
+    grid-column: 9 / -1;
+  }
+}
+
+/* ---------- Work index ---------- */
+
+.work {
+  container-type: inline-size;
+}
+
+.work-list {
+  border-top: 1px solid var(--fg);
+}
+
+.work-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "cover cover cover"
+    "no name year"
+    ". role role";
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  padding-block: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.work-no {
+  grid-area: no;
+}
+
+.work-name {
+  grid-area: name;
+  font: 400 var(--step-3) / 1 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.work-role {
+  grid-area: role;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.work-year {
+  grid-area: year;
+}
+
+.work-cover {
+  display: block;
+  grid-area: cover;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+  aspect-ratio: 3 / 2;
+}
+
+/* With a mouse and room to move, the list goes quiet and the cover follows the pointer
+   (--px comes from PointerField; without it the cover sits at 58% for keyboard focus). */
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  .work-row {
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 20rem) 4rem;
+    grid-template-areas: "no name role year";
+    padding-block: clamp(1.25rem, 2.2vw, 2.1rem);
+    transition: opacity 0.3s;
+  }
+
+  .work-year {
+    text-align: right;
+  }
+
+  .work-name {
+    position: relative;
+    transition: padding 0.45s var(--ease-out);
+  }
+
+  .work-name::before {
+    content: "";
+    position: absolute;
+    top: 0.42em;
+    left: 0;
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 50%;
+    background: var(--accent);
+    scale: 0;
+    transition: scale 0.45s var(--ease-out);
+  }
+
+  .work-cover {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 0;
+    width: 22rem;
+    margin: 0;
+    box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 35%);
+    opacity: 0;
+    pointer-events: none;
+    translate: clamp(36cqw, var(--px, 58cqw) + 2.5rem, 100cqw - 22rem) -50%;
+    scale: 0.9;
+    rotate: -2deg;
+    transition:
+      opacity 0.3s,
+      scale 0.5s var(--ease-out),
+      translate 0.45s var(--ease-out);
+  }
+
+  .work-list li:nth-child(even) .work-cover {
+    rotate: 2deg;
+  }
+
+  /* The cover overlaps the rows around it, so its row comes to the front. */
+  .work-list li:has(.work-row:is(:hover, :focus-visible)) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .work-row:is(:hover, :focus-visible) .work-cover {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .work-row:is(:hover, :focus-visible) .work-name {
+    padding-left: 0.55em;
+  }
+
+  .work-row:is(:hover, :focus-visible) .work-name::before {
+    scale: 1;
+  }
+
+  .work-list:has(.work-row:hover) .work-row:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+/* ---------- Case study ---------- */
+
+.case-headline {
+  max-width: 24em;
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  color: var(--muted);
+  font: italic 400 var(--step-2) / 1.2 var(--serif);
+  text-wrap: balance;
+}
+
+.case-cover {
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 3 / 2;
+}
+
+.case-summary {
+  display: grid;
+  gap: 2rem var(--gap);
+  padding-block: var(--space);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--rule);
+}
+
+.facts > div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 2rem var(--gap);
+  padding-bottom: var(--space);
+}
+
+/* The label comes first in the markup and second on screen. */
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--accent);
+}
+
+.stats dd {
+  font: 400 var(--step-4) / 0.95 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.case-body,
+.post-body {
+  padding-top: var(--space);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 48rem) {
+  .case-cover {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+@media (min-width: 60rem) {
+  .case-summary,
+  .case-body,
+  .post-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  .case-summary .lead {
+    grid-column: 1 / span 7;
+  }
+
+  .facts,
+  .case-visit {
+    grid-column: 9 / -1;
+  }
+
+  .case-visit {
+    grid-row: 2;
+  }
+
+  .case-body .prose,
+  .post-body .prose {
+    grid-column: 5 / span 7;
+  }
+}
+
+.next,
+.pager {
+  margin-top: var(--space);
+  border-top: 1px solid var(--fg);
+}
+
+.next-link {
+  display: grid;
+  gap: 1.5rem var(--gap);
+  align-items: center;
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.next-name {
+  display: block;
+  margin-top: 0.75rem;
+  font: 400 var(--step-5) / 0.92 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.next-cover {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 3 / 2;
+}
+
+.next-cover .cover {
+  transition: scale 0.9s var(--ease-out);
+}
+
+.next-link:hover .cover {
+  scale: 1.05;
+}
+
+@media (min-width: 48rem) {
+  .next-link {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+}
+
+/* ---------- Long-form text (Markdown from content/) ---------- */
+
+.prose {
+  max-width: 44rem;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.65;
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2 {
+  margin-top: 2.2em;
+  font: 400 var(--step-3) / 1.05 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose h2::before {
+  display: block;
+  margin-bottom: 0.9rem;
+}
+
+.prose h3 {
+  margin-top: 2em;
+  font-size: 1.1em;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.prose a {
+  text-decoration: underline 1px var(--accent);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose blockquote {
+  margin-block: 2em;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--accent);
+  font: italic 400 var(--step-2) / 1.22 var(--serif);
+  text-wrap: pretty;
+}
+
+.prose code {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--wash);
+  font: 0.88em var(--mono);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--wash);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose hr {
+  margin-block: 3em;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.prose img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.prose figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+/* ---------- Writing ---------- */
+
+.posts {
+  border-top: 1px solid var(--fg);
+}
+
+.post-row {
+  position: relative;
+  display: grid;
+  gap: 0.6rem var(--gap);
+  padding-block: clamp(1.25rem, 2.5vw, 2.25rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.post-title {
+  font: 400 var(--step-3) / 1.04 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  transition: translate 0.45s var(--ease-out);
+}
+
+/* The whole row is the link. */
+.post-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.post-row:hover .post-title {
+  translate: 0.6rem 0;
+}
+
+.post-summary {
+  max-width: 40rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+@media (min-width: 60rem) {
+  .post-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: baseline;
+  }
+
+  .post-row > time {
+    grid-column: 1 / span 2;
+  }
+
+  .post-row > div {
+    grid-column: 3 / span 7;
+  }
+
+  .post-meta {
+    grid-column: 10 / -1;
+    text-align: right;
+  }
+}
+
+.toc {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.toc ol {
+  margin-top: 0.75rem;
+}
+
+.toc li + li {
+  margin-top: 0.4rem;
+}
+
+.toc-sub {
+  padding-left: 1rem;
+  color: var(--muted);
+}
+
+@media (min-width: 60rem) {
+  .toc {
+    position: sticky;
+    top: 2rem;
+    grid-column: 1 / span 3;
+    align-self: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 var(--gap);
+}
+
+.pager-link {
+  display: block;
+  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.pager-name {
+  display: block;
+  margin-top: 0.6rem;
+  font: 400 var(--step-3) / 1.05 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  transition: translate 0.45s var(--ease-out);
+}
+
+.pager-link:hover .pager-name {
+  translate: -0.5rem 0;
+}
+
+.pager-next {
+  grid-column-end: -1;
+  text-align: right;
+}
+
+.pager-next:hover .pager-name {
+  translate: 0.5rem 0;
+}
+
+/* ---------- Lab ---------- */
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) var(--gap);
+}
+
+.lab-card {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.lab-card-art {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius);
+  aspect-ratio: 4 / 3;
+}
+
+.lab-card-art .cover {
+  transition: scale 0.9s var(--ease-out);
+}
+
+.lab-card:hover .cover {
+  scale: 1.06;
+}
+
+.lab-card-title {
+  justify-self: start;
+  background: linear-gradient(var(--accent), var(--accent)) 100% 100% / 0% 2px no-repeat;
+  font: 400 var(--step-3) / 1.05 var(--serif);
+  letter-spacing: -0.015em;
+  transition: background-size 0.45s var(--ease-out);
+}
+
+.lab-card:is(:hover, :focus-visible) .lab-card-title {
+  background-position: 0% 100%;
+  background-size: 100% 2px;
+}
+
+.lab-card p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* The first tool leads: twice the width where the grid has room for it. */
+@media (min-width: 42rem) {
+  .lab-grid li:first-child {
+    grid-column: span 2;
+  }
+
+  .lab-grid li:first-child .lab-card-art {
+    aspect-ratio: 8 / 3;
+  }
+}
+
+/* The tool itself (components/site/LabStage.tsx). Tools are dark instruments and fill this box. */
+.stage {
+  height: min(78svh, 47.5rem);
+  min-height: 26rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: #0d0e10;
+  color-scheme: dark;
+  isolation: isolate;
+}
+
+.tool-about {
+  display: grid;
+  gap: 1.25rem var(--gap);
+  padding-block: var(--space) 0;
+}
+
+.tool-about .tags {
+  margin-top: 1.5rem;
+}
+
+/* ---------- Résumé ---------- */
+
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.job header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  align-items: baseline;
+}
+
+.job h3 {
+  font: 400 var(--step-2) / 1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.job header p:not(.label) {
+  grid-row: 2;
+  color: var(--muted);
+}
+
+.job ul {
+  margin-top: 0.9rem;
+  padding-left: 1.2em;
+}
+
+.job li + li {
+  margin-top: 0.4em;
+}
+
+.job li::marker {
+  color: var(--muted);
+}
+
+.section-body > .job + .job {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Rows rise into place as they scroll in. Anything already on screen is simply there. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+/* Page transitions (React <ViewTransition>, see components/site/Page.tsx):
+   the old page fades, the new one rises in, and a project cover travels between pages. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: 140ms ease-in both page-out;
+}
+
+::view-transition-new(.page) {
+  animation:
+    300ms ease-out 110ms both page-in,
+    520ms var(--ease-out) 110ms both page-rise;
+}
+
+::view-transition-group(.cover) {
+  z-index: 1;
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The cover changes shape on the way (3:2 to 21:9): crop it, never stretch it. */
+::view-transition-old(.cover),
+::view-transition-new(.cover) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    translate: 0 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ---------- Print (made for /resume: one or two clean pages on A4 or Letter) ---------- */
+
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  :root:has(.site) {
+    --bg: #fff;
+    --fg: #000;
+    --muted: #444;
+    --rule: #bbb;
+    --accent-text: #000;
+  }
+
+  .site {
+    display: block;
+    min-height: 0;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+
+  .masthead,
+  .footer,
+  .skip,
+  .button {
+    display: none;
+  }
+
+  .page {
+    padding: 0;
+  }
+
+  .wrap {
+    width: 100%;
+  }
+
+  .intro {
+    padding-block: 0 14pt;
+  }
+
+  .display {
+    font-size: 30pt;
+  }
+
+  .lead {
+    max-width: none;
+    font-size: 13pt;
+  }
+
+  .label,
+  .section-title {
+    font-size: 7pt;
+  }
+
+  .section {
+    grid-template-columns: 30mm minmax(0, 1fr);
+    gap: 0 6mm;
+    padding-block: 10pt;
+  }
+
+  .section-title,
+  .section-body {
+    grid-column: auto;
+  }
+
+  .section-body {
+    max-width: none;
+  }
+
+  .job {
+    break-inside: avoid;
+  }
+
+  .job h3 {
+    font-size: 13pt;
+  }
+
+  .section-body > .job + .job {
+    margin-top: 9pt;
+    padding-top: 9pt;
+  }
+
+  .job ul {
+    margin-top: 4pt;
+  }
+
+  .tags li {
+    padding: 0.1rem 0.5rem;
+  }
+
+  .reveal {
+    animation: none;
+  }
+}
