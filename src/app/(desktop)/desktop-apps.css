@@ -73,8 +73,8 @@
 
 .phone-page-dots button {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   border-radius: 50%;
   color: #fff;
@@ -404,6 +404,8 @@
 
 .launchpad-search:focus-within {
   border-color: rgb(255 255 255 / 55%);
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .launchpad-search input {
@@ -449,11 +451,12 @@
   gap: 9px;
   padding: 4px 6px;
   border-radius: 14px;
-  outline: none;
 }
 
 .launchpad-app:focus-visible {
   background: rgb(255 255 255 / 16%);
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .launchpad-art {
@@ -500,16 +503,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   height: 24px;
   margin-bottom: 112px;
 }
 
+/* A 7px dot in a 24px target. */
 .launchpad-dots button {
   display: grid;
   place-items: center;
-  width: 17px;
-  height: 17px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.launchpad-dots button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
 }
 
 .launchpad-dots button::before {

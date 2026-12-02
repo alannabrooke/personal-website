@@ -323,6 +323,15 @@
   font: inherit;
 }
 
+.win-programs .launchpad-search:focus-within {
+  outline: none;
+}
+
+.win-programs .launchpad-search input:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -3px;
+}
+
 .win-programs .launchpad-search input::placeholder {
   color: var(--button-shadow);
 }

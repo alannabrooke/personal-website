@@ -225,8 +225,9 @@ export function Finder({ payload }: AppProps) {
                   type="button"
                   data-project={p.id}
                   aria-pressed={selected === p.id}
-                  onClick={() => (isMobile ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
-                  onDoubleClick={isMobile ? undefined : () => go({ kind: "project", id: p.id })}
+                  // One click selects and the next opens, so a double click still opens. Clicks sent by
+                  // assistive technology (a detail of 0) open at once.
+                  onClick={(e) => (isMobile || e.detail === 0 || selected === p.id ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
                   className="flex flex-col items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
                 >
                   <span className={cx("flex h-[70px] w-[84px] items-center justify-center rounded-md p-1.5", selected === p.id && "bg-black/[0.08]")}>
@@ -281,8 +282,7 @@ export function Finder({ payload }: AppProps) {
                     data-project={p.id}
                     tabIndex={0}
                     aria-selected={selected === p.id}
-                    onClick={() => setSelected(p.id)}
-                    onDoubleClick={() => go({ kind: "project", id: p.id })}
+                    onClick={(e) => (e.detail === 0 || selected === p.id ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
                     className={cx(
                       "cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0a64dc]",
                       selected === p.id ? "bg-[#0a64dc] text-white" : i % 2 ? "bg-[#f4f4f6]" : "",

@@ -1,7 +1,8 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { trapTab } from "@/components/desktop/a11y";
 import { appCatalog, libraryAppIds, type LibraryAppId } from "@/components/desktop/appCatalog";
 import { APPS, preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
@@ -110,6 +111,20 @@ export function Launchpad() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // The full-screen grid closes on Escape wherever focus is, even on the dock button that opened it.
+  // An open menu or the search panel takes Escape first. The Windows folder only listens while focus is inside it.
+  const onEscape = useEffectEvent((e: KeyboardEvent) => {
+    const target = e.target as Element;
+    if (e.key !== "Escape" || (windowed ? !rootRef.current?.contains(target) : target.closest("header"))) return;
+    e.preventDefault();
+    if (query) setQuery("");
+    else leave();
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, []);
+
   const onPointerUp = (e: ReactPointerEvent) => {
     const start = swipe.current;
     swipe.current = null;
@@ -140,11 +155,9 @@ export function Launchpad() {
         turn((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          if (query) setQuery("");
-          else leave();
-        } else if (!query && (e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target === inputRef.current) {
+        // The full-screen grid is modal, so Tab stays inside it. The Windows folder is an ordinary window.
+        if (!windowed) trapTab(e, e.currentTarget);
+        if (!query && (e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target === inputRef.current) {
           e.preventDefault();
           turn(e.key === "ArrowRight" ? 1 : -1);
         }
@@ -155,7 +168,7 @@ export function Launchpad() {
           <div className="title-bar" onPointerDown={startDrag}>
             <div className="title-bar-text">Programs</div>
             <div className="title-bar-controls">
-              <button type="button" aria-label="Close" onClick={() => leave()} />
+              <button type="button" aria-label="Close" title="Close" onClick={() => leave()} />
             </div>
           </div>
         </div>
@@ -202,7 +215,7 @@ export function Launchpad() {
                         <Icon />
                         {state.wins[id].open && <span aria-hidden="true" className="launchpad-running" />}
                       </span>
-                      <span className="launchpad-name">{label(id)}</span>
+                      <span className="launchpad-name">{label(id)}{state.wins[id].open && <span className="sr-only">, open</span>}</span>
                     </button>
                   </li>
                 );

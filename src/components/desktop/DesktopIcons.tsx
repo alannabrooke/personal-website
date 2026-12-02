@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { memo, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { preloadApp } from "./apps";
@@ -40,6 +40,8 @@ export const DesktopIcons = memo(function DesktopIcons({
   const os = useOs();
   const win98 = os === "win98";
   const inset = osInsets(os);
+  /** How the press under way began: with a mouse or not, and on the icon that was already selected or not. */
+  const press = useRef({ mouse: false, selected: false });
 
   return (
     <div
@@ -64,15 +66,14 @@ export const DesktopIcons = memo(function DesktopIcons({
             onFocus={() => preloadApp(e.app, win98)}
             onPointerDown={(ev) => {
               ev.stopPropagation();
+              press.current = { mouse: ev.pointerType === "mouse", selected: isSel };
               onSelect(e.key);
             }}
-            onClick={isMobile ? open : undefined}
-            onDoubleClick={isMobile ? undefined : open}
-            onKeyDown={(ev) => {
-              if (!isMobile && (ev.key === "Enter" || ev.key === " ")) {
-                ev.preventDefault();
-                open();
-              }
+            // A mouse selects with one click and opens with the next, so a double click still opens.
+            // Everything else opens at once: touch, pen, the keyboard, and the clicks that screen
+            // readers, voice control and switches send (those arrive with a detail of 0).
+            onClick={(ev) => {
+              if (isMobile || ev.detail === 0 || !press.current.mouse || press.current.selected) open();
             }}
             className="desktop-file pointer-events-auto flex w-[96px] shrink-0 flex-col items-center gap-1 rounded-md focus-visible:outline-2 focus-visible:outline-white"
           >
