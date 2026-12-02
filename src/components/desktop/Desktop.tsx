@@ -68,6 +68,21 @@ export function Desktop() {
     dispatch({ type: "setLocked", locked: false });
     dispatch({ type: "open", id: id as AppId, payload: params.get("doc") ?? undefined });
   }, []);
+  // A click or key press on the lock screen before this code had loaded (noted by the script in
+  // layout.tsx) opens the desktop now. From here on the lock screen listens for itself.
+  useEffect(() => {
+    const root = document.documentElement;
+    const page = window as Window & { __lockEarly?: EventListener };
+    if (page.__lockEarly) {
+      window.removeEventListener("click", page.__lockEarly, true);
+      window.removeEventListener("keydown", page.__lockEarly, true);
+      delete page.__lockEarly;
+    }
+    const asked = root.dataset.earlyOpen !== undefined;
+    delete root.dataset.earlyOpen;
+    // The Windows log on screen asks who you are first, so it is never skipped.
+    if (asked && root.dataset.osBoot !== "win98") dispatch({ type: "setLocked", locked: false });
+  }, []);
   useEffect(() => {
     // Not during hydration, when the saved mode has not been read yet.
     if (mounted && !osPending) delete document.documentElement.dataset.osBoot;

@@ -9,18 +9,22 @@ export const portraitSources = (name: "smile" | "glance" | "calm", type: "avif" 
   `/portraits/${name}-800.${type} 800w, /portraits/${name}-1333.${type} 1333w`;
 
 /**
- * Time Machine: the childhood photo that shows through the portrait.
+ * Time Machine: the childhood photo seen through a round lens that follows the pointer.
  * The box places the photo on the stage (fractions of the stage, origin top left) so that
- * the two faces sit on top of each other. To swap either photo, re-measure the two face
- * centres and widths and recompute the box:
- *   scale = adultFaceWidth / babyFaceWidth
- *   w = babyW * scale / stageW,  x = (adultFaceX - babyFaceX * scale) / stageW  (same for h, y)
+ * the two faces share a centre. The photo is small (760px wide), so it is shown as small as
+ * it can be while still covering the part of the stage that is on screen: the more it is
+ * enlarged, the softer it looks. To swap either photo, measure the face centre in the new
+ * photo as fractions of its width and height (fx, fy), then for a width w in stage widths:
+ *   h = w * (photoH / photoW) / 1.5,  x = FACE.x - fx * w,  y = FACE.y - fy * h
+ * The files are the original resampled to twice its size and lightly sharpened, which looks
+ * crisper on a dense screen than letting the browser stretch the small one.
  */
 export const THROWBACK = {
-  src: "/photos/baby-alanna.webp",
-  box: { x: -0.362, y: -0.003, w: 1.397, h: 1.176 },
+  src: "/photos/baby-alanna-1520.webp",
+  avif: "/photos/baby-alanna-1520.avif",
+  box: { x: -0.244, y: 0.065, w: 1.2, h: 1.0105 },
   /** Lens radius as a fraction of the stage width. */
-  radius: 0.19,
+  radius: 0.2,
 };
 
 /** Her face on the stage, used to decide when she glances and where the hint points. */

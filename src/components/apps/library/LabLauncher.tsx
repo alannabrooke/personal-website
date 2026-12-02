@@ -9,13 +9,11 @@ import { LibraryIcon } from "@/components/desktop/libraryIcons";
 import { labTools } from "@/lab/registry";
 
 const LEAVE_MS = 180;
-/** Which of the backdrops in desktop-apps.css the grid sits on: "sky", "aurora" or "dots". */
-const BACKDROP = "sky";
 
 /**
  * The Lab as a full-screen app: every tool as a card, opened from the Lab icon in the dock.
  * It is Launchpad's sibling: the desktop draws it in the same place (see Desktop.tsx), it shares
- * Launchpad's window slot, and it closes the same ways (Escape, a click on the
+ * Launchpad's window slot and backdrop, and it closes the same ways (Escape, a click on the
  * backdrop, the dock icon again, or picking a tool).
  */
 export function LabLauncher() {
@@ -71,14 +69,7 @@ export function LabLauncher() {
       aria-modal="true"
       aria-labelledby="lab-launcher-title"
       data-leaving={leaving}
-      data-backdrop={BACKDROP}
       className="launchpad lab-launcher"
-      // The backdrop keeps a soft light under the mouse (see .lab-launcher in desktop-apps.css).
-      onPointerMove={(event) => {
-        if (event.pointerType !== "mouse") return;
-        event.currentTarget.style.setProperty("--px", `${event.clientX}px`);
-        event.currentTarget.style.setProperty("--py", `${event.clientY}px`);
-      }}
       onClick={(event) => {
         if ((event.target as HTMLElement).dataset.labBackdrop !== undefined) leave();
       }}
