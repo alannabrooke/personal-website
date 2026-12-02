@@ -20,6 +20,16 @@
   text-shadow: 0 1px 4px #19253670;
 }
 
+/* On the home screen the clock is white text on the top of the wallpaper, which can be pale: shade it. */
+.phone-status:not([data-in-app="true"])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -48px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(21 24 27 / 55%), rgb(21 24 27 / 40%) 45%, transparent);
+}
+
 .phone-status[data-in-app="true"],
 .phone-home-bottom[data-in-app="true"] {
   color: var(--phone-ink);

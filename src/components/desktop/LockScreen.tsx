@@ -76,7 +76,7 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
       if (event.defaultPrevented || event.isComposing || event.repeat ||
         event.metaKey || event.ctrlKey || event.altKey ||
         (event.key !== "Enter" && event.key.length !== 1) ||
-        (event.target as Element).closest("a, button, input, textarea, select")) return;
+        (event.target instanceof Element && event.target.closest("a, button, input, textarea, select"))) return;
 
       event.preventDefault();
       enter();

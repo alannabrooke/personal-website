@@ -114,8 +114,8 @@ export function Launchpad() {
   // The full-screen grid closes on Escape wherever focus is, even on the dock button that opened it.
   // An open menu or the search panel takes Escape first. The Windows folder only listens while focus is inside it.
   const onEscape = useEffectEvent((e: KeyboardEvent) => {
-    const target = e.target as Element;
-    if (e.key !== "Escape" || (windowed ? !rootRef.current?.contains(target) : target.closest("header"))) return;
+    const target = e.target instanceof Element ? e.target : null;
+    if (e.key !== "Escape" || (windowed ? !rootRef.current?.contains(target) : target?.closest("header"))) return;
     e.preventDefault();
     if (query) setQuery("");
     else leave();
