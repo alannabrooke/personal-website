@@ -2,7 +2,7 @@
 
 import { Cloud, CloudLightning, CloudRain, CloudSun, Moon, Snowflake, Sun } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, tickers, type CalendarEvent } from "@/components/apps/library/shared";
+import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, readEvents, tickers } from "@/components/apps/library/shared";
 import { useLibraryStorage } from "@/components/apps/library/storage";
 import { cx } from "@/lib/cx";
 import { QuietBoundary } from "./Boundary";
@@ -47,10 +47,10 @@ function Widget({ app, label, className, children }: { app: AppId; label: string
 
 function CalendarWidget() {
   const today = useToday();
-  const [events] = useLibraryStorage("calendar", noEvents);
+  const [events] = useLibraryStorage("calendar", noEvents, readEvents);
   if (!today) return null;
   const key = dayKey(today);
-  const todays = events.filter((event: CalendarEvent) => event.date === key).sort((a, b) => a.time.localeCompare(b.time));
+  const todays = events.filter((event) => event.date === key).sort((a, b) => a.time.localeCompare(b.time));
   const first = new Date(today.getFullYear(), today.getMonth(), 1);
   const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
   const cells = [...Array(first.getDay()).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
@@ -168,7 +168,7 @@ function Spark({ values, up }: { values: readonly number[]; up: boolean }) {
 
 function StocksWidget() {
   const [watchlist] = useLibraryStorage("stocks", defaultWatchlist);
-  const rows = watchlist.filter((s) => s in tickers).slice(0, 3);
+  const rows = watchlist.filter((symbol) => Object.hasOwn(tickers, symbol)).slice(0, 3);
   return (
     <Widget app="stocks" label="Stocks watchlist, sample data. Open Stocks" className="widget-stocks">
       <span className="widget-stocks-head">

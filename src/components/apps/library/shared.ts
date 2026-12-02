@@ -1,6 +1,8 @@
 // Small data shared by the library apps and the desktop widgets. Kept apart from
 // the app modules so the widgets don't pull whole apps into the first load.
 
+import { listOf } from "./storage";
+
 export type Place = { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number };
 
 // The city the Weather and Maps apps and the weather widget start on.
@@ -34,4 +36,7 @@ export const defaultWatchlist: Ticker[] = ["AAPL", "MSFT", "NVDA"];
 
 export type CalendarEvent = { id: string; date: string; title: string; time: string };
 export const noEvents: CalendarEvent[] = [];
+const isText = (value: unknown) => typeof value === "string";
+/** Saved calendar events with the four fields the widget and the app both rely on. */
+export const readEvents = listOf<CalendarEvent>((event) => isText(event.id) && isText(event.date) && isText(event.title) && isText(event.time));
 export const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

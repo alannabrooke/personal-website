@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { githubLink, linkedinLink, profile } from "@/data/content";
-import { dayKey, noEvents, type CalendarEvent } from "./shared";
+import { dayKey, noEvents, readEvents, type CalendarEvent } from "./shared";
 import { useLibraryStorage } from "./storage";
 import { downloadFile } from "./ui";
 
@@ -171,7 +171,7 @@ export const weekOf = (date: Date) => Array.from({ length: 7 }, (_, index) => ad
 export const blankAppointment = (date: string, time = ""): Appointment => ({ id: "", date, title: "", time, end: time ? timeOf(Math.min(hoursOf(time) + 1, 23.75)) : "", where: "", notes: "" });
 
 export function useCalendar() {
-  const [events, setEvents] = useLibraryStorage("calendar", noAppointments);
+  const [events, setEvents] = useLibraryStorage<Appointment[]>("calendar", noAppointments, readEvents);
   const [today] = useState(() => new Date());
   const [selected, setSelected] = useState(today);
   const [view, setView] = useState<CalendarView>("Month");

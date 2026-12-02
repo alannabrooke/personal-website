@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
+import { appCatalog, libraryAppIds, type LibraryAppId } from "@/components/desktop/appCatalog";
 import { APPS } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
@@ -10,7 +10,7 @@ import { TASKBAR_H, osInsets, useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
 import { fitRect, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir, type Screen } from "@/components/desktop/resize";
 import type { AppId } from "@/components/desktop/types";
-import { useLibraryStorage } from "./storage";
+import { useLibraryStorage, type Reader } from "./storage";
 import { cx } from "@/lib/cx";
 
 const portfolioApps: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"];
@@ -21,6 +21,11 @@ const allApps: AppId[] = [
 ];
 
 const LEAVE_MS = 180;
+/** A saved window frame is used only if all four numbers are there. */
+const readFrame: Reader<Rect | null> = (value) => {
+  const frame = value as Partial<Rect>;
+  return [frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) ? (frame as Rect) : undefined;
+};
 const PROGRAMS_MIN = { w: 300, h: 220 };
 
 function appName(id: AppId) {
@@ -60,7 +65,7 @@ export function Launchpad() {
 
   const search = query.trim().toLowerCase();
   const apps = search
-    ? allApps.filter((id) => `${label(id)} ${appName(id)} ${id in appCatalog ? appCatalog[id as keyof typeof appCatalog].keywords : ""}`.toLowerCase().includes(search))
+    ? allApps.filter((id) => `${label(id)} ${appName(id)} ${Object.hasOwn(appCatalog, id) ? appCatalog[id as LibraryAppId].keywords : ""}`.toLowerCase().includes(search))
     : allApps;
   const perPage = cols * rows;
   const pages: AppId[][] = [];
@@ -70,7 +75,7 @@ export function Launchpad() {
 
   // The Windows 98 folder window moves and resizes like the other windows, and remembers where it was left.
   const { w: vw, h: vh } = useViewport();
-  const [saved, setSaved] = useLibraryStorage<Rect | null>("programs-window", null);
+  const [saved, setSaved] = useLibraryStorage("programs-window", null, readFrame);
   const [live, setLive] = useState<Rect | null>(null);
   const screen: Screen = { w: vw, h: vh, top: osInsets("win98").top, bottom: TASKBAR_H };
   const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };

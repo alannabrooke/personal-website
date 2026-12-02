@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { githubLink, linkedinLink, projects, type Project } from "@/data/content";
 import { conditions, dayKey, defaultWatchlist, homePlace, tickers, type Place } from "./shared";
-import { useLibraryStorage } from "./storage";
+import { listOf, useLibraryStorage } from "./storage";
 
 /* --- Browser --------------------------------------------------------------- */
 
@@ -199,11 +199,14 @@ const defaultFavorites: Favorite[] = [
   { title: "Siteinspire", address: "https://www.siteinspire.com/" },
 ];
 const noVisits: Visit[] = [];
+const isFavorite = (item: Record<string, unknown>) => typeof item.title === "string" && typeof item.address === "string";
+const readFavorites = listOf<Favorite>(isFavorite);
+const readVisits = listOf<Visit>((item) => isFavorite(item) && typeof item.at === "number");
 
 /** Favourites and history, kept in the browser and shared by Safari and Internet Explorer. */
 export function useBrowserShelf() {
-  const [favorites, setFavorites] = useLibraryStorage("browser-favorites", defaultFavorites);
-  const [history, setHistory] = useLibraryStorage("browser-history", noVisits);
+  const [favorites, setFavorites] = useLibraryStorage("browser-favorites", defaultFavorites, readFavorites);
+  const [history, setHistory] = useLibraryStorage("browser-history", noVisits, readVisits);
   return {
     favorites,
     history,
@@ -734,12 +737,12 @@ const watchDay = (onChange: () => void) => {
 /** The watchlist, shared by both stock programs and the desktop widget. */
 export function useWatchlist() {
   const [stored, setStored] = useLibraryStorage<string[]>("stocks", defaultWatchlist);
-  const watchlist = useMemo(() => stored.filter((symbol) => symbol in market), [stored]);
+  const watchlist = useMemo(() => stored.filter((symbol) => Object.hasOwn(market, symbol)), [stored]);
   return {
     watchlist,
     quotes: useMemo(() => watchlist.map(makeQuote), [watchlist]),
     available: allSymbols.filter((symbol) => !watchlist.includes(symbol)),
-    add: (symbol: string) => setStored((items) => items.includes(symbol) || !(symbol in market) ? items : [...items, symbol]),
+    add: (symbol: string) => setStored((items) => items.includes(symbol) || !Object.hasOwn(market, symbol) ? items : [...items, symbol]),
     remove: (symbol: string) => setStored((items) => items.filter((item) => item !== symbol)),
     /** Moves a symbol one place up (-1) or down (1). */
     move: (symbol: string, by: -1 | 1) => setStored((items) => {
