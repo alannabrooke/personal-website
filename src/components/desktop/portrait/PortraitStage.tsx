@@ -56,7 +56,14 @@ export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMa
     import("./reveal")
       .then(({ createReveal }) => {
         if (cancelled) return;
-        reveal = createReveal(canvas, { ...THROWBACK, calm: reducedMotion });
+        reveal = createReveal(canvas, {
+          ...THROWBACK,
+          calm: reducedMotion,
+          onLost: () => {
+            revealRef.current = null;
+            setFallback(true);
+          },
+        });
         revealRef.current = reveal;
         if (!reveal) setFallback(true);
       })

@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import type { Rect } from "./resize";
 
 /**
@@ -6,6 +6,7 @@ import type { Rect } from "./resize";
  * Each frame the new position and size are written straight to `el`, and `commit`
  * runs once when the pointer lets go, so the app inside never re-renders mid-drag.
  * `onMove` turns the distance travelled into the frame the window should have.
+ * Returns a function that abandons the drag without committing: call it if `el` goes away.
  */
 export function dragRect(
   e: ReactPointerEvent,
@@ -45,25 +46,51 @@ export function dragRect(
     current = onMove(event.clientX - startX, event.clientY - startY);
     frame ||= requestAnimationFrame(paint);
   };
-  const end = (event: PointerEvent) => {
-    if (event.pointerId !== pointerId) return;
+  let over = false;
+  /** Lets go of everything. Safe to call twice. */
+  const stop = () => {
+    if (over) return false;
+    over = true;
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", end);
     window.removeEventListener("pointercancel", end);
     el.removeEventListener("lostpointercapture", end);
     document.body.style.cursor = "";
     delete root.dataset.dragging;
-    if (!moved) return;
-    if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
     if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    try {
+      if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
+    } catch {
+      // The element or the pointer is already gone.
+    }
+    return true;
+  };
+  function end(event: PointerEvent) {
+    if (event.pointerId !== pointerId || !stop() || !moved) return;
     // Leave the element exactly where the commit will put it, so nothing jumps in between.
     paint();
     commit(current);
-  };
+  }
 
   document.body.style.cursor = cursor;
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", end);
   window.addEventListener("pointercancel", end);
   el.addEventListener("lostpointercapture", end);
+  return () => void stop();
+}
+
+/**
+ * `dragRect` for a component: a drag still under way is abandoned when the component unmounts
+ * (a window closed with the keyboard mid-drag), so nothing is left listening or holding the
+ * page in its dragging state.
+ */
+export function useDragRect() {
+  const cancel = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancel.current?.(), []);
+  return useCallback((...args: Parameters<typeof dragRect>) => {
+    cancel.current?.();
+    cancel.current = dragRect(...args);
+  }, []);
 }

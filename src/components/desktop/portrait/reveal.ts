@@ -49,9 +49,11 @@ type Options = {
   /** Lens radius as a fraction of the stage width. */
   radius: number;
   calm: boolean;
+  /** The browser took the graphics context away. The lens has stopped; show the CSS version. */
+  onLost?: () => void;
 };
 
-export function createReveal(canvas: HTMLCanvasElement, { src, box, radius, calm }: Options): Reveal | null {
+export function createReveal(canvas: HTMLCanvasElement, { src, box, radius, calm, onLost }: Options): Reveal | null {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
   if (!gl) return null;
 
@@ -83,6 +85,16 @@ export function createReveal(canvas: HTMLCanvasElement, { src, box, radius, calm
 
   let ready = false;
   let dead = false;
+  // A lost context draws nothing and its resources are gone. Stop for good and tell the stage,
+  // which swaps in the CSS lens. (destroy() gives the context up on purpose, after `dead` is set.)
+  const lost = (event: Event) => {
+    event.preventDefault();
+    if (dead) return;
+    dead = true;
+    cancelAnimationFrame(frame);
+    onLost?.();
+  };
+  canvas.addEventListener("webglcontextlost", lost);
   const texture = gl.createTexture();
   const image = new Image();
   image.decoding = "async";
@@ -174,6 +186,7 @@ export function createReveal(canvas: HTMLCanvasElement, { src, box, radius, calm
     destroy() {
       dead = true;
       cancelAnimationFrame(frame);
+      canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };

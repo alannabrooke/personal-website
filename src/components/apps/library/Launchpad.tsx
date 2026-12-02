@@ -6,7 +6,7 @@ import { trapTab } from "@/components/desktop/a11y";
 import { appCatalog, libraryAppIds, type LibraryAppId } from "@/components/desktop/appCatalog";
 import { APPS, preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
-import { dragRect } from "@/components/desktop/drag";
+import { useDragRect } from "@/components/desktop/drag";
 import { useViewport } from "@/components/desktop/hooks";
 import { TASKBAR_H, osInsets, useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
@@ -80,6 +80,7 @@ export function Launchpad() {
   // The Windows 98 folder window moves and resizes like the other windows, and remembers where it was left.
   const { w: vw, h: vh } = useViewport();
   const [saved, setSaved] = useLibraryStorage("programs-window", null, readFrame);
+  const dragRect = useDragRect();
   const screen: Screen = { w: vw, h: vh, top: osInsets("win98").top, bottom: TASKBAR_H };
   const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };
   const stored = saved ?? { ...fallback, x: Math.round((vw - fallback.w) / 2), y: Math.round((vh - fallback.h) / 2) };

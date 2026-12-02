@@ -129,6 +129,8 @@ textarea {
 
 .portrait-lens-fallback img {
   inset: auto;
+  /* The photo is wider than the stage, so the reset's max-width: 100% must not squash it. */
+  max-width: none;
   object-fit: fill;
 }
 

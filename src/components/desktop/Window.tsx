@@ -7,7 +7,7 @@ import { windowName } from "./a11y";
 import { APPS, type AppDef, type AppView } from "./apps";
 import { AppBoundary, AppLoading } from "./Boundary";
 import { useDesktopActions } from "./DesktopContext";
-import { dragRect } from "./drag";
+import { useDragRect } from "./drag";
 import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
 import { WIN98_NAMES } from "./win98/names";
@@ -69,6 +69,7 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
   const { w: vw, h: vh } = useViewport();
   const app = APPS[id];
   const frameRef = useRef<HTMLDivElement>(null);
+  const dragRect = useDragRect();
   const os = useOs();
   const win98 = os === "win98";
   const liveTitle = useLiveTitle(id);

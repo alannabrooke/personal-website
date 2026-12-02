@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { announce, Announcer, focusIsLost, focusOrigin, prefersReducedMotion, toast, Toaster, usingKeyboard, windowFrame, windowName } from "./a11y";
-import { QuietBoundary } from "./Boundary";
+import { DismissBoundary, QuietBoundary } from "./Boundary";
 import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
 import { DesktopIcons } from "./DesktopIcons";
 import { DesktopMenu } from "./DesktopMenu";
@@ -192,7 +192,11 @@ export function Desktop() {
     return () => window.removeEventListener("keydown", nextWindow);
   }, []);
 
+  // Windows that are fading out, and how to call each fade off.
+  const closing = useRef(new Map<AppId, () => void>());
   const openApp = useCallback((id: AppId, payload?: string) => {
+    // Reopened while it was still fading out: the window stays, and the old close must not land.
+    closing.current.get(id)?.();
     const from = focusOrigin();
     if (from && !windowFrame(id)?.contains(from)) openers.current.set(id, from);
     dispatch({ type: "open", id, payload });
@@ -203,12 +207,28 @@ export function Desktop() {
     // A Mac window fades and shrinks a little before it goes. Phones, Windows 98, minimized
     // windows and visitors who ask for less motion close at once.
     if (!frame || frame.inert || isMobile || win98 || prefersReducedMotion() || typeof frame.animate !== "function") return close();
-    if (frame.dataset.closing !== undefined) return;
+    if (closing.current.has(id)) return;
     frame.dataset.closing = "";
     const fade = frame.animate({ opacity: [1, 0], transform: ["scale(1)", "scale(0.96)"] }, { duration: CLOSE_MS, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+    let called = false;
+    const finish = (go: boolean) => {
+      if (called) return;
+      called = true;
+      closing.current.delete(id);
+      delete frame.dataset.closing;
+      if (go) close();
+      else fade.cancel();
+    };
+    closing.current.set(id, () => finish(false));
     // The timer is for a tab in the background, where animations stand still.
-    void Promise.race([fade.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, CLOSE_MS + 120))]).then(close);
+    void Promise.race([fade.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, CLOSE_MS + 120))]).then(() => finish(true));
   }, [isMobile, win98]);
+  // The app grid broke or would not download: close it, so the desktop behind is usable, and say so.
+  const launcherFailed = useCallback(() => {
+    dispatch({ type: "close", id: "launchpad" });
+    preloadApp("launchpad");
+    toast("Apps could not be loaded. Please try again.");
+  }, []);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
 
   // Easter eggs (see eggs.ts). The moving ones never play for visitors who ask for less motion.
@@ -227,6 +247,13 @@ export function Desktop() {
     setMenu(null);
     if (refocus) desktopRef.current?.focus({ preventScroll: true });
   }, []);
+  // An item that opens nothing (Time Machine) takes the focused item away with the menu.
+  // Windows opened from the menu have taken focus by now, so this only catches focus left nowhere.
+  const hadMenu = useRef(false);
+  useEffect(() => {
+    if (!menu && hadMenu.current && focusIsLost()) desktopRef.current?.focus({ preventScroll: true });
+    hadMenu.current = menu !== null;
+  }, [menu]);
 
   const actions = useMemo<DesktopActions>(
     () => ({ dispatch, isMobile, openApp, closeApp }),
@@ -289,7 +316,7 @@ export function Desktop() {
         <div className="contents" inert={behindApps}>
           {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
         </div>
-        {mounted && state.wins.launchpad.open && <QuietBoundary><Suspense><Launchpad /></Suspense></QuietBoundary>}
+        {mounted && state.wins.launchpad.open && <DismissBoundary onFail={launcherFailed}><Suspense><Launchpad /></Suspense></DismissBoundary>}
         {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} onClose={closeMenu} /></QuietBoundary>}
       </main>
       {state.power === "on" && (

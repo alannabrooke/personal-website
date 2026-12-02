@@ -18,6 +18,17 @@ export const QuietBoundary = catchError(function Hidden(_props: object, { error 
   return null;
 });
 
+/**
+ * For a layer that covers the desktop (the app grid). If it breaks or its code will not download,
+ * rendering nothing would leave an invisible layer holding everything behind it out of reach,
+ * so `onFail` is called to close it.
+ */
+export const DismissBoundary = catchError(function Dismissed({ onFail }: { onFail: () => void }, { error }: ErrorInfo) {
+  useReport(error);
+  useEffect(onFail, [onFail]);
+  return null;
+});
+
 type AppCrashProps = {
   /** The app's name, for the message. */
   name: string;
