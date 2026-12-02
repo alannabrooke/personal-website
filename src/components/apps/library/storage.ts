@@ -49,6 +49,14 @@ const kind = (value: unknown) => (Array.isArray(value) ? "array" : value === nul
  */
 function conform<T>(value: unknown, fallback: T): T {
   if (fallback === null || fallback === undefined) return value as T;
+  if (Array.isArray(fallback)) {
+    if (!Array.isArray(value)) return fallback;
+    // No list here holds nothing-values, and one would crash the app that maps over it.
+    // A default list with entries also says what kind its entries are. Lists of records pass a reader.
+    const sample = fallback.length ? kind(fallback[0]) : null;
+    const kept = value.filter((item) => item !== null && item !== undefined && (!sample || kind(item) === sample));
+    return (kept.length === value.length ? value : kept) as T;
+  }
   if (!isRecord(fallback)) return kind(value) === kind(fallback) ? (value as T) : fallback;
   if (!isRecord(value)) return fallback;
   const merged: Record<string, unknown> = { ...fallback, ...value };

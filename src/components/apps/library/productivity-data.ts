@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { githubLink, linkedinLink, profile } from "@/data/content";
 import { dayKey, noEvents, readEvents, type CalendarEvent } from "./shared";
-import { useLibraryStorage } from "./storage";
+import { useLibraryStorage, listOf as readList } from "./storage";
 import { downloadFile } from "./ui";
 
 const newId = () => crypto.randomUUID();
@@ -101,11 +101,14 @@ export const ownerContact: Contact = { id: "portfolio", name: profile.name, emai
 export const ownerLinks = [linkedinLink, githubLink];
 export const blankContact: Contact = { id: "", name: "", email: "", phone: "", company: "", notes: "" };
 const defaultContacts: Contact[] = [ownerContact];
+const isText = (value: unknown) => typeof value === "string";
+/** Saved cards with the fields the list sorts, searches and shows. Anything else is dropped. */
+const readContacts = readList<Contact>((item) => isText(item.id) && isText(item.name) && isText(item.email) && isText(item.phone));
 
 export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "?";
 
 export function useContacts() {
-  const [stored, setStored] = useLibraryStorage("contacts", defaultContacts);
+  const [stored, setStored] = useLibraryStorage("contacts", defaultContacts, readContacts);
   const contacts = stored
     .map((entry) => entry.id === ownerContact.id ? ownerContact : entry)
     .toSorted((a, b) => a.name.localeCompare(b.name));
@@ -258,6 +261,7 @@ export const reminderLists = [
 export type ReminderList = (typeof reminderLists)[number]["name"];
 export const listOf = (item: Reminder): ReminderList => reminderLists.find((list) => list.name === item.list)?.name ?? "Reminders";
 const noReminders: Reminder[] = [];
+const readReminders = readList<Reminder>((item) => isText(item.id) && isText(item.title) && typeof item.done === "boolean");
 
 /** "Today", "Tomorrow", "Yesterday" or a short date. */
 export function dueLabel(due: string, today = new Date()) {
@@ -269,7 +273,7 @@ export function dueLabel(due: string, today = new Date()) {
 }
 
 export function useReminders() {
-  const [items, setItems] = useLibraryStorage("reminders", noReminders);
+  const [items, setItems] = useLibraryStorage("reminders", noReminders, readReminders);
   const [todayKey] = useState(() => dayKey(new Date()));
   const open = items.filter((item) => !item.done);
 
@@ -307,9 +311,10 @@ export function saveTaskList(items: Reminder[]) {
 export type Stroke = { color: string; path: string; width?: number; opacity?: number; fill?: string };
 export const BOARD = { width: 800, height: 500 };
 const noStrokes: Stroke[] = [];
+const readStrokes = readList<Stroke>((item) => isText(item.color) && isText(item.path));
 
 export function useBoard() {
-  const [strokes, setStrokes] = useLibraryStorage("freeform", noStrokes);
+  const [strokes, setStrokes] = useLibraryStorage("freeform", noStrokes, readStrokes);
   // Earlier and later versions of the board, for Undo and Redo while the app is open.
   const [past, setPast] = useState<Stroke[][]>([]);
   const [future, setFuture] = useState<Stroke[][]>([]);

@@ -169,10 +169,15 @@ export function useFrameCheck(page: Page, loadKey = "", enabled = true): FrameSt
   const known = url && canFrame(url);
   const key = `${url} ${loadKey}`;
 
+  // The address asked about last time. The same one again under a new load key is a Refresh.
+  const asked = useRef({ url: "", key: "" });
   useEffect(() => {
     if (!url || known) return;
+    const again = asked.current.url === url && asked.current.key !== key;
+    asked.current = { url, key };
     const controller = new AbortController();
-    fetch(`/api/frame-check?url=${encodeURIComponent(url)}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
+    // Refresh asks the site again, past what the server remembers and what the browser has cached.
+    fetch(`/api/frame-check?url=${encodeURIComponent(url)}${again ? "&fresh=1" : ""}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
       .then(async (response) => {
         const verdict = await response.json() as FrameVerdict;
         setLoaded({
@@ -353,10 +358,11 @@ const defaultPlaces: Place[] = [
   { id: 1850147, name: "Tokyo", admin1: "Tokyo", country: "Japan", latitude: 35.6895, longitude: 139.69171 },
 ];
 const noPlaces: Place[] = [];
+const readPlaces = listOf<Place>((item) => typeof item.id === "number" && typeof item.name === "string" && Number.isFinite(item.latitude) && Number.isFinite(item.longitude));
 
 /** The visitor's saved places: the city list in Weather and the favourites in Maps. */
 export function usePlaces() {
-  const [places, setPlaces] = useLibraryStorage("places", defaultPlaces);
+  const [places, setPlaces] = useLibraryStorage("places", defaultPlaces, readPlaces);
   return {
     places,
     isSaved: (place: Place) => places.some((item) => item.id === place.id),
@@ -448,7 +454,7 @@ export function mapView(place: Place, zoom: number, layer: MapLayer) {
 /** Everything the two map programs share: the place on show, zoom, map style, pins and recent places. */
 export function useAtlas(payload?: string) {
   const saved = usePlaces();
-  const [recents, setRecents] = useLibraryStorage("map-recents", noPlaces);
+  const [recents, setRecents] = useLibraryStorage("map-recents", noPlaces, readPlaces);
   const [place, setPlace] = useState(() => parsePlace(payload) ?? homePlace);
   const [zoom, setZoom] = useState(ZOOM_START);
   const [layer, setLayer] = useState<MapLayer>("mapnik");
