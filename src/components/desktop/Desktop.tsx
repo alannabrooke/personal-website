@@ -1,25 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { QuietBoundary } from "./Boundary";
 import { DesktopContext, type DesktopApi } from "./DesktopContext";
-import { Launchpad } from "@/components/apps/library/Launchpad";
 import { DesktopIcons } from "./DesktopIcons";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { Dock } from "./Dock";
 import { useIsMobile, useMounted } from "./hooks";
 import { LockScreen } from "./LockScreen";
 import { MenuBar } from "./MenuBar";
-import { MobileHome } from "./MobileHome";
 import { PortraitStage } from "./portrait/PortraitStage";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import type { AppId } from "./types";
-import { APPS } from "./apps";
+import { APPS, Launchpad, preloadApp } from "./apps";
+import { lazyView } from "./lazy";
 import { useOsChoice, useOsPending, useWin98 } from "./os";
 import { loadWin98 } from "./win98/loader";
 import { Window } from "./Window";
+
+// Only phones show this, so only phones download it.
+const MobileHome = lazyView(() => import("./MobileHome").then((module) => module.MobileHome));
+
+/** Fetched while the browser is idle, because they are the likeliest first clicks. */
+const WARM_APPS: AppId[] = ["notes", "finder", "launchpad"];
 
 export function Desktop() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
@@ -43,6 +48,7 @@ export function Desktop() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("open");
     if (!id || !Object.hasOwn(APPS, id)) return;
+    preloadApp(id as AppId);
     dispatch({ type: "setLocked", locked: false });
     dispatch({ type: "open", id: id as AppId, payload: params.get("doc") ?? undefined });
   }, []);
@@ -50,6 +56,17 @@ export function Desktop() {
     // Not during hydration, when the saved mode has not been read yet.
     if (mounted && !osPending) delete document.documentElement.dataset.osBoot;
   }, [mounted, osPending]);
+  // The apps are not in the first download. Warm the usual first ones while the lock screen is still up.
+  useEffect(() => {
+    if (osPending || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const warm = () => WARM_APPS.forEach((id) => preloadApp(id, win98));
+    if (typeof window.requestIdleCallback !== "function") {
+      const timeout = window.setTimeout(warm, 1200);
+      return () => window.clearTimeout(timeout);
+    }
+    const idle = window.requestIdleCallback(warm, { timeout: 2500 });
+    return () => window.cancelIdleCallback(idle);
+  }, [osPending, win98]);
   const desktopAvailable = state.power === "on" && !state.locked;
 
   useEffect(() => {
@@ -95,7 +112,7 @@ export function Desktop() {
           </QuietBoundary>
         )}
         {/* Each part of the chrome has its own boundary, so one failing never takes the others with it. */}
-        {isMobile ? <QuietBoundary>{w98 ? <w98.PocketHome /> : <MobileHome />}</QuietBoundary> : w98 ? <>
+        {isMobile ? <QuietBoundary>{w98 ? <w98.PocketHome /> : <Suspense><MobileHome /></Suspense>}</QuietBoundary> : w98 ? <>
           <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
           <QuietBoundary><w98.Taskbar /></QuietBoundary>
         </> : <>
@@ -106,7 +123,7 @@ export function Desktop() {
         </>}
         {/* Windows depend on the viewport size, so they render in the browser only. */}
         {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} /></QuietBoundary>)}
-        {mounted && state.wins.launchpad.open && <QuietBoundary><Launchpad /></QuietBoundary>}
+        {mounted && state.wins.launchpad.open && <QuietBoundary><Suspense><Launchpad /></Suspense></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />

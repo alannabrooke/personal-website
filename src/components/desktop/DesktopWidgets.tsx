@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from
 import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, readEvents, tickers } from "@/components/apps/library/shared";
 import { useLibraryStorage } from "@/components/apps/library/storage";
 import { cx } from "@/lib/cx";
+import { preloadApp } from "./apps";
 import { QuietBoundary } from "./Boundary";
 import { useDesktop } from "./DesktopContext";
 import { useMounted } from "./hooks";
@@ -39,7 +40,7 @@ export function DesktopWidgets() {
 function Widget({ app, label, className, children }: { app: AppId; label: string; className?: string; children: ReactNode }) {
   const { openApp } = useDesktop();
   return (
-    <button type="button" aria-label={label} className={cx("widget", className)} onClick={() => openApp(app)}>
+    <button type="button" aria-label={label} className={cx("widget", className)} onPointerEnter={() => preloadApp(app)} onFocus={() => preloadApp(app)} onClick={() => openApp(app)}>
       {children}
     </button>
   );

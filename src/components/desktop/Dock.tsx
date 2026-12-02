@@ -4,7 +4,7 @@ import { useRef, useState, type ComponentType } from "react";
 import { githubLink } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
-import { APPS } from "./apps";
+import { APPS, preloadApp } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { useViewport } from "./hooks";
 import { GitHubIcon } from "./icons";
@@ -51,6 +51,7 @@ export function Dock() {
         bounceKey={win.launch}
         // The Apps icon toggles Launchpad, like F4 on a Mac.
         onClick={() => (id === "launchpad" && win.open ? closeApp(id) : openApp(id))}
+        onWarm={() => preloadApp(id)}
       />
     );
   };
@@ -102,10 +103,12 @@ type ItemProps = {
   running?: boolean;
   bounceKey?: number;
   onClick?: () => void;
+  /** Called when the pointer or keyboard focus reaches the icon, to fetch the app early. */
+  onWarm?: () => void;
   href?: string;
 };
 
-function DockItem({ dockKey, center, label, Icon, base, mouseX, running, bounceKey, onClick, href }: ItemProps) {
+function DockItem({ dockKey, center, label, Icon, base, mouseX, running, bounceKey, onClick, onWarm, href }: ItemProps) {
   // Magnify based on the cursor's distance from this icon's resting centre.
   let size = base;
   if (mouseX !== null && center !== undefined) {
@@ -134,6 +137,8 @@ function DockItem({ dockKey, center, label, Icon, base, mouseX, running, bounceK
   return (
     <div
       data-dock-key={dockKey}
+      onPointerEnter={onWarm}
+      onFocus={onWarm}
       style={{ width: size, height: size }}
       className="relative shrink-0 transition-[width,height] duration-100 ease-out"
     >

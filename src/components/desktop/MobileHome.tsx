@@ -3,7 +3,7 @@
 import { BatteryFull, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { libraryAppIds } from "./appCatalog";
-import { APPS } from "./apps";
+import { APPS, preloadApp } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { formatClockTime, useNowSeconds } from "./hooks";
 import { useSwitchOs } from "./os";
@@ -31,7 +31,7 @@ function PhoneApp({ id, dock = false, style }: { id: AppId; dock?: boolean; styl
   const { Icon, name } = APPS[id];
   const label = labels[id] ?? name;
   return (
-    <button type="button" aria-label={label} className={dock ? "phone-app phone-dock-app" : "phone-app"} style={style} onClick={() => openApp(id)}>
+    <button type="button" aria-label={label} className={dock ? "phone-app phone-dock-app" : "phone-app"} style={style} onPointerDown={() => preloadApp(id)} onClick={() => openApp(id)}>
       <span className="phone-app-art"><Icon /></span>
       {!dock && <span className="phone-app-label">{label}</span>}
     </button>

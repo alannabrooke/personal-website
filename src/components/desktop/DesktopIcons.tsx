@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
+import { preloadApp } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { DocumentIcon, FolderIcon } from "./icons";
 import { osInsets, useOs } from "./os";
@@ -59,6 +60,8 @@ export function DesktopIcons({
             key={e.key}
             type="button"
             style={{ animationDelay: `${100 + index * 46}ms` }}
+            onPointerEnter={() => preloadApp(e.app, win98)}
+            onFocus={() => preloadApp(e.app, win98)}
             onPointerDown={(ev) => {
               ev.stopPropagation();
               onSelect(e.key);

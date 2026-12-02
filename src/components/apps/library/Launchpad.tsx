@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { appCatalog, libraryAppIds, type LibraryAppId } from "@/components/desktop/appCatalog";
-import { APPS } from "@/components/desktop/apps";
+import { APPS, preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
 import { useViewport } from "@/components/desktop/hooks";
 import { TASKBAR_H, osInsets, useOs } from "@/components/desktop/os";
@@ -210,7 +210,7 @@ export function Launchpad() {
                 const { Icon } = APPS[id];
                 return (
                   <li key={id}>
-                    <button type="button" className="launchpad-app" onClick={() => launch(id)}>
+                    <button type="button" className="launchpad-app" onPointerEnter={() => preloadApp(id, win98)} onFocus={() => preloadApp(id, win98)} onClick={() => launch(id)}>
                       <span className="launchpad-art">
                         <Icon />
                         {state.wins[id].open && <span aria-hidden="true" className="launchpad-running" />}
