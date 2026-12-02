@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import site from "./content/site.json";
 
 /**
  * Sent with every response. Deliberately no full Content-Security-Policy: the desktop's
@@ -12,6 +13,8 @@ const securityHeaders = [
   // Other sites cannot put this one in a frame. The desktop's own browser still can, to show pages such as /work.
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // While the content is placeholder text, nothing is to be indexed: pages, images or previews.
+  ...(site.draft === true ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
 ];
 
 // Files in public/ keep their names when they change, so they are cached for a week
