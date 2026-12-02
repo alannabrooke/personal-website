@@ -14,8 +14,9 @@
   color-scheme: light dark;
 
   --bg: #fff;
-  --fg: #0a0a0b;
-  --muted: #696b70;
+  /* A soft black. Most of the chrome is set in --muted, and nothing on the pages is a solid black block. */
+  --fg: #1b1b1d;
+  --muted: #6f7176;
   /* The grey of the header pills and of every quiet card. */
   --surface: #f3f3f4;
   --surface-2: #e8e8ea;
@@ -23,9 +24,6 @@
   /* --accent decorates (dots, marks). --accent-text is the blue that passes 4.5:1 as text. */
   --accent: #2b59ff;
   --accent-text: #1f47e0;
-  /* The dark panels (footer, tool stage) keep these in both colour schemes. */
-  --night: #0b0b10;
-  --on-night: #f5f5f6;
 
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --step-1: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
@@ -59,8 +57,6 @@
     --surface-2: #232427;
     --rule: rgb(245 245 246 / 16%);
     --accent-text: #8ea5ff;
-    /* A step up from the page, so the dark panels still read as panels. */
-    --night: #15161b;
   }
 }
 
@@ -185,18 +181,19 @@
   text-transform: uppercase;
 }
 
+/* Headings are modest on purpose: the pictures are the loud part of a page. */
 .display {
-  font-size: var(--step-5);
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .display-long {
-  font-size: var(--step-4);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: var(--step-3);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
 
 .lead {
@@ -233,8 +230,8 @@
   border-radius: 99rem;
   background: var(--surface);
   color: var(--fg);
-  font: 500 0.9375rem / 1.2 var(--sans);
-  letter-spacing: -0.01em;
+  font: 400 0.875rem / 1.2 var(--sans);
+  letter-spacing: -0.005em;
   cursor: pointer;
   transition: background-color 0.3s;
 }
@@ -252,8 +249,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--bg);
+  color: var(--fg);
   font-size: 0.875rem;
   transition:
     rotate 0.5s var(--ease-out),
@@ -306,7 +303,6 @@
 }
 
 .page {
-  padding-bottom: var(--space);
   counter-reset: section;
 }
 
@@ -354,6 +350,48 @@
     font-size: var(--step-0);
     line-height: 1.4;
     letter-spacing: -0.005em;
+  }
+}
+
+/* The quietest opening, for a page that is all pictures: a lot of white, then one small line
+   that sits on the same columns as the tiles. The heading is the size of the text around it. */
+.intro.intro-quiet {
+  min-height: clamp(9rem, 30svh, 19rem);
+  padding-block: 2rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+.intro.intro-quiet > * {
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.intro.intro-quiet > .display {
+  color: var(--fg);
+  text-wrap: nowrap;
+}
+
+.intro.intro-quiet > .lead {
+  max-width: 30em;
+}
+
+@media (min-width: 64rem) {
+  .intro-quiet > .display {
+    grid-column: 1;
+  }
+
+  .intro-quiet > .lead {
+    grid-column: 3;
+    padding-left: var(--pad);
+  }
+
+  .intro-quiet > .intro-count {
+    grid-column: 4;
+    justify-self: end;
   }
 }
 
@@ -459,7 +497,14 @@
   isolation: isolate;
 }
 
-.tile:focus-visible {
+/* On the work index the link holds the tile and, under it, its one line of words. */
+.tile-link {
+  position: relative;
+  display: block;
+  border-radius: var(--r-tile);
+}
+
+:is(.tile, .tile-link):focus-visible {
   outline-offset: 4px;
 }
 
@@ -488,67 +533,61 @@
 }
 
 /* Hover: the picture grows inside its mask and leans away from the pointer (--mx, --my from SiteMotion). */
-:is(.tile, .next-link):is(:hover, :focus-visible) .media :is(img, .cover) {
+:is(.tile-link, .next-link):is(:hover, :focus-visible) .media :is(img, .cover) {
   scale: 1.07;
   translate: calc(var(--mx, 0) * -2.4%) calc(var(--my, 0) * -2.4%);
 }
 
-.tile:active .media {
+.tile-link:active .media {
   scale: 0.985;
 }
 
-/* The words on a tile: pills along its bottom edge. */
+/* On the work index the tile is itself the picture, so it keeps its own place in the page. */
+.tile.media {
+  position: relative;
+  inset: auto;
+}
+
+.tile-portrait img {
+  object-position: 50% 30%;
+}
+
+/* A tile is only its picture. Its name is said by the label that follows the pointer,
+   and on a touch screen by one small line under the tile. */
 .tile-caption {
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  align-items: center;
-  padding: clamp(0.6rem, 1.4vw, 1.25rem);
-  transition:
-    opacity 0.3s,
-    translate 0.5s var(--ease-out);
-}
-
-.tile-caption > * {
-  padding: 0.4rem 0.75rem;
-  border-radius: 99rem;
-  background: rgb(255 255 255 / 86%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: #0a0a0b;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.55rem var(--pad) 0.9rem;
+  color: var(--muted);
   font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
 }
 
-.tile-caption > .tile-meta {
-  background: rgb(10 10 11 / 55%);
-  color: #fff;
-  font-weight: 400;
+.tile-caption > :first-child {
+  color: var(--fg);
 }
 
-/* With a mouse the label that follows the pointer says the same thing, so the pills step back.
-   They return for keyboard focus. (data-pointer is set by SiteMotion on the first mouse move.) */
+/* With a mouse the line is not shown at all. It comes back, laid over the foot of the picture,
+   for keyboard focus, and for hover when scripts are off and there is no label to follow the pointer. */
 @media (hover: hover) and (pointer: fine) {
-  .site[data-pointer] .tile:not(:focus-visible) .tile-caption {
+  .tile-caption {
+    position: absolute;
+    z-index: 1;
+    inset: auto auto clamp(0.6rem, 1.2vw, 1.1rem) clamp(0.6rem, 1.2vw, 1.1rem);
+    padding: 0.4rem 0.75rem;
+    border-radius: 99rem;
+    background: rgb(255 255 255 / 88%);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     opacity: 0;
-    translate: 0 0.5rem;
-  }
-}
-
-/* On a phone two tiles share a row, so only the name fits. */
-@media (max-width: 40rem) {
-  .tile-caption > .tile-meta {
-    display: none;
+    transition: opacity 0.25s;
   }
 
-  .tile-caption > * {
-    padding: 0.3rem 0.6rem;
-    font-size: 0.75rem;
+  .tile-link:focus-visible .tile-caption,
+  .site:not([data-pointer]) .tile-link:hover .tile-caption {
+    opacity: 1;
   }
 }
 
@@ -569,9 +608,9 @@
 
 .tile-title {
   font-size: var(--step-2);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -580,37 +619,26 @@
   background: var(--bg);
 }
 
-/* The Lab's tile: a soft wash of the tools' colours, like the pages of the tools themselves. */
-.tile-lab,
-.tile-lab:hover {
-  background:
-    radial-gradient(70% 60% at 100% 100%, #ffd9ec, transparent 70%),
-    radial-gradient(70% 60% at 0% 100%, #ffe7c2, transparent 70%),
-    linear-gradient(150deg, #cfe0ff, #e3d8ff 60%);
-  color: #0a0a0b;
-}
-
-.tile-lab .label {
-  color: rgb(10 10 11 / 62%);
-}
-
 /* The label that follows the pointer (components/site/SiteMotion.tsx). */
 .cursor-label {
   position: fixed;
   z-index: 30;
   top: 0;
   left: 0;
-  display: grid;
-  gap: 0.1rem;
-  padding: 0.55rem 0.9rem 0.6rem;
-  border-radius: 1.1rem;
-  background: rgb(10 10 11 / 88%);
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 99rem;
+  background: rgb(255 255 255 / 90%);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  color: #fff;
+  box-shadow:
+    0 0 0 1px rgb(10 10 11 / 6%),
+    0 0.5rem 1.5rem -0.5rem rgb(10 10 11 / 22%);
+  color: #1b1b1d;
   font-size: 0.8125rem;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -626,12 +654,8 @@
   scale: 1;
 }
 
-.cursor-title {
-  font-weight: 500;
-}
-
 .cursor-note {
-  color: rgb(255 255 255 / 66%);
+  color: #6f7176;
 }
 
 .cursor-note:empty {
@@ -677,8 +701,8 @@
 }
 
 .wordmark {
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   white-space: nowrap;
 }
 
@@ -706,18 +730,20 @@
   display: block;
   padding: 0.4rem 0.75rem;
   border-radius: 99rem;
+  color: var(--muted);
   transition:
     background-color 0.25s,
     color 0.25s;
 }
 
 .bar-nav a:hover {
-  background: var(--surface-2);
+  color: var(--fg);
 }
 
+/* The current page: a white pill inside the grey one. */
 .bar-nav a[aria-current] {
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .bar-desktop {
@@ -790,85 +816,46 @@
 
 /* ---------- Shell: footer ---------- */
 
-/* One dark rounded panel, with a low glow of colour behind the name. */
+/* A few small lines under a hairline, on the same four columns as the tiles. */
 .footer {
-  padding: 0 var(--edge) var(--edge);
-}
-
-.footer-panel {
-  position: relative;
-  overflow: hidden;
-  padding-top: clamp(2rem, 5vw, 4.5rem);
-  border-radius: var(--r-tile);
-  background:
-    radial-gradient(60% 34% at 22% 104%, rgb(255 111 165 / 34%), transparent 70%),
-    radial-gradient(60% 38% at 62% 108%, rgb(120 108 255 / 40%), transparent 70%),
-    radial-gradient(50% 30% at 94% 104%, rgb(255 172 92 / 28%), transparent 70%),
-    var(--night);
-  color: var(--on-night);
-  isolation: isolate;
-  --muted: rgb(245 245 246 / 66%);
-  --rule: rgb(245 245 246 / 18%);
-}
-
-.footer-inner {
-  padding-inline: var(--pad);
-}
-
-.footer-mail {
-  display: inline-block;
-  margin-top: 0.9rem;
-  font-size: var(--step-4);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  overflow-wrap: anywhere;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
-  transition: background-size 0.5s var(--ease-out);
-}
-
-.footer-mail:hover {
-  background-position: 100% 100%;
-  background-size: 0% 2px;
-}
-
-.footer-note {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  margin-top: 1.25rem;
+  margin-top: var(--space);
+  padding: 0 var(--gutter) clamp(1.5rem, 3vw, 2.5rem);
   color: var(--muted);
-}
-
-/* A green light: open to work. */
-.footer-note::before {
-  content: "";
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: #35d07f;
-  box-shadow: 0 0 0 0.25rem rgb(53 208 127 / 22%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
 }
 
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem var(--edge);
-  margin-top: clamp(2.5rem, 6vw, 5rem);
-  font-size: 0.9375rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
 }
 
 .footer-grid .label {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 
-.footer-grid li + li {
-  margin-top: 0.25rem;
+.footer-grid a {
+  color: var(--fg);
 }
 
 .footer-grid p:not(.label) {
   max-width: 22em;
+}
+
+/* A green light: open to work. */
+.footer-note::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: #35b877;
+  vertical-align: 0.1em;
 }
 
 @media (min-width: 64rem) {
@@ -878,22 +865,7 @@
 }
 
 .clock {
-  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-}
-
-/* The name, set as wide as the panel and cut off by its bottom edge. */
-.footer-name {
-  margin: clamp(3rem, 9vw, 9rem) 0 -0.15em;
-  font-size: 17.2vw;
-  font-weight: 600;
-  line-height: 0.8;
-  letter-spacing: -0.065em;
-  text-align: center;
-  white-space: nowrap;
-  user-select: none;
-  -webkit-user-select: none;
-  pointer-events: none;
 }
 
 /* ---------- Work index ---------- */
@@ -1008,10 +980,10 @@
 }
 
 .stats dd {
-  font-size: clamp(2rem, 1rem + 4.4vw, 5.5rem);
-  font-weight: 500;
+  font-size: clamp(2rem, 1.2rem + 3vw, 4rem);
+  font-weight: 400;
   line-height: 0.9;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.045em;
 }
 
 .stats dt {
@@ -1093,10 +1065,10 @@
 }
 
 .next-name {
-  font-size: var(--step-5);
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 
 .next-cover {
@@ -1127,9 +1099,9 @@
 .prose h2 {
   margin-top: 2.4em;
   font-size: var(--step-3);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -1185,7 +1157,7 @@
   border-radius: var(--r-card);
   background: var(--surface);
   font-size: var(--step-2);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -1335,13 +1307,7 @@
   font-size: var(--step-2);
 }
 
-/* The dark card: three numbers that are also the way to the rest of the site. */
-.card-count {
-  background: var(--night);
-  color: var(--on-night);
-  --muted: rgb(245 245 246 / 66%);
-}
-
+/* Three numbers that are also the way to the rest of the site. */
 .card-count ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1352,20 +1318,15 @@
   display: grid;
   gap: 0.5rem;
   color: var(--muted);
-  font-size: 0.9375rem;
-  transition: color 0.3s;
-}
-
-.card-count a:hover {
-  color: var(--on-night);
+  font-size: 0.875rem;
 }
 
 .card-number {
-  color: var(--on-night);
-  font-size: clamp(3rem, 1.5rem + 6vw, 7.5rem);
-  font-weight: 500;
-  line-height: 0.85;
-  letter-spacing: -0.065em;
+  color: var(--fg);
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
 }
 
 /* The same soft wash as the Lab, for the card that asks to be answered. */
@@ -1415,9 +1376,9 @@
 
 .post-title {
   font-size: var(--step-3);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
   transition: translate 0.45s var(--ease-out);
 }
@@ -1503,9 +1464,9 @@
   display: block;
   margin-top: 0.6rem;
   font-size: var(--step-3);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
   transition: translate 0.45s var(--ease-out);
 }
@@ -1641,7 +1602,7 @@ li:nth-child(even) > .tile-tool .tile-art {
 
 .job h3 {
   font-size: var(--step-2);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.035em;
 }

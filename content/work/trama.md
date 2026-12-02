@@ -4,8 +4,8 @@ summary: Trama is my own starter kit: design tokens, twenty-four components and 
 services: [Design tokens, Component library, Documentation]
 timeline: Ongoing since 2023
 stats: ["24 | components", "11 kB | CSS for the whole kit", "7 | client sites built on it", "3 days | saved at the start of a project"]
-cover: A close view of thick violet, indigo and lilac threads woven over and under each other
-wide: Paper swatches and chips in violet and lilac laid out on a strict grid beside a steel ruler
+cover: A square of hand-woven cream and grey yarn with a single lilac thread
+wide: Blank swatch cards and chips in white, grey and charcoal on a grid, with a spool of lilac thread
 ---
 
 ## The brief
