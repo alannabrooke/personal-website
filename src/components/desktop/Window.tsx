@@ -1,11 +1,12 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { Suspense, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { cx } from "@/lib/cx";
-import { APPS, type AppDef } from "./apps";
+import { APPS, type AppDef, type AppView } from "./apps";
 import { AppBoundary, AppLoading } from "./Boundary";
-import { useDesktop } from "./DesktopContext";
+import { useDesktopActions } from "./DesktopContext";
+import { dragRect } from "./drag";
 import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
 import { WIN98_NAMES } from "./win98/names";
@@ -34,13 +35,24 @@ const INTERACTIVE = "button, a, input, textarea, select, [data-no-drag]";
 /** How long a window takes to grow or shrink when it is zoomed. */
 const ZOOM_MS = 260;
 
-export function Window({ id }: { id: AppId }) {
-  const { state, dispatch, isMobile } = useDesktop();
+/** The app itself. Memoised, so moving, focusing or zooming its window never re-renders it. */
+const AppBody = memo(function AppBody({ id, name, View, payload }: { id: AppId; name: string; View: AppView; payload?: string }) {
+  const { closeApp } = useDesktopActions();
+  return (
+    <AppBoundary name={name} onRetry={View.preload} onClose={() => closeApp(id)}>
+      <Suspense fallback={<AppLoading name={name} />}>
+        <View payload={payload} />
+      </Suspense>
+    </AppBoundary>
+  );
+});
+
+/** One app window. Memoised on its own slice of the state, so other windows' changes pass it by. */
+export const Window = memo(function Window({ id, st, active }: { id: AppId; st: WinState; active: boolean }) {
+  const { dispatch, isMobile } = useDesktopActions();
   const { w: vw, h: vh } = useViewport();
   const app = APPS[id];
-  const st = state.wins[id];
-  const active = state.focused === id;
-  const [live, setLive] = useState<Rect | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const os = useOs();
   const win98 = os === "win98";
   const liveTitle = useLiveTitle(id);
@@ -68,29 +80,8 @@ export function Window({ id }: { id: AppId }) {
   const clampPos = (r: Rect) => fitRect(r, screen);
 
   // Re-fitted on every render, so resizing the browser never strands a window off screen.
-  const rect = live ?? clampPos(resolveRect(app, st, vw, vh, inset));
+  const rect = clampPos(resolveRect(app, st, vw, vh, inset));
   const canResize = app.resizable !== false && !isMobile && !st.maximized;
-
-  const track = (onMove: (dx: number, dy: number) => Rect, commit: (r: Rect) => void) => {
-    return (e: ReactPointerEvent) => {
-      const sx = e.clientX;
-      const sy = e.clientY;
-      let current = rect;
-      const move = (ev: PointerEvent) => {
-        current = onMove(ev.clientX - sx, ev.clientY - sy);
-        setLive(current);
-      };
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        document.body.style.cursor = "";
-        commit(current);
-        setLive(null);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-    };
-  };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!active) dispatch({ type: "focus", id });
@@ -104,11 +95,13 @@ export function Window({ id }: { id: AppId }) {
     )
       return;
     e.preventDefault();
-    const start = rect;
-    track(
-      (dx, dy) => clampPos({ ...start, x: start.x + dx, y: start.y + dy }),
+    dragRect(
+      e,
+      e.currentTarget,
+      rect,
+      (dx, dy) => clampPos({ ...rect, x: rect.x + dx, y: rect.y + dy }),
       (r) => dispatch({ type: "move", id, x: r.x, y: r.y }),
-    )(e);
+    );
   };
 
   const startResize = (dir: ResizeDir) => (e: ReactPointerEvent) => {
@@ -116,12 +109,15 @@ export function Window({ id }: { id: AppId }) {
     e.preventDefault();
     e.stopPropagation();
     if (!active) dispatch({ type: "focus", id });
-    document.body.style.cursor = RESIZE_CURSOR[dir];
-    const start = rect;
-    track(
-      (dx, dy) => resizeRect(start, dir, dx, dy, app.minSize, screen),
+    if (!frameRef.current) return;
+    dragRect(
+      e,
+      frameRef.current,
+      rect,
+      (dx, dy) => resizeRect(rect, dir, dx, dy, app.minSize, screen),
       (r) => dispatch({ type: "resize", id, ...r }),
-    )(e);
+      RESIZE_CURSOR[dir],
+    );
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
@@ -158,6 +154,8 @@ export function Window({ id }: { id: AppId }) {
 
   return (
     <div
+      ref={frameRef}
+      data-window
       role="dialog"
       aria-label={app.title || app.name}
       aria-hidden={st.minimized || hiddenOnPhone || undefined}
@@ -171,13 +169,11 @@ export function Window({ id }: { id: AppId }) {
         ...style,
         ...minimizedStyle,
         zIndex: st.z,
-        transition: live
-          ? "none"
-          : [
-              "transform 380ms cubic-bezier(.4,0,.2,1)",
-              "opacity 320ms ease",
-              ...(zooming ? ["left", "top", "width", "height"].map((prop) => `${prop} ${ZOOM_MS}ms cubic-bezier(.3,.7,.2,1)`) : []),
-            ].join(", "),
+        transition: [
+          "transform 380ms cubic-bezier(.4,0,.2,1)",
+          "opacity 320ms ease",
+          ...(zooming ? ["left", "top", "width", "height"].map((prop) => `${prop} ${ZOOM_MS}ms cubic-bezier(.3,.7,.2,1)`) : []),
+        ].join(", "),
       }}
       className={cx(
         "absolute flex flex-col overflow-hidden",
@@ -235,11 +231,7 @@ export function Window({ id }: { id: AppId }) {
       )}
 
       <div className={cx("relative min-h-0 flex-1", win98 && cx("w98-stop w98-app", app.dark && "w98-dark", surface), !active && "[&_[data-drag-region]]:opacity-90")}>
-        <AppBoundary name={app.title || app.name} onRetry={Component.preload} onClose={() => dispatch({ type: "close", id })}>
-          <Suspense fallback={<AppLoading name={app.title || app.name} />}>
-            <Component key={st.payloadVersion} payload={st.payload} />
-          </Suspense>
-        </AppBoundary>
+        <AppBody key={st.payloadVersion} id={id} name={app.title || app.name} View={Component} payload={st.payload} />
       </div>
 
       {canResize && RESIZE_HANDLES.map(({ dir, className }) => (
@@ -247,4 +239,4 @@ export function Window({ id }: { id: AppId }) {
       ))}
     </div>
   );
-}
+});

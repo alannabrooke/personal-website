@@ -10,7 +10,7 @@
 import "@/styles/win98/utilities.css";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { APPS } from "@/components/desktop/apps";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktop, useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useOs, useSwitchOs } from "@/components/desktop/os";
 import type { AppId } from "@/components/desktop/types";
 import { PixelIcon, type PixelIconName } from "@/components/desktop/win98/icons";
@@ -127,7 +127,7 @@ type ClockTab = (typeof clockTabs)[number]["id"];
 type ClockApi = ReturnType<typeof useClock>;
 
 export function ClockWin() {
-  const { closeApp } = useDesktop();
+  const { closeApp } = useDesktopActions();
   const [tab, setTab] = useState<ClockTab>("date");
   const clock = useClock(tab === "stopwatch");
   useWindowTitle("clock", "Date/Time Properties");
@@ -473,7 +473,7 @@ const applets: Applet[] = [
 const panelPrefs = { view: "large" as "large" | "details", web: true };
 
 export function ControlPanel() {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const [prefs, setPrefs] = useLibraryStorage("control-panel", panelPrefs);
   const [picked, setPicked] = useState<string | null>(null);
   const [dialog, setDialog] = useState<Applet["dialog"] | null>(null);
@@ -656,7 +656,7 @@ function DesktopThemes({ onClose }: { onClose: () => void }) {
 const systemTabs = [{ id: "general", label: "General" }, { id: "performance", label: "Performance" }] as const;
 
 function SystemProperties({ onClose }: { onClose: () => void }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [tab, setTab] = useState<(typeof systemTabs)[number]["id"]>("general");
   const facts = systemFacts();
   const stats = useSystemStats();
@@ -916,7 +916,7 @@ type DiskDialog = "cleanup" | "scan" | "defrag" | null;
 const exact = (bytes: number) => `${Math.round(bytes).toLocaleString("en-US")} bytes`;
 
 export function DiskTools() {
-  const { closeApp } = useDesktop();
+  const { closeApp } = useDesktopActions();
   const [estimate, refresh] = useStorageEstimate();
   const [prefs, setPrefs] = useDiskPrefs();
   const [tab, setTab] = useState<(typeof diskTabs)[number]["id"]>("general");
@@ -1213,7 +1213,7 @@ const fontType = (font: FontInfo) => (font.raster ? "Raster" : "TrueType");
 const fontSizes = [12, 18, 24, 36, 48, 60, 72];
 
 export function Fonts() {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const { prefs, set } = useFontPrefs();
   const [view, setView] = useState<"large" | "details">("large");
   const [picked, setPicked] = useState<string | null>(null);

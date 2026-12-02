@@ -1,13 +1,13 @@
 "use client";
 
 import { Cloud, CloudLightning, CloudRain, CloudSun, Moon, Snowflake, Sun } from "lucide-react";
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { memo, useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, readEvents, tickers } from "@/components/apps/library/shared";
 import { useLibraryStorage } from "@/components/apps/library/storage";
 import { cx } from "@/lib/cx";
 import { preloadApp } from "./apps";
 import { QuietBoundary } from "./Boundary";
-import { useDesktop } from "./DesktopContext";
+import { useDesktopActions } from "./DesktopContext";
 import { useMounted } from "./hooks";
 import { MENU_BAR_H, type AppId } from "./types";
 
@@ -24,7 +24,7 @@ function useToday() {
   return key ? new Date(`${key}T12:00:00`) : null;
 }
 
-export function DesktopWidgets() {
+export const DesktopWidgets = memo(function DesktopWidgets() {
   const mounted = useMounted();
   // Widgets read the clock and local storage, so they render in the browser only.
   if (!mounted) return null;
@@ -35,10 +35,10 @@ export function DesktopWidgets() {
       <QuietBoundary><StocksWidget /></QuietBoundary>
     </aside>
   );
-}
+});
 
 function Widget({ app, label, className, children }: { app: AppId; label: string; className?: string; children: ReactNode }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   return (
     <button type="button" aria-label={label} className={cx("widget", className)} onPointerEnter={() => preloadApp(app)} onFocus={() => preloadApp(app)} onClick={() => openApp(app)}>
       {children}

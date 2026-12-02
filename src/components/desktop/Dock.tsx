@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState, type ComponentType } from "react";
+import { memo, useRef, type ComponentType } from "react";
 import { githubLink } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { APPS, preloadApp } from "./apps";
-import { useDesktop } from "./DesktopContext";
+import { useDesktop, useDesktopActions } from "./DesktopContext";
 import { useViewport } from "./hooks";
 import { GitHubIcon } from "./icons";
 import type { AppId } from "./types";
@@ -17,68 +17,55 @@ const MAX = 78;
 const RANGE = 140;
 
 export function Dock() {
-  const { state, openApp, closeApp, isMobile } = useDesktop();
+  const { state, isMobile } = useDesktop();
   const [preferences] = useDesktopPreferences();
   const { w: viewportWidth } = useViewport();
-  const [mouseX, setMouseX] = useState<number | null>(null);
-  const [centers, setCenters] = useState<Record<string, number>>({});
   const navRef = useRef<HTMLElement>(null);
+  const base = isMobile ? Math.max(24, Math.min(44, Math.floor((viewportWidth - 78) / (DOCK_APPS.length + 2)))) : BASE;
+  const magnify = !isMobile && preferences.magnification;
+
+  // Magnification follows the pointer outside React: each frame writes the icon sizes
+  // straight to the elements, so moving the mouse over the dock re-renders nothing.
+  const icons = useRef<{ el: HTMLElement; center: number }[]>([]);
+  const frame = useRef(0);
   // Measure every icon's resting centre when the cursor enters (the dock is unmagnified then).
   const measure = () => {
-    const next: Record<string, number> = {};
-    navRef.current?.querySelectorAll<HTMLElement>("[data-dock-key]").forEach((el) => {
+    icons.current = [...(navRef.current?.querySelectorAll<HTMLElement>("[data-dock-key]") ?? [])].map((el) => {
       const r = el.getBoundingClientRect();
-      next[el.dataset.dockKey!] = r.left + r.width / 2;
+      return { el, center: r.left + r.width / 2 };
     });
-    setCenters(next);
   };
-  const base = isMobile ? Math.max(24, Math.min(44, Math.floor((viewportWidth - 78) / (DOCK_APPS.length + 2)))) : BASE;
-  const magnify = isMobile || !preferences.magnification ? null : mouseX;
+  /** Sizes each icon by the cursor's distance from its resting centre. Null puts them all back. */
+  const scale = (mouseX: number | null) => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      for (const { el, center } of icons.current) {
+        const t = mouseX === null ? 0 : Math.max(0, 1 - Math.abs(mouseX - center) / RANGE);
+        const size = base + (MAX - base) * Math.sin((t * Math.PI) / 2) ** 2;
+        el.style.width = el.style.height = `${size}px`;
+      }
+    });
+  };
 
-  const appItem = (id: AppId, label = APPS[id].name) => {
-    const app = APPS[id];
-    const win = state.wins[id];
-    return (
-      <DockItem
-        key={id}
-        dockKey={id}
-        center={centers[id]}
-        label={label}
-        Icon={app.Icon}
-        base={base}
-        mouseX={magnify}
-        running={win.open}
-        bounceKey={win.launch}
-        // The Apps icon toggles Launchpad, like F4 on a Mac.
-        onClick={() => (id === "launchpad" && win.open ? closeApp(id) : openApp(id))}
-        onWarm={() => preloadApp(id)}
-      />
-    );
-  };
+  const appItem = (id: AppId, label?: string) => (
+    <AppDockItem key={id} id={id} label={label} base={base} open={state.wins[id].open} launch={state.wins[id].launch} />
+  );
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-2.5 z-[9000] flex justify-center">
       <nav
         ref={navRef}
         aria-label="Dock"
-        onMouseEnter={measure}
-        onMouseMove={(e) => setMouseX(e.clientX)}
-        onMouseLeave={() => setMouseX(null)}
+        onMouseEnter={magnify ? measure : undefined}
+        onMouseMove={magnify ? (e) => scale(e.clientX) : undefined}
+        onMouseLeave={() => scale(null)}
         className="dock-glass pointer-events-auto flex items-end gap-1.5 rounded-[23px] px-2.5 pt-2 pb-3"
       >
         {DOCK_APPS.map((id) => appItem(id))}
         {!isMobile && (
           <>
             <Divider />
-            <DockItem
-              dockKey="github"
-              center={centers.github}
-              label={githubLink.label}
-              Icon={GitHubIcon}
-              base={base}
-              mouseX={magnify}
-              href={githubLink.href}
-            />
+            <DockItem dockKey="github" label={githubLink.label} Icon={GitHubIcon} base={base} href={githubLink.href} />
           </>
         )}
         {appItem("linkedin", "LinkedIn")}
@@ -89,17 +76,35 @@ export function Dock() {
   );
 }
 
+/** An app's dock icon. Memoised on the two facts it shows, so other windows' changes pass it by. */
+const AppDockItem = memo(function AppDockItem({ id, label, base, open, launch }: { id: AppId; label?: string; base: number; open: boolean; launch: number }) {
+  const { openApp, closeApp } = useDesktopActions();
+  const app = APPS[id];
+  return (
+    <DockItem
+      dockKey={id}
+      label={label ?? app.name}
+      Icon={app.Icon}
+      base={base}
+      running={open}
+      bounceKey={launch}
+      // The Apps icon toggles Launchpad, like F4 on a Mac.
+      onClick={() => (id === "launchpad" && open ? closeApp(id) : openApp(id))}
+      onWarm={() => preloadApp(id)}
+    />
+  );
+});
+
 function Divider() {
   return <div className="mx-0.5 mb-1 h-10 w-px shrink-0 self-end bg-white/25" />;
 }
 
 type ItemProps = {
   dockKey: string;
-  center?: number;
   label: string;
   Icon: ComponentType;
+  /** The resting size. The dock writes larger sizes to the element while the pointer is near. */
   base: number;
-  mouseX: number | null;
   running?: boolean;
   bounceKey?: number;
   onClick?: () => void;
@@ -108,15 +113,7 @@ type ItemProps = {
   href?: string;
 };
 
-function DockItem({ dockKey, center, label, Icon, base, mouseX, running, bounceKey, onClick, onWarm, href }: ItemProps) {
-  // Magnify based on the cursor's distance from this icon's resting centre.
-  let size = base;
-  if (mouseX !== null && center !== undefined) {
-    const d = Math.abs(mouseX - center);
-    const t = Math.max(0, 1 - d / RANGE);
-    size = base + (MAX - base) * Math.sin((t * Math.PI) / 2) ** 2;
-  }
-
+const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, bounceKey, onClick, onWarm, href }: ItemProps) {
   const content = (
     <>
       <span className="dock-tooltip pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-[3px] text-[13px] font-medium group-hover:block group-focus-visible:block">
@@ -139,7 +136,7 @@ function DockItem({ dockKey, center, label, Icon, base, mouseX, running, bounceK
       data-dock-key={dockKey}
       onPointerEnter={onWarm}
       onFocus={onWarm}
-      style={{ width: size, height: size }}
+      style={{ width: base, height: base }}
       className="relative shrink-0 transition-[width,height] duration-100 ease-out"
     >
       {href ? (
@@ -153,4 +150,4 @@ function DockItem({ dockKey, center, label, Icon, base, mouseX, running, bounceK
       )}
     </div>
   );
-}
+});

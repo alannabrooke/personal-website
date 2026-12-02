@@ -2,7 +2,7 @@
 
 import { ChevronLeft, FileText, Inbox, PanelLeft, Reply, Send, SquarePen, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { profile } from "@/data/content";
 import { cx } from "@/lib/cx";
@@ -14,7 +14,7 @@ type Mailbox = "inbox" | "drafts";
 
 /** Mail: an inbox with a welcome from the site's owner, drafts kept in this browser, and a composer. */
 export function MailApp() {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const { drafts, current, setActiveId, compose, updateDraft, deleteDraft, send } = useMailDrafts();
   const [read, markRead] = useReadMail();
   const [mailbox, setMailbox] = useState<Mailbox>("inbox");

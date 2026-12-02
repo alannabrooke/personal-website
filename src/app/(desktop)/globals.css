@@ -343,3 +343,13 @@ html.os-smooth::view-transition-new(root) {
 html.os-switching::view-transition-old(os-wipe) {
   display: none;
 }
+
+/* While a window is dragged or resized (components/desktop/drag.ts), frames must not
+   swallow the pointer, and the window follows it without easing. */
+html[data-dragging] iframe {
+  pointer-events: none;
+}
+
+html[data-dragging] [data-window] {
+  transition: none !important;
+}

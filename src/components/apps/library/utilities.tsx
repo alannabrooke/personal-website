@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { APPS } from "@/components/desktop/apps";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktop, useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useSwitchOs } from "@/components/desktop/os";
 import type { AppId } from "@/components/desktop/types";
 import { profile } from "@/data/content";
@@ -393,7 +393,7 @@ function LinkRow({ icon, color, label, onClick }: { icon: ReactNode; color: stri
 }
 
 export function SystemSettings() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [prefs, setPrefs] = useDesktopPreferences();
   const switchOs = useSwitchOs();
   const [section, setSection] = useState<SectionId>("wallpaper");

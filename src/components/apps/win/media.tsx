@@ -9,7 +9,7 @@
 
 import "@/styles/win98/media.css";
 import { useEffect, useEffectEvent, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppId } from "@/components/desktop/types";
 import { PixelIcon, type PixelIconName } from "@/components/desktop/win98/icons";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
@@ -100,7 +100,7 @@ export function VideoCall() {
   const mic = useMicCheck();
   const [prefs, setPrefs] = useCameraPrefs();
   const [view, setView] = useLibraryStorage("video-call", callView);
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [calling, setCalling] = useState(false);
   const [callee, setCallee] = useState(profile.name);
   const [speaker, setSpeaker] = useState({ on: true, volume: 0.6 });
@@ -808,7 +808,7 @@ function listings(files: { id: string; title: string; about: string }[]): Progra
 
 export function TvWin() {
   const tv = useTV();
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [view, setView] = useState<"guide" | "search">("guide");
   const [statusBar, setStatusBar] = useLibraryStorage("tv-status-bar", true);
   const [picked, setPicked] = useState("sample-0");

@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { FolderIcon } from "@/components/desktop/icons";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
@@ -32,7 +32,7 @@ const TAG_COLORS = ["#ff5f57", "#febc2e", "#28c840", "#2f8cff", "#a15ef7", "#8e8
 const TAGS = [...new Set(projects.flatMap((project) => project.tags))];
 
 export function Finder({ payload }: AppProps) {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const [history, setHistory] = useState<View[]>(() => {
     const project = projects.find((p) => p.id === payload);
     return project ? [{ kind: "all" }, { kind: "project", id: project.id }] : [{ kind: "all" }];

@@ -13,7 +13,7 @@ import {
   Printer, Redo2, Search, Share, Smile, Square, SquarePen, Trash2, Underline, Undo2, User, Users, Video,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { ToolButton } from "../ui";
 import {
   BOARD, blankAppointment, blankContact, calendarViews, clock, dueLabel, emoticons, fontFaces, fontSizes, fromKey, hostThread, initials, layoutDay,
@@ -82,7 +82,7 @@ const stamp = (time: number) => {
 };
 
 export function Messages() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const chat = useMessages();
   const [active, setActive] = useState(hostThread);
   const [pane, setPane] = useState<Pane>("side");
@@ -229,7 +229,7 @@ type ContactGroup = (typeof contactGroups)[number]["name"];
 const contactFields: [keyof Contact, string, string][] = [["company", "company", "text"], ["phone", "mobile", "tel"], ["email", "email", "email"]];
 
 export function Contacts() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const book = useContacts();
   const [group, setGroup] = useState<ContactGroup>("All Contacts");
   const [selected, setSelected] = useState(ownerContact.id);

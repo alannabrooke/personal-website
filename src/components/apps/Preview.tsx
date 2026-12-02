@@ -2,7 +2,7 @@
 
 import { Download, Maximize, PanelLeft, Scan, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { profile, resume } from "@/data/content";
 import { ToolButton, Toolbar } from "./ui";
@@ -15,7 +15,7 @@ export const MIN_ZOOM = 0.3;
 export const MAX_ZOOM = 2;
 
 export function Preview() {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const [thumbnails, setThumbnails] = useState<boolean | null>(null);
   const [manualZoom, setManualZoom] = useState<number | null>(null);
   const [canvasWidth, setCanvasWidth] = useState(0);

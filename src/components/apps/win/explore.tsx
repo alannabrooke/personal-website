@@ -8,7 +8,7 @@
 
 import "@/styles/win98/explore.css";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { githubLink, linkedinLink, profile } from "@/data/content";
 import {
@@ -247,7 +247,7 @@ const iePrefs = { buttons: true, addressBar: true, statusBar: true, text: "mediu
 type ExplorerBar = "search" | "favorites" | "history";
 
 export function InternetExplorer({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const browser = useBrowser(linkedPage(payload));
   const shelf = useBrowserShelf();
   const visits = useVisitCount();
@@ -563,7 +563,7 @@ export function InternetExplorer({ payload }: { payload?: string }) {
 const atlasPrefs = { toolbar: true, statusBar: true, finder: true };
 
 export function Atlas({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const atlas = useAtlas(payload);
   const search = usePlaceSearch();
   const [prefs, setPrefs] = useLibraryStorage("atlas", atlasPrefs);
@@ -784,7 +784,7 @@ const weatherTabs = [{ id: "today", label: "Today" }, { id: "hourly", label: "Ho
 const weatherPrefs = { statusBar: true };
 
 export function WeatherWin({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const weather = useWeather(payload);
   const search = usePlaceSearch();
   const [prefs, setPrefs] = useLibraryStorage("weather-program", weatherPrefs);

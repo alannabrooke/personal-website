@@ -2,7 +2,7 @@
 
 import { Folder, Layers, PanelLeft, Search, SquarePen, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { createPersonalNote, updatePersonalNote, usePersonalNotes } from "@/components/desktop/personalNotes";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
@@ -14,7 +14,7 @@ import { ToolButton, Toolbar } from "./ui";
 const folders = ["All Notes", "Portfolio", "On This Browser"] as const;
 
 export function Notes({ payload }: AppProps) {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const [selected, setSelected] = useState(payload ?? notes[0].id);
   const [desktopList, setDesktopList] = useState(true);
   const [mobileList, setMobileList] = useState(false);

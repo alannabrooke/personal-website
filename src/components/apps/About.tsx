@@ -1,11 +1,11 @@
 "use client";
 
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { AboutIcon } from "@/components/desktop/icons";
 import { profile } from "@/data/content";
 
 export function About() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const rows: [string, string][] = [
     ["Role", profile.title],
     ["Location", profile.location],

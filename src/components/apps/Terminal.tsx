@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import type { AppId } from "@/components/desktop/types";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
@@ -41,7 +41,7 @@ const DOS_ALIASES: Record<string, string> = { dir: "ls", type: "cat", cls: "clea
 
 /** `dos` turns the shell into an MS-DOS Prompt: C:\> prompt, DOS command names, DOS wording. */
 export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
-  const { openApp, closeApp } = useDesktop();
+  const { openApp, closeApp } = useDesktopActions();
   const [directory, setDirectory] = useState<Directory>("~");
   const prompt = dos
     ? `C:\\${profile.handle.toUpperCase()}${directory === "~" ? "" : "\\PROJECTS"}>`

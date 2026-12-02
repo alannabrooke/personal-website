@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { QuietBoundary } from "./Boundary";
-import { DesktopContext, type DesktopApi } from "./DesktopContext";
+import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
 import { DesktopIcons } from "./DesktopIcons";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { Dock } from "./Dock";
@@ -77,15 +77,16 @@ export function Desktop() {
   const closeApp = useCallback((id: AppId) => dispatch({ type: "close", id }), []);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
 
-  const api = useMemo<DesktopApi>(
-    () => ({ state, dispatch, isMobile, openApp, closeApp }),
-    [state, isMobile, openApp, closeApp],
+  const actions = useMemo<DesktopActions>(
+    () => ({ dispatch, isMobile, openApp, closeApp }),
+    [isMobile, openApp, closeApp],
   );
 
   const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
 
   return (
-    <DesktopContext.Provider value={api}>
+    <DesktopActionsContext.Provider value={actions}>
+    <DesktopStateContext.Provider value={state}>
       <main
         ref={desktopRef}
         tabIndex={-1}
@@ -122,13 +123,14 @@ export function Desktop() {
           <QuietBoundary><Dock /></QuietBoundary>
         </>}
         {/* Windows depend on the viewport size, so they render in the browser only. */}
-        {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} /></QuietBoundary>)}
+        {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
         {mounted && state.wins.launchpad.open && <QuietBoundary><Suspense><Launchpad /></Suspense></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />
       )}
       <PowerScreen />
-    </DesktopContext.Provider>
+    </DesktopStateContext.Provider>
+    </DesktopActionsContext.Provider>
   );
 }

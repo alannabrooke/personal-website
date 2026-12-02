@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { WindowsFlag } from "@/components/desktop/win98/WindowsFlag";
 import { sendWindowCommand } from "@/components/desktop/windowCommands";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
@@ -14,7 +14,7 @@ type FontSize = keyof typeof FONT_SIZES;
 
 /** The shell as an MS-DOS Prompt window, with its little toolbar. */
 export function DosPrompt() {
-  const { dispatch } = useDesktop();
+  const { dispatch } = useDesktopActions();
   const [size, setSize] = useState<FontSize>("Auto");
   return (
     <div className="win-app">
@@ -40,7 +40,7 @@ const profileAddress = linkedinLink.href;
 
 /** The LinkedIn shortcut, opened as a page in Internet Explorer. */
 export function LinkedInPage() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   useWindowTitle("linkedin", `${profile.name} | LinkedIn - Microsoft Internet Explorer`);
   const exit = useExitItem("linkedin", "&Close");
   const help = useHelpMenu("Internet Explorer");
@@ -92,7 +92,7 @@ export function LinkedInPage() {
 
 /** About This Site as the About Windows box. */
 export function AboutWindows() {
-  const { openApp, closeApp } = useDesktop();
+  const { openApp, closeApp } = useDesktopActions();
   return (
     <div className="win-app">
       <div className="winver">

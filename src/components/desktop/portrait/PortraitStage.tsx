@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import { useMediaQuery, useMounted } from "../hooks";
 import { FACE, PORTRAIT_SIZES, THROWBACK, portraitSources } from "./config";
 import type { Reveal } from "./reveal";
@@ -28,7 +28,7 @@ function Frame({ name, className, priority }: { name: "smile" | "glance"; classN
  * it falls out of focus behind open windows, and with Time Machine on the pointer wipes
  * through to a childhood photo underneath.
  */
-export function PortraitStage({ surface, soft, timeMachine }: {
+export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMachine }: {
   /** The desktop element. The portrait only reacts to a pointer that is directly over it. */
   surface: RefObject<HTMLElement | null>;
   /** Windows are open: pull focus off the portrait. */
@@ -145,4 +145,4 @@ export function PortraitStage({ surface, soft, timeMachine }: {
       ) : <canvas ref={canvasRef} className="portrait-lens" />)}
     </div>
   );
-}
+});

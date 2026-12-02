@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { appCatalog, libraryAppIds, type LibraryAppId } from "@/components/desktop/appCatalog";
 import { APPS, preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
+import { dragRect } from "@/components/desktop/drag";
 import { useViewport } from "@/components/desktop/hooks";
 import { TASKBAR_H, osInsets, useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
@@ -53,6 +54,7 @@ export function Launchpad() {
   const [page, setPage] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
   const win98 = useOs() === "win98";
@@ -76,39 +78,22 @@ export function Launchpad() {
   // The Windows 98 folder window moves and resizes like the other windows, and remembers where it was left.
   const { w: vw, h: vh } = useViewport();
   const [saved, setSaved] = useLibraryStorage("programs-window", null, readFrame);
-  const [live, setLive] = useState<Rect | null>(null);
   const screen: Screen = { w: vw, h: vh, top: osInsets("win98").top, bottom: TASKBAR_H };
   const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };
   const stored = saved ?? { ...fallback, x: Math.round((vw - fallback.w) / 2), y: Math.round((vh - fallback.h) / 2) };
   // A saved frame may come from a bigger screen, and the browser can be resized while it is open.
-  const frame = live ?? fitRect(stored, screen);
+  const frame = fitRect(stored, screen);
 
-  const track = (e: ReactPointerEvent, onMove: (dx: number, dy: number) => Rect) => {
-    e.preventDefault();
-    let current = frame;
-    const move = (ev: PointerEvent) => {
-      current = onMove(ev.clientX - e.clientX, ev.clientY - e.clientY);
-      setLive(current);
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      document.body.style.cursor = "";
-      setSaved(current);
-      setLive(null);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  };
   const startDrag = (e: ReactPointerEvent) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
-    track(e, (dx, dy) => fitRect({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen));
+    if (e.button !== 0 || !rootRef.current || (e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    dragRect(e, rootRef.current, frame, (dx, dy) => fitRect({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen), setSaved);
   };
   const startResize = (dir: ResizeDir) => (e: ReactPointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !rootRef.current) return;
+    e.preventDefault();
     e.stopPropagation();
-    document.body.style.cursor = RESIZE_CURSOR[dir];
-    track(e, (dx, dy) => resizeRect(frame, dir, dx, dy, PROGRAMS_MIN, screen));
+    dragRect(e, rootRef.current, frame, (dx, dy) => resizeRect(frame, dir, dx, dy, PROGRAMS_MIN, screen), setSaved, RESIZE_CURSOR[dir]);
   };
 
   const leave = (then?: () => void) => {
@@ -136,6 +121,8 @@ export function Launchpad() {
 
   return (
     <div
+      ref={rootRef}
+      data-window={windowed || undefined}
       role="dialog"
       aria-modal={windowed ? undefined : true}
       aria-label={win98 ? "Programs" : "Apps"}

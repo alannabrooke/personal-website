@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { emptyPersonalTrash, updatePersonalNote, usePersonalNotes } from "@/components/desktop/personalNotes";
 import { PixelIcon, type PixelIconName } from "@/components/desktop/win98/icons";
@@ -38,7 +38,7 @@ function WebView({ icon, title, children }: { icon: PixelIconName; title: string
 
 /** Projects as a Windows Explorer folder window. */
 export function Explorer({ payload }: AppProps) {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const [history, setHistory] = useState<Place[]>(() => {
     const project = projects.find((item) => item.id === payload);
     return project ? [{ kind: "projects" }, { kind: "project", id: project.id }] : [{ kind: "projects" }];
@@ -345,7 +345,7 @@ function ProjectProperties({ project, onClose }: { project: Project; onClose: ()
 
 /** Trash as the Recycle Bin: a details list of deleted notes. */
 export function RecycleBin() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const deleted = usePersonalNotes().filter((note) => note.deleted);
   const [selected, setSelected] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);

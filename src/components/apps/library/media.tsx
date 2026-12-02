@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { APPS } from "@/components/desktop/apps";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { cx } from "@/lib/cx";
 import {
   albumOf, albums, books, clock, elsewhere, memoDate, memoFileName, musicArtist, sampleClip, searchStore, showCategories, shows, stamp,
@@ -499,7 +499,7 @@ function ClipCard({ clip, onPlay, onRemove }: { clip: Clip; onPlay: () => void; 
 
 export function TV() {
   const tv = useTV();
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [view, setView] = useState("home");
   const input = useRef<HTMLInputElement>(null);
   const picker = (
@@ -868,7 +868,7 @@ export function FaceTime() {
   const { attach, ...camera } = useCamera();
   const mic = useMicCheck();
   const [prefs, setPrefs] = useCameraPrefs();
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [sheet, setSheet] = useState(false);
   const [saved, setSaved] = useState(false);
   const takePhoto = async () => {

@@ -8,7 +8,7 @@
 
 import "@/styles/win98/productivity.css";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { cx } from "@/lib/cx";
 import {
@@ -51,7 +51,7 @@ function Buddy({ online }: { online: boolean }) {
 }
 
 export function Messenger() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const chat = useMessages();
   const [prefs, setPrefs] = useLibraryStorage("messenger", messengerPrefs);
   const [active, setActive] = useState(hostThread);
@@ -310,7 +310,7 @@ const propertyTabs = [
 type PropertyTab = (typeof propertyTabs)[number]["id"];
 
 export function AddressBook() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const book = useContacts();
   const [prefs, setPrefs] = useLibraryStorage("addressbook", addressPrefs);
   const [query, setQuery] = useState("");
@@ -750,7 +750,7 @@ function AppointmentDialog({ draft, setDraft, onSave, onDelete, onClose }: {
 const outlookPrefs = { pane: true, statusBar: true };
 
 export function CalendarWin() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const cal = useCalendar();
   const tasks = useReminders();
   const [prefs, setPrefs] = useLibraryStorage("outlook-calendar", outlookPrefs);
@@ -877,7 +877,7 @@ const taskColumns: [TaskSort, string][] = [["title", "Subject"], ["due", "Due Da
 const sortValue = (item: Reminder, sort: TaskSort) => sort === "title" ? item.title.toLowerCase() : sort === "due" ? item.due || "9999" : listOf(item);
 
 export function ToDoList() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const tasks = useReminders();
   const [prefs, setPrefs] = useLibraryStorage("outlook-tasks", taskPrefs);
   const [selected, setSelected] = useState<string | null>(null);
@@ -1253,7 +1253,7 @@ function drawBoard(ctx: Ctx, strokes: Stroke[]) {
  * from the Freeform board, and Edit, Paste From Freeform brings the board in again.
  */
 export function Paint() {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const board = useBoard();
   const [saved, setSaved] = useLibraryStorage("paint", "");
   const [view, setView] = useLibraryStorage("paint-view", paintView);
@@ -1630,7 +1630,7 @@ const dateFormats: Intl.DateTimeFormatOptions[] = [
 ];
 
 export function WordPad() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const doc = useRichDocument();
   const [prefs, setPrefs] = useLibraryStorage("wordpad", wordpadPrefs);
   const [dialog, setDialog] = useState<"new" | "save" | "find" | "date" | "clipboard" | null>(null);

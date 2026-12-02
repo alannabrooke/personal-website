@@ -5,7 +5,7 @@ import { useCallback, useId, useState } from "react";
 import { notes, projects } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { appCatalog, libraryAppIds } from "./appCatalog";
-import { useDesktop } from "./DesktopContext";
+import { useDesktopActions } from "./DesktopContext";
 import { FolderIcon } from "./icons";
 import { useOs } from "./os";
 import type { AppId } from "./types";
@@ -40,7 +40,7 @@ const RESULTS: Result[] = [
 ];
 
 export function DesktopSearch({ onDone }: { onDone: () => void }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { MAX_ZOOM, MIN_ZOOM, PAGE_HEIGHT, PAGE_WIDTH, ResumePage } from "../Preview";
@@ -11,7 +11,7 @@ const ZOOMS = [50, 75, 100, 125, 150, 200];
 
 /** The résumé in a Windows document viewer (in the spirit of Acrobat Reader and Imaging). */
 export function DocViewer() {
-  const { isMobile, openApp } = useDesktop();
+  const { isMobile, openApp } = useDesktopActions();
   const [thumbnails, setThumbnails] = useState<boolean | null>(null);
   const [manualZoom, setManualZoom] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
