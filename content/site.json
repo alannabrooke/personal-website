@@ -9,11 +9,28 @@
   "email": "hello@example.com",
   "handle": "alanna",
   "host": "macbook",
-  "tagline": "I make thoughtful, well-crafted things for the web.",
-  "description": "Alanna Brooke is a designer and developer in São Paulo making thoughtful, well-crafted things for the web.",
-  "availability": "Open to select freelance projects",
+  "tagline": "I design and build websites, brand systems and small tools for people who care how things feel.",
+  "description": "Alanna Brooke is an independent designer and developer in São Paulo, making fast websites, brand systems and small creative tools for studios and founders.",
+  "availability": "Open to new projects, usually booked six weeks out",
   "bio": [
-    "A few sentences about who you are, what you do, and what you care about."
+    "I'm an independent designer and developer based in São Paulo. I work with studios and founders on websites, brand systems and the small tools that hold them together.",
+    "I do both halves of the job. The person who draws the layout is the person who ships it, so nothing gets lost in a handoff and nothing gets designed that cannot be built well.",
+    "I like projects with a clear point of view and a real deadline. I care about type, speed and the details nobody asks for. I am suspicious of carousels."
+  ],
+  "now": [
+    "Building: a brand system and site for a ceramics studio, launching in the new year.",
+    "Learning: shader maths, slowly, one small Lab experiment at a time.",
+    "Reading: old type specimen books, mostly for the margins."
+  ],
+  "keywords": [
+    "Alanna Brooke",
+    "designer and developer",
+    "independent web designer",
+    "brand systems",
+    "design systems",
+    "creative developer",
+    "São Paulo",
+    "portfolio"
   ],
   "socials": [
     {

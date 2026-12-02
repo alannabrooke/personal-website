@@ -1,23 +1,54 @@
 {
-  "summary": "A one- or two-line summary.",
+  "$schema": "./schema/resume.schema.json",
+  "summary": "Independent designer and developer with nine years of experience across brand, web and product. I design in the browser, ship what I draw, and care about speed, type and accessibility.",
   "experience": [
     {
-      "role": "Job Title",
-      "company": "Company Name",
-      "period": "2024 – Present",
+      "role": "Independent Designer & Developer",
+      "company": "Self-employed",
+      "period": "2022 – Present",
       "points": [
-        "An accomplishment."
+        "Design and build websites, brand systems and small tools for studios and founders, from first sketch to production.",
+        "Shipped more than twenty projects solo. The most recent seven run on Trama, my own design system."
+      ]
+    },
+    {
+      "role": "Design Lead",
+      "company": "Estúdio Nimbo",
+      "period": "2019 – 2022",
+      "points": [
+        "Led a team of four on brand and web projects for hospitality and culture clients.",
+        "Introduced shared design tokens that cut design-to-build handoff from days to hours."
+      ]
+    },
+    {
+      "role": "Designer & Front-end Developer",
+      "company": "Atelier Graúna",
+      "period": "2017 – 2019",
+      "points": [
+        "Designed and coded marketing sites and editorial projects in a six-person studio.",
+        "Built the studio's first component library and its accessibility checklist."
       ]
     }
   ],
   "education": [
     {
-      "school": "School Name",
-      "degree": "Degree, Field",
-      "period": "2017 – 2021"
+      "school": "Instituto Jacarandá de Design",
+      "degree": "BA, Visual Communication",
+      "period": "2013 – 2017"
     }
   ],
   "skills": [
-    "TypeScript"
+    "Art direction",
+    "Brand identity",
+    "Web design",
+    "Design systems",
+    "Prototyping",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "CSS",
+    "WebGL",
+    "Accessibility",
+    "Figma"
   ]
 }

@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Site",
+  "description": "Who the site is about. Read by the desktop, the pages and the search metadata. See CONTENT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["draft", "url", "name", "initials", "title", "location", "email", "handle", "host", "tagline", "description", "availability", "bio", "socials"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "draft": {
+      "type": "boolean",
+      "description": "true while the words are placeholders: search engines are asked not to index anything. Set to false when the real content is in."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[^/]+$",
+      "description": "The site's public address, with https:// and no slash at the end. Example: https://alanna.design"
+    },
+    "name": { "type": "string", "minLength": 1, "description": "Full name, as shown in the menu bar and page titles." },
+    "initials": { "type": "string", "minLength": 1, "maxLength": 3, "description": "Two letters for the avatar and the icon." },
+    "title": { "type": "string", "minLength": 1, "description": "A short job title. Example: Designer & Developer" },
+    "location": { "type": "string", "minLength": 1, "description": "City and country. Example: São Paulo, Brazil" },
+    "email": { "type": "string", "format": "email", "description": "The address the Mail app and the contact links write to." },
+    "handle": { "type": "string", "pattern": "^[a-z0-9_-]+$", "description": "The user in the Terminal prompt (user@host). Lowercase, no spaces." },
+    "host": { "type": "string", "pattern": "^[a-z0-9_-]+$", "description": "The host in the Terminal prompt (user@host). Lowercase, no spaces." },
+    "tagline": { "type": "string", "minLength": 1, "maxLength": 120, "description": "One sentence about what you do. Shown large on the pages." },
+    "description": {
+      "type": "string",
+      "minLength": 50,
+      "maxLength": 170,
+      "description": "The text under the site's name in search results and link previews. Aim for 150 to 160 characters, written in the third person."
+    },
+    "availability": { "type": "string", "description": "A short status line. Example: Open to new projects from March" },
+    "bio": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "The about text, one string per paragraph. Three short paragraphs read well."
+    },
+    "now": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Optional. Three short lines about what you are doing now."
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Optional. Six to ten search phrases that describe you and your work."
+    },
+    "socials": {
+      "type": "array",
+      "description": "Links to your profiles. The ids github and linkedin are used by the desktop icons, so keep those two.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "href"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Lowercase id. Example: github" },
+          "label": { "type": "string", "minLength": 1, "description": "The name people see. Example: GitHub" },
+          "href": { "type": "string", "pattern": "^https://", "description": "The full link to your profile." }
+        }
+      }
+    }
+  }
+}
