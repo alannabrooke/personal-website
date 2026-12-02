@@ -246,7 +246,16 @@ function checkCaseStudy(file, links) {
     services: listOf(text()),
     timeline: text(),
     stats: listOf(stat, { min: 2, max: 4 }),
+    cover: optional(text({ max: 160 })),
+    wide: optional(text({ max: 160 })),
   });
+  // "cover" and "wide" describe pictures in public/work. Without the files the pages fall back quietly, so say so here.
+  const id = file.slice(file.lastIndexOf("/") + 1, -3);
+  for (const [kind, width] of [["cover", 560], ["wide", 960]]) {
+    if (typeof data[kind] === "string" && !existsSync(at(`public/work/${id}-${kind}-${width}.webp`))) {
+      warn(file, `front matter: "${kind}" describes a picture, but public/work/${id}-${kind}-${width}.webp does not exist. Make the files with: node scripts/work-images.mjs <folder>.`);
+    }
+  }
   checkBody(file, body, firstLine, links, 200);
 }
 

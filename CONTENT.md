@@ -128,6 +128,8 @@ summary: Casa Irerê is a fourteen-room guesthouse. I rebuilt its website around
 services: [Art direction, Web design, Development]
 timeline: 10 weeks, 2025
 stats: ["41% | more direct bookings", "3 | taps from room to request"]
+cover: A terracotta wall with an arched opening onto a turquoise sea
+wide: A quiet guesthouse room with a linen bed and open shutters
 ---
 
 ## The brief
@@ -142,6 +144,18 @@ The story starts here.
 | `services` | A list of what you did. |
 | `timeline` | How long and when, for example `10 weeks, 2025`. |
 | `stats` | Two to four results, each written as `"value | label"`. |
+| `cover` | Optional. What the project's tall picture shows, in one plain sentence (its alt text). See "Project pictures" below. |
+| `wide` | Optional. The same for the wide picture inside the case study. |
+
+### Project pictures
+
+Each project can have two pictures: a tall one (4:5) for its tile on `/work` and the top of its case study, and a wide one (16:9) inside the case study.
+
+1. Save them as `<id>-cover.png` and `<id>-wide.png` in any folder (`.jpg` and `.webp` work too). About 1200 pixels wide for the tall one and 1600 for the wide one is plenty.
+2. Run `node scripts/work-images.mjs <that folder>`. It writes small AVIF and WebP files to `public/work/`.
+3. Describe each picture in the case study's front matter, with `cover:` and `wide:`.
+
+A project without a `cover` line, or without the files, gets a generated pattern in its own colour. The current pictures are placeholders made with an image generator.
 
 Front matter rules (the reader is deliberately simple):
 
