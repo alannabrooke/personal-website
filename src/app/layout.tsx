@@ -1,33 +1,34 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { profile } from "@/data/content";
-import "./globals.css";
+import { isDraft, siteUrl } from "@/lib/site";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
-
-const BOOT_SCRIPT = `try{var o=(location.search.match(/[?&]os=(\\w+)/)||[])[1];if(o?/^win/.test(o):JSON.parse(localStorage.getItem("portfolio-library:desktop")||"{}").os==="win98")document.documentElement.dataset.osBoot="win98"}catch(e){}`;
+// Both sit behind the system fonts in the stacks, so neither is worth a preload.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], preload: false });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
-  title: `${profile.name} · ${profile.title}`,
-  description: profile.tagline,
+  metadataBase: new URL(siteUrl),
+  title: { default: `${profile.name} · ${profile.title}`, template: `%s · ${profile.name}` },
+  description: profile.description,
+  robots: isDraft ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#142c42",
+  viewportFit: "cover",
 };
 
+/**
+ * Two worlds share this shell: the desktop in (desktop) and the plain pages in (site).
+ * Each brings its own styles from its own layout. Links between the two are ordinary
+ * <a> links (a full page load), so one world's styles never leak into the other.
+ */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
-      <body>
-        {/* Runs before the first paint: a visitor who left the site in Windows mode gets a blank
-            teal lock screen (see globals.css) while the Windows code downloads, not a flash of Mac. */}
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
