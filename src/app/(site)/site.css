@@ -59,6 +59,8 @@
     --surface-2: #232427;
     --rule: rgb(245 245 246 / 16%);
     --accent-text: #8ea5ff;
+    /* A step up from the page, so the dark panels still read as panels. */
+    --night: #15161b;
   }
 }
 
@@ -1230,21 +1232,26 @@
 
 /* ---------- About ---------- */
 
+/* The opening: the sentence about her on the left, the portrait as a tall tile on the right. */
 .about-hero {
   display: grid;
-  gap: 2rem var(--edge);
-  padding-block: clamp(2.5rem, 6vw, 5rem) var(--space);
+  gap: var(--edge);
+  padding-inline: var(--edge);
 }
 
-.about-hero .label {
-  margin-bottom: clamp(1rem, 2vw, 1.75rem);
+.about-hero-text {
+  display: grid;
+  gap: 1rem;
+  align-content: end;
+  min-height: clamp(13rem, 34svh, 22rem);
+  padding: clamp(2.5rem, 6vw, 5rem) var(--pad) clamp(1rem, 2vw, 1.75rem);
 }
 
 .portrait picture {
   overflow: hidden;
   border-radius: var(--r-tile);
   background: var(--surface);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 5.1;
 }
 
 .portrait img {
@@ -1260,7 +1267,7 @@
 }
 
 .portrait figcaption {
-  margin-top: 0.75rem;
+  margin: 0.75rem var(--pad) 0;
 }
 
 @media (min-width: 64rem) {
@@ -1271,11 +1278,128 @@
 
   .about-hero-text {
     grid-column: 1 / span 3;
-    padding-right: var(--pad);
+    min-height: 0;
+    padding-bottom: 2.5rem;
   }
 
   .portrait {
     grid-column: 4;
+  }
+}
+
+.about-bio {
+  display: grid;
+  gap: 2rem var(--edge);
+  padding-block: var(--space);
+}
+
+.about-bio-more {
+  max-width: 34rem;
+}
+
+.about-bio-more > * + * {
+  margin-top: 1.1em;
+}
+
+@media (min-width: 64rem) {
+  .about-bio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-bio-more {
+    padding-left: var(--pad);
+  }
+}
+
+/* A bento of cards: what she is doing now, what is on the site, skills and how to reach her. */
+.bento {
+  display: grid;
+  gap: var(--edge);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: var(--pad);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.card > :last-child {
+  margin-top: auto;
+}
+
+.card .lead {
+  font-size: var(--step-2);
+}
+
+/* The dark card: three numbers that are also the way to the rest of the site. */
+.card-count {
+  background: var(--night);
+  color: var(--on-night);
+  --muted: rgb(245 245 246 / 66%);
+}
+
+.card-count ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--edge);
+}
+
+.card-count a {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  transition: color 0.3s;
+}
+
+.card-count a:hover {
+  color: var(--on-night);
+}
+
+.card-number {
+  color: var(--on-night);
+  font-size: clamp(3rem, 1.5rem + 6vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.065em;
+}
+
+/* The same soft wash as the Lab, for the card that asks to be answered. */
+.card-contact {
+  background:
+    radial-gradient(70% 60% at 100% 100%, #ffd9ec, transparent 70%),
+    radial-gradient(70% 60% at 0% 100%, #ffe7c2, transparent 70%),
+    linear-gradient(150deg, #cfe0ff, #e3d8ff 60%);
+  color: #0a0a0b;
+  --muted: rgb(10 10 11 / 62%);
+  --surface: rgb(255 255 255 / 70%);
+  --surface-2: #fff;
+  --fg: #0a0a0b;
+  --bg: #fff;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.card-skills .tags li {
+  background: var(--bg);
+}
+
+@media (min-width: 64rem) {
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .card {
+    grid-column: span 2;
+    min-height: 22rem;
   }
 }
 
@@ -1401,45 +1525,69 @@
 
 /* ---------- Lab ---------- */
 
-.lab-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: clamp(2rem, 4vw, 3.5rem) var(--edge);
+/* A tool's tile: a soft wash of its accent colour, with a small card of pattern at its centre. */
+.tile-tool,
+.tile-tool:hover {
+  background:
+    radial-gradient(70% 60% at 100% 100%, color-mix(in oklab, var(--accent) 30%, #f6e9ff), transparent 70%),
+    linear-gradient(140deg, color-mix(in oklab, var(--accent) 36%, #fff), color-mix(in oklab, var(--accent) 12%, #eaf1ff) 65%);
+  color: #0a0a0b;
 }
 
-.lab-card {
-  display: grid;
-  gap: 0.6rem;
-  align-content: start;
+.tile-tool .label {
+  color: rgb(10 10 11 / 62%);
 }
 
-.lab-card-art {
-  display: block;
+.tile-art {
+  align-self: center;
+  width: 46%;
   overflow: hidden;
-  margin-bottom: 0.5rem;
-  border-radius: var(--r-card);
-  aspect-ratio: 4 / 3;
+  border: 0.4rem solid #fff;
+  border-radius: 22%;
+  background: #fff;
+  box-shadow: 0 1.25rem 2.5rem -1rem rgb(10 10 11 / 35%);
+  aspect-ratio: 1;
+  rotate: -4deg;
+  transition:
+    rotate 0.7s var(--ease-out),
+    scale 0.7s var(--ease-out),
+    translate 0.7s var(--ease-out);
 }
 
-.lab-card-art .cover {
-  transition: scale 0.9s var(--ease-soft);
+li:nth-child(even) > .tile-tool .tile-art {
+  rotate: 3deg;
 }
 
-.lab-card:hover .cover {
-  scale: 1.06;
+.tile-tool:is(:hover, :focus-visible) .tile-art {
+  rotate: 0deg;
+  scale: 1.08;
+  translate: calc(var(--mx, 0) * 6%) calc(var(--my, 0) * 6%);
 }
 
-.lab-card-title {
-  justify-self: start;
-  font-size: var(--step-2);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+.tile-text {
+  display: block;
+  max-width: 24em;
+  margin-top: 0.6rem;
+  color: rgb(10 10 11 / 66%);
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
-.lab-card p {
-  color: var(--muted);
-  font-size: 0.9375rem;
+/* Two tiles share a row on a phone: the title is enough there. */
+@media (max-width: 40rem) {
+  .tile-text,
+  .tile-tool .label {
+    display: none;
+  }
+
+  .tile-tool {
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .tile-title {
+    font-size: var(--step-1);
+  }
 }
 
 /* The tool itself (components/site/LabStage.tsx): one white rounded container
@@ -1606,6 +1754,7 @@
   /* Nothing leans, grows or steps aside. */
   .site .media :is(img, .cover),
   .site .media,
+  .site .tile-art,
   .site .masthead {
     scale: none;
     translate: none;
