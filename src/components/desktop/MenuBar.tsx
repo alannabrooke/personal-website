@@ -2,7 +2,6 @@
 
 import { BatteryFull, History, Search, SlidersHorizontal, Sparkle, Wifi } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { socials } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { announce, focusMenuItem, menuKeyDown, windowFrame } from "./a11y";
@@ -11,19 +10,21 @@ import { useDesktop } from "./DesktopContext";
 import { DesktopSearch, SITE_PAGES } from "./DesktopSearch";
 import { SHOW_LAB } from "./Dock";
 import { useNowMinutes } from "./hooks";
+import { useWallpaper } from "./labWallpaper";
 import { useOs, useSwitchOs } from "./os";
+import { useTimeMachine } from "./portrait/timeMachine";
 import { WIN98_NAMES } from "./win98/names";
 import { WindowsFlag } from "./win98/WindowsFlag";
 import { MENU_BAR_H, type AppId } from "./types";
 import { sendWindowCommand, type WindowCommand } from "./windowCommands";
 
-type Item =
+export type MenuItem =
   | { separator: true }
   | { label: string; action?: () => void; checked?: boolean; disabled?: boolean; hint?: string };
 
-type Menu = { id: string; label: React.ReactNode; bold?: boolean; items: Item[]; mobile?: boolean };
+type Menu = { id: string; label: React.ReactNode; bold?: boolean; items: MenuItem[]; mobile?: boolean };
 
-const SEP: Item = { separator: true };
+export const SEP: MenuItem = { separator: true };
 const STATUS_BUTTON = "flex h-full items-center rounded-[4px] px-2 hover:bg-white/20 aria-expanded:bg-white/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/80";
 
 export function MenuBar() {
@@ -36,11 +37,9 @@ export function MenuBar() {
   const menuId = useId();
   const switchOs = useSwitchOs();
   const win98 = useOs() === "win98";
-  const [preferences, setPreferences] = useDesktopPreferences();
-  const timeMachine = Boolean(preferences.timeMachine);
-  // Counts switch-ons, so the hint replays each time.
-  const [hint, setHint] = useState(0);
-  const canTimeTravel = !win98 && preferences.wallpaper === "portrait";
+  const [timeMachine, setTimeMachine] = useTimeMachine();
+  const { wallpaper } = useWallpaper();
+  const canTimeTravel = !win98 && wallpaper === "portrait";
 
   const focused = state.focused;
   const app = focused ?? "finder";
@@ -104,11 +103,11 @@ export function MenuBar() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
-  const desktopItems: Item[] = [
+  const desktopItems: MenuItem[] = [
     { label: "Show Desktop", action: () => dispatch({ type: "showDesktop" }) },
     { label: "Toggle Full Screen", action: enterFullScreen },
   ];
-  const fileActions: Item[] = [
+  const fileActions: MenuItem[] = [
     ...(app === "notes" ? [{ label: "New Note", action: command("new-note") }] : []),
     ...(app === "mail" ? [{ label: "New Message", action: command("new-message") }] : []),
     ...(app === "photos" ? [{ label: "Import Photos…", action: command("import-photos") }] : []),
@@ -116,7 +115,7 @@ export function MenuBar() {
     ...(app === "preview" ? [{ label: "Open Résumé", action: () => openApp("preview", "resume") }] : []),
     { label: "Close Window", disabled: !focused, action: () => focused && closeApp(focused) },
   ];
-  const viewActions: Item[] = app === "finder" && focused ? [
+  const viewActions: MenuItem[] = app === "finder" && focused ? [
     { label: "as Icons", action: command("icons") },
     { label: "as List", action: command("list") },
     { label: "as Gallery", action: command("gallery") },
@@ -307,8 +306,7 @@ export function MenuBar() {
             title={timeMachine ? "Time Machine is on: hover the portrait" : "Time Machine: look beneath the portrait"}
             onClick={() => {
               setOpenMenu(null);
-              if (!timeMachine) setHint((count) => count + 1);
-              setPreferences((current) => ({ ...current, timeMachine: !timeMachine }));
+              setTimeMachine(!timeMachine);
             }}
             className={cx(STATUS_BUTTON, timeMachine && "bg-white/25")}
           >
@@ -361,18 +359,18 @@ export function MenuBar() {
         <Clock compact={isMobile} />
       </div>
       {openMenu === "search" && <DesktopSearch onDone={() => setOpenMenu(null)} />}
-      <p role="status" className="sr-only">{canTimeTravel && timeMachine ? "Time Machine on. Move the pointer over the portrait to see a childhood photo beneath it." : ""}</p>
-      {canTimeTravel && timeMachine && hint > 0 && (
-        <p key={hint} aria-hidden="true" className="time-machine-hint">{isMobile ? "Touch the portrait to look back" : "Hover over the portrait to look back"}</p>
-      )}
     </header>
   );
 }
 
 type DropdownProps = {
-  items: Item[];
+  items: MenuItem[];
   /** The id of the button that opens this menu, which names it. */
-  labelledBy: string;
+  labelledBy?: string;
+  /** A name for a menu with no button of its own. */
+  label?: string;
+  /** Places the menu at a point on the screen (the desktop's right-click menu) and not under a button. */
+  at?: { x: number; y: number };
   /** Set when the keyboard opened the menu: focus goes straight to this item. */
   focus?: "first" | "last";
   onDone: () => void;
@@ -383,7 +381,7 @@ type DropdownProps = {
   alignRight?: boolean;
 };
 
-function MenuDropdown({ items, labelledBy, focus, onDone, onLeave, onStep, alignRight }: DropdownProps) {
+export function MenuDropdown({ items, labelledBy, label, at, focus, onDone, onLeave, onStep, alignRight }: DropdownProps) {
   // Runs when the menu appears. `focus` is fixed for the life of one open menu.
   const focusItem = useCallback((menu: HTMLDivElement | null) => {
     if (focus) focusMenuItem(menu, focus);
@@ -394,6 +392,8 @@ function MenuDropdown({ items, labelledBy, focus, onDone, onLeave, onStep, align
       ref={focusItem}
       role="menu"
       aria-labelledby={labelledBy}
+      aria-label={label}
+      style={at && { left: at.x, top: at.y }}
       onKeyDown={(e) => {
         if (menuKeyDown(e)) return;
         if (e.key === "Tab") onLeave();
@@ -403,8 +403,8 @@ function MenuDropdown({ items, labelledBy, focus, onDone, onLeave, onStep, align
         }
       }}
       className={cx(
-        "absolute top-[calc(100%+1px)] min-w-[220px] rounded-[8px] border border-black/10 bg-[#f6f6f6]/80 p-[5px] text-[13px] text-black shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-2xl [text-shadow:none] animate-menu-in",
-        alignRight ? "right-0" : "left-0",
+        "min-w-[220px] rounded-[8px] border border-black/10 bg-[#f6f6f6]/80 p-[5px] text-[13px] text-black shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-2xl [text-shadow:none] animate-menu-in",
+        at ? "desktop-menu fixed z-[9500]" : cx("absolute top-[calc(100%+1px)]", alignRight ? "right-0" : "left-0"),
       )}
     >
       {items.map((item, i) =>

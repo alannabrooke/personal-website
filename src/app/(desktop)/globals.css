@@ -160,8 +160,8 @@ textarea {
   background: linear-gradient(270deg, rgb(21 24 27 / 38%) 112px, transparent);
 }
 
-/* Shown for a few seconds when Time Machine is switched on. */
-.time-machine-hint {
+/* A short message above the dock (toast() in components/desktop/a11y.tsx). */
+.desktop-toast {
   position: fixed;
   left: 50%;
   bottom: 118px;
@@ -177,26 +177,48 @@ textarea {
   pointer-events: none;
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
-  animation: time-machine-hint 4.6s ease both;
+  animation: desktop-toast 4.6s ease both;
 }
 
-@keyframes time-machine-hint {
+@keyframes desktop-toast {
   0% { opacity: 0; translate: -50% 6px; }
   8%, 82% { opacity: 1; translate: -50% 0; }
   100% { opacity: 0; translate: -50% 0; }
+}
+
+/* With reduced motion every animation is cut to 1ms, which would hide the message at once. It simply shows, then goes. */
+@media (prefers-reduced-motion: reduce) {
+  .desktop-toast {
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .desktop-toast {
+    background: #17191c;
+  }
+
+  .desktop-menu {
+    background: #f6f6f6;
+  }
 }
 
 .lock-screen.wallpaper {
   background: linear-gradient(156deg, #454741, #57534d 48%, #292d31);
 }
 
-.wallpaper[data-wallpaper="coast"]::before {
+.wallpaper:is([data-wallpaper="coast"], [data-wallpaper="lab"])::before {
   inset: -14px;
   aspect-ratio: auto;
   translate: none;
   mask-image: none;
   filter: none;
   background: #142c42 url("/wallpapers/coastal-dusk.webp") center / cover no-repeat;
+}
+
+/* A gradient made in the Lab. Desktop.tsx sets the variable to the saved picture. */
+.wallpaper[data-wallpaper="lab"]::before {
+  background: #17191c var(--lab-wallpaper) center / cover no-repeat;
 }
 
 .lock-screen::before {

@@ -1,20 +1,22 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
-import { announce, Announcer, focusIsLost, focusOrigin, windowFrame, windowName } from "./a11y";
+import { announce, Announcer, focusIsLost, focusOrigin, toast, Toaster, usingKeyboard, windowFrame, windowName } from "./a11y";
 import { QuietBoundary } from "./Boundary";
 import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
 import { DesktopIcons } from "./DesktopIcons";
+import { DesktopMenu } from "./DesktopMenu";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { Dock } from "./Dock";
 import { useIsMobile, useMounted } from "./hooks";
+import { LAB_WALLPAPER, useWallpaper } from "./labWallpaper";
 import { LockScreen } from "./LockScreen";
 import { MenuBar } from "./MenuBar";
 import { PortraitStage } from "./portrait/PortraitStage";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
-import type { AppId } from "./types";
+import { MENU_BAR_H, type AppId } from "./types";
 import { APPS, Launchpad, preloadApp } from "./apps";
 import { lazyView } from "./lazy";
 import { useOsChoice, useOsPending, useWin98 } from "./os";
@@ -29,8 +31,11 @@ const WARM_APPS: AppId[] = ["notes", "finder", "launchpad"];
 
 export function Desktop() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
-  const [preferences] = useDesktopPreferences();
+  const [preferences, setPreferences] = useDesktopPreferences();
+  const { wallpaper, lab } = useWallpaper();
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
+  // The desktop's own menu (right click, or Shift+F10 with the desktop focused), and where it opened.
+  const [menu, setMenu] = useState<{ x: number; y: number; keys: boolean } | null>(null);
   const desktopRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const mounted = useMounted();
@@ -68,6 +73,15 @@ export function Desktop() {
     const idle = window.requestIdleCallback(warm, { timeout: 2500 });
     return () => window.cancelIdleCallback(idle);
   }, [osPending, win98]);
+  // "Set as desktop wallpaper" in the Lab's gradient tool saves a picture and fires this: show it straight away.
+  useEffect(() => {
+    const apply = () => {
+      setPreferences((current) => ({ ...current, wallpaper: "lab" }));
+      toast("Wallpaper set from the Lab");
+    };
+    window.addEventListener(LAB_WALLPAPER, apply);
+    return () => window.removeEventListener(LAB_WALLPAPER, apply);
+  }, [setPreferences]);
   const desktopAvailable = state.power === "on" && !state.locked;
   const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
   // The Mac and phone app grid is modal: what lies behind it is out of reach until it closes.
@@ -175,6 +189,10 @@ export function Desktop() {
   }, []);
   const closeApp = useCallback((id: AppId) => dispatch({ type: "close", id }), []);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
+  const closeMenu = useCallback((refocus: boolean) => {
+    setMenu(null);
+    if (refocus) desktopRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const actions = useMemo<DesktopActions>(
     () => ({ dispatch, isMobile, openApp, closeApp }),
@@ -191,9 +209,20 @@ export function Desktop() {
         inert={!desktopAvailable}
         data-revealed={desktopAvailable}
         data-mobile={isMobile}
-        data-wallpaper={preferences.wallpaper}
+        data-wallpaper={wallpaper}
         data-os={win98 ? "win98" : "mac"}
+        style={wallpaper === "lab" ? ({ "--lab-wallpaper": `url("${lab}")` } as CSSProperties) : undefined}
         className="wallpaper fixed inset-0 overflow-clip outline-none select-none"
+        onContextMenu={(e) => {
+          // Only the bare Mac desktop has a menu of its own. Everything else keeps the browser's.
+          if (e.target !== e.currentTarget || win98 || isMobile) return;
+          e.preventDefault();
+          const keys = usingKeyboard();
+          // The keyboard has no pointer position, so the menu opens in the middle.
+          const x = keys ? window.innerWidth / 2 - 110 : e.clientX;
+          const y = keys ? window.innerHeight / 2 - 70 : e.clientY;
+          setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(MENU_BAR_H + 4, Math.min(y, window.innerHeight - 150)), keys });
+        }}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) {
             setSelectedIcon(null);
@@ -201,7 +230,7 @@ export function Desktop() {
           }
         }}
       >
-        {!win98 && preferences.wallpaper === "portrait" && (
+        {!win98 && wallpaper === "portrait" && (
           <QuietBoundary>
             <PortraitStage
               surface={desktopRef}
@@ -227,12 +256,14 @@ export function Desktop() {
           {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
         </div>
         {mounted && state.wins.launchpad.open && <QuietBoundary><Suspense><Launchpad /></Suspense></QuietBoundary>}
+        {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} onClose={closeMenu} /></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />
       )}
       <PowerScreen />
       <Announcer />
+      <Toaster />
       {/* Read after a window's name when the keyboard lands on it (see Window.tsx). */}
       <p id="window-keys" hidden>Arrow keys move this window. Shift and arrow keys resize it.</p>
     </DesktopStateContext.Provider>

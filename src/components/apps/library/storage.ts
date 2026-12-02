@@ -148,7 +148,8 @@ export function useLibraryStorage<T>(name: string, fallback: T, reader?: Reader<
 }
 
 const preferences = {
-  wallpaper: "portrait" as "portrait" | "coast",
+  /** "lab" is a gradient made in the Lab (see components/desktop/labWallpaper.ts). */
+  wallpaper: "portrait" as "portrait" | "coast" | "lab",
   magnification: true,
   os: "mac" as "mac" | "win98",
   /** Hovering the portrait wallpaper shows a childhood photo beneath it. */

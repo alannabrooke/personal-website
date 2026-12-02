@@ -15,7 +15,9 @@ import {
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { APPS } from "@/components/desktop/apps";
 import { useDesktop, useDesktopActions } from "@/components/desktop/DesktopContext";
+import { useWallpaper } from "@/components/desktop/labWallpaper";
 import { useSwitchOs } from "@/components/desktop/os";
+import { useTimeMachine } from "@/components/desktop/portrait/timeMachine";
 import type { AppId } from "@/components/desktop/types";
 import { profile } from "@/data/content";
 import { cx } from "@/lib/cx";
@@ -403,7 +405,11 @@ export function SystemSettings() {
   const needle = query.trim().toLowerCase();
   const found = sections.filter((item) => !needle || `${item.name} ${item.words}`.toLowerCase().includes(needle));
   const current = sections.find((item) => item.id === section) ?? sections[0];
-  const picture = WALLPAPERS.find((item) => item.id === prefs.wallpaper) ?? WALLPAPERS[0];
+  // A gradient made in the Lab joins the choices once one exists.
+  const { wallpaper, lab } = useWallpaper();
+  const papers = [...WALLPAPERS, ...(lab ? [{ id: "lab" as const, name: "Lab Gradient", src: lab }] : [])];
+  const picture = papers.find((item) => item.id === wallpaper) ?? papers[0];
+  const [timeMachine, setTimeMachine] = useTimeMachine();
   const go = (id: SectionId) => { setSection(id); setDetail(true); };
   const today = new Date();
 
@@ -463,13 +469,21 @@ export function SystemSettings() {
               </div>
               <Group title="Pictures">
                 <div className="set-papers">
-                  {WALLPAPERS.map((item) => (
-                    <button key={item.id} type="button" aria-pressed={prefs.wallpaper === item.id} onClick={() => setPrefs((value) => ({ ...value, wallpaper: item.id }))}>
+                  {papers.map((item) => (
+                    <button key={item.id} type="button" aria-pressed={wallpaper === item.id} onClick={() => setPrefs((value) => ({ ...value, wallpaper: item.id }))}>
                       <span style={{ backgroundImage: `url(${item.src})` }} aria-hidden="true" />
                       {item.name}
                     </button>
                   ))}
                 </div>
+              </Group>
+              <Group title="Time Machine" note="For the portrait wallpaper. Also in the menu bar, and in the menu a right click on the desktop opens.">
+                <Row label="Look beneath the portrait" detail="Move the pointer over the portrait and a childhood photo shows through.">
+                  <Switch label="Time Machine" checked={timeMachine} onChange={setTimeMachine} />
+                </Row>
+              </Group>
+              <Group note={lab ? undefined : "Set as desktop wallpaper, in Mesh Gradient, adds your own picture to this list."}>
+                <LinkRow icon={<Flower2 className="size-3.5" />} color="#8f6bf0" label="Make a wallpaper in the Lab" onClick={() => openApp("lab-gradient")} />
               </Group>
             </>}
             {section === "dock" && <>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { APPS } from "./apps";
 import type { AppId } from "./types";
 import { WIN98_NAMES } from "./win98/names";
@@ -25,6 +25,33 @@ export function Announcer() {
   const { text, id } = useSyncExternalStore(subscribe, read, read);
   // A new element each time, so the same words said twice are still read out.
   return <div role="status" className="sr-only"><p key={id}>{text}</p></div>;
+}
+
+let shown = { text: "", id: 0 };
+const toastListeners = new Set<() => void>();
+const subscribeToast = (listener: () => void) => {
+  toastListeners.add(listener);
+  return () => toastListeners.delete(listener);
+};
+const readToast = () => shown;
+const TOAST_MS = 4600;
+
+/** Shows `text` in a pill above the dock for a few seconds, and says it (or `spoken`) to screen readers. */
+export function toast(text: string, spoken = text) {
+  announce(spoken);
+  shown = { text, id: shown.id + 1 };
+  toastListeners.forEach((listener) => listener());
+}
+
+export function Toaster() {
+  const { text, id } = useSyncExternalStore(subscribeToast, readToast, readToast);
+  const [done, setDone] = useState(0);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setDone(id), TOAST_MS);
+    return () => window.clearTimeout(timeout);
+  }, [id]);
+  // The words are already spoken by announce(), so the pill is for the eyes only.
+  return id > done ? <p key={id} aria-hidden="true" className="desktop-toast">{text}</p> : null;
 }
 
 /** What a window is called, in the same words its title bar or dock icon uses. */
