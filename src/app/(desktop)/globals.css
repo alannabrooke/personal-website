@@ -277,6 +277,15 @@ textarea {
   pointer-events: none;
 }
 
+/* The visitor asked to come in before the page's code had loaded (see layout.tsx): show that it was heard. */
+html[data-early-open] .lock-screen {
+  cursor: progress;
+}
+
+html[data-early-open] .lock-screen button {
+  background: rgb(0 0 0 / 45%);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .lock-screen {
     --lock-screen-fade: 620ms;
