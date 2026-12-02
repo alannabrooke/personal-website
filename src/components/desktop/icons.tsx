@@ -31,6 +31,9 @@ export function DockIcon({ name }: { name: IconName }) {
         src={override || `/icons/dock/${name}.${extension}`}
         alt=""
         draggable={false}
+        // The dock sits behind the lock screen at first, so its icons load after what is in view.
+        fetchPriority="low"
+        decoding="async"
         className={cx(
           "block object-contain",
           override

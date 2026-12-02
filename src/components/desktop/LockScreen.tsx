@@ -2,9 +2,10 @@
 
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
+import { preload } from "react-dom";
 import { portraitPhoto, profile } from "@/data/content";
-import { formatClockTime, useMediaQuery, useNowSeconds } from "./hooks";
+import { formatClockTime, useMediaQuery, useNowMinutes } from "./hooks";
 import { useOsPending, useWin98 } from "./os";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -14,23 +15,32 @@ const win98AutoOpenSeconds = 12;
 const LOG_ON_MS = 1600;
 const navigationKeys = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock", "Dead", "Unidentified"]);
 
-function LockClock() {
-  const now = useNowSeconds();
-  const date = now === null ? null : new Date(now * 1000);
+/**
+ * The biggest thing on the first screen. The server cannot know the visitor's time, so a short
+ * script in the desktop layout fills the two marked spans before the first paint (the clock is
+ * there without waiting for JavaScript), and React takes over once it has loaded. Until then
+ * each span renders an empty string, never nothing: React only keeps text it expected to find.
+ * The clock stops ticking while the screen is unlocked and out of sight.
+ */
+function LockClock({ live }: { live: boolean }) {
+  const now = useNowMinutes(live);
+  const date = now === null ? null : new Date(now * 60_000);
 
   return (
     <time dateTime={date?.toISOString()} className="flex flex-col items-center gap-3 text-center">
-      <span className="min-h-[1lh] text-sm font-medium text-white/85 sm:text-lg">
-        {date && dateFormat.format(date)}
+      <span data-lock-date suppressHydrationWarning className="min-h-[1lh] text-sm font-medium text-white/85 sm:text-lg">
+        {date ? dateFormat.format(date) : ""}
       </span>
-      <span className="lock-clock-time min-h-[1lh] text-[clamp(3.75rem,min(17vw,18svh),10.25rem)] leading-none font-semibold tracking-[-0.065em] tabular-nums">
-        {date && formatClockTime(date)}
+      <span data-lock-time suppressHydrationWarning className="lock-clock-time min-h-[1lh] text-[clamp(3.75rem,min(17vw,18svh),10.25rem)] leading-none font-semibold tracking-[-0.065em] tabular-nums">
+        {date ? formatClockTime(date) : ""}
       </span>
     </time>
   );
 }
 
-export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => void }) {
+export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => void }) {
+  // The lock background is set in CSS, where the browser finds it late. It is the first image anyone sees.
+  preload("/portraits/calm-800.avif", { as: "image", type: "image/avif", fetchPriority: "high" });
   const touch = useMediaQuery("(pointer: coarse)");
   const w98 = useWin98();
   const win98 = w98 !== null;
@@ -81,7 +91,7 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
       className={`${win98 ? "win-lock" : "wallpaper cursor-pointer"} lock-screen fixed inset-0 z-[10000] isolate overflow-clip text-[#faf9f6]`}
     >
       {w98 ? <w98.Win98Logon touch={touch} loggingIn={loggingIn} onLogOn={() => setLoggingIn(true)} /> : <div className="mx-auto flex h-full flex-col items-center justify-between gap-8 overflow-y-auto px-5 pt-[clamp(2rem,15svh,9rem)] pb-[max(2rem,env(safe-area-inset-bottom),9svh)]">
-        <LockClock />
+        <LockClock live={locked} />
 
         <div className="flex max-w-full flex-col items-center gap-3">
           <button
@@ -89,12 +99,12 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
             className="group flex max-w-full items-center gap-3.5 rounded-full border border-white/30 bg-black/25 py-2 pr-4 pl-2 text-left shadow-lg transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <span className="size-12 shrink-0 overflow-hidden rounded-full ring-1 ring-white/35">
+              {/* Resized by the image optimizer: a 48px avatar does not need the full portrait. */}
               <Image
                 src={portraitPhoto.src}
                 alt=""
-                width={48}
-                height={48}
-                unoptimized
+                width={72}
+                height={108}
                 draggable={false}
                 className="size-full scale-150 object-cover"
               />
@@ -112,4 +122,4 @@ export function LockScreen({ locked, onOpen }: { locked: boolean; onOpen: () => 
       </div>}
     </section>
   );
-}
+});

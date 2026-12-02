@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
 import { DesktopSearch } from "../DesktopSearch";
-import { useNowSeconds } from "../hooks";
+import { useNowMinutes } from "../hooks";
 import { useSwitchOs } from "../os";
 import { WIN98_NAMES } from "./names";
 import type { AppId } from "../types";
@@ -137,7 +137,7 @@ function TaskTitle({ id }: { id: AppId }) {
 }
 
 function Clock() {
-  const now = useNowSeconds();
+  const now = useNowMinutes();
   if (now === null) return null;
-  return <span>{new Date(now * 1000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>;
+  return <span>{new Date(now * 60_000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>;
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { portraitPhoto, profile } from "@/data/content";
-import { useNowSeconds } from "../hooks";
+import { useNowMinutes } from "../hooks";
 import { WindowsFlag } from "./WindowsFlag";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -12,8 +12,8 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: 
  * Choosing the user shows a short "loading your settings" step before the desktop opens.
  */
 export function Win98Logon({ touch, loggingIn, onLogOn }: { touch: boolean; loggingIn: boolean; onLogOn: () => void }) {
-  const now = useNowSeconds();
-  const date = now === null ? null : new Date(now * 1000);
+  const now = useNowMinutes();
+  const date = now === null ? null : new Date(now * 60_000);
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto p-4">
       <div className="w98 window win-lock-dialog my-auto">
@@ -35,7 +35,7 @@ export function Win98Logon({ touch, loggingIn, onLogOn }: { touch: boolean; logg
               </div>
             ) : (
               <button type="button" className="win-lock-user" onClick={onLogOn}>
-                <Image src={portraitPhoto.src} alt="" width={56} height={56} unoptimized draggable={false} />
+                <Image src={portraitPhoto.src} alt="" width={72} height={108} draggable={false} />
                 <span>
                   <b>{profile.name}</b>
                   <span>{profile.title}</span>

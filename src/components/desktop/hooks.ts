@@ -41,6 +41,36 @@ export function useNowSeconds() {
   );
 }
 
+/** Calls `onChange` at the start of every minute, and when the tab comes back into view. */
+function everyMinute(onChange: () => void) {
+  let timeout = 0;
+  const schedule = () => {
+    timeout = window.setTimeout(() => {
+      onChange();
+      schedule();
+    }, 60_000 - (Date.now() % 60_000) + 50);
+  };
+  schedule();
+  // Browsers slow or pause timers in background tabs, so catch up on the way back.
+  document.addEventListener("visibilitychange", onChange);
+  return () => {
+    window.clearTimeout(timeout);
+    document.removeEventListener("visibilitychange", onChange);
+  };
+}
+
+/**
+ * Current time in whole minutes, for clocks that show hours and minutes: one timer a minute
+ * and not one a second. Null on the server. Pass `live` false while the clock is out of sight.
+ */
+export function useNowMinutes(live = true) {
+  return useSyncExternalStore(
+    live ? everyMinute : noopSubscribe,
+    () => Math.floor(Date.now() / 60_000),
+    () => null,
+  );
+}
+
 const clockFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 
 /** Clock time such as "3:50", without AM or PM. Matches the menu bar clock. */

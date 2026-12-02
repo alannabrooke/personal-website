@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { customIcons } from "@/data/content";
 import type { LibraryAppId } from "./appCatalog";
-import { useNowSeconds } from "./hooks";
+import { useNowMinutes, useNowSeconds } from "./hooks";
 import { DockIcon } from "./icons";
 import { useWin98 } from "./os";
 
@@ -25,8 +25,8 @@ function gearPath(teeth: number, outer: number, inner: number) {
 const GEAR = gearPath(12, 25, 20.5);
 
 function CalendarDate() {
-  const seconds = useNowSeconds();
-  const date = seconds === null ? null : new Date(seconds * 1000);
+  const minutes = useNowMinutes();
+  const date = minutes === null ? null : new Date(minutes * 60_000);
   return <>
     <text x="32" y="19" textAnchor="middle" fontSize="9.5" fontWeight="700" letterSpacing=".4" fill="#ff3b30">{date?.toLocaleDateString("en", { weekday: "short" }).toUpperCase()}</text>
     <text x="32" y="50" textAnchor="middle" fontSize="31" fontWeight="500" letterSpacing="-1" fill="#1d1d1f">{date?.getDate()}</text>

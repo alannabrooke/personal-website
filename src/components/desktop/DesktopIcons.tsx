@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { preloadApp } from "./apps";
-import { useDesktop } from "./DesktopContext";
+import { useDesktopActions } from "./DesktopContext";
 import { DocumentIcon, FolderIcon } from "./icons";
 import { osInsets, useOs } from "./os";
 import type { AppId } from "./types";
@@ -23,20 +23,20 @@ const ENTRIES: Entry[] = [
     payload: photo.id,
     icon: (
       <span className="block h-[54px] w-[42px] overflow-hidden rounded-[3px] border-2 border-white bg-white shadow-[0_2px_6px_rgba(0,0,0,.42)]">
-        <Image src={photo.src} alt="" width={38} height={50} unoptimized draggable={false} className="size-full object-cover" />
+        <Image src={photo.src} alt="" width={38} height={50} draggable={false} className="size-full object-cover" />
       </span>
     ),
   })),
 ];
 
-export function DesktopIcons({
+export const DesktopIcons = memo(function DesktopIcons({
   selected,
   onSelect,
 }: {
   selected: string | null;
   onSelect: (key: string | null) => void;
 }) {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const os = useOs();
   const win98 = os === "win98";
   const inset = osInsets(os);
@@ -95,4 +95,4 @@ export function DesktopIcons({
       })}
     </div>
   );
-}
+});

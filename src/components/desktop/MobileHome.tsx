@@ -4,8 +4,8 @@ import { BatteryFull, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { libraryAppIds } from "./appCatalog";
 import { APPS, preloadApp } from "./apps";
-import { useDesktop } from "./DesktopContext";
-import { formatClockTime, useNowSeconds } from "./hooks";
+import { useDesktop, useDesktopActions } from "./DesktopContext";
+import { formatClockTime, useNowMinutes } from "./hooks";
 import { useSwitchOs } from "./os";
 import { WindowsFlag } from "./win98/WindowsFlag";
 import type { AppId } from "./types";
@@ -22,12 +22,12 @@ const moreApps: AppId[] = [
 const labels: Partial<Record<AppId, string>> = { finder: "Files", settings: "Settings", linkedin: "LinkedIn", about: "About", trash: "Trash" };
 
 function StatusTime() {
-  const seconds = useNowSeconds();
-  return <span className="tabular-nums">{seconds !== null && formatClockTime(seconds * 1000)}</span>;
+  const minutes = useNowMinutes();
+  return <span className="tabular-nums">{minutes !== null && formatClockTime(minutes * 60_000)}</span>;
 }
 
 function PhoneApp({ id, dock = false, style }: { id: AppId; dock?: boolean; style?: React.CSSProperties }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const { Icon, name } = APPS[id];
   const label = labels[id] ?? name;
   return (

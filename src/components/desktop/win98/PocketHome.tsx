@@ -4,7 +4,7 @@ import { Sparkle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
-import { useNowSeconds } from "../hooks";
+import { useNowMinutes } from "../hooks";
 import { useSwitchOs } from "../os";
 import type { AppId } from "../types";
 import { PixelIcon } from "./icons";
@@ -39,8 +39,8 @@ export function PocketHome() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
-  const now = useNowSeconds();
-  const date = now === null ? null : new Date(now * 1000);
+  const now = useNowMinutes();
+  const date = now === null ? null : new Date(now * 60_000);
 
   const focused = state.focused;
   const current = focused !== null && state.wins[focused].open && !state.wins[focused].minimized ? focused : null;

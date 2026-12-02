@@ -8,7 +8,7 @@ import { cx } from "@/lib/cx";
 import { APPS } from "./apps";
 import { useDesktop } from "./DesktopContext";
 import { DesktopSearch } from "./DesktopSearch";
-import { useNowSeconds } from "./hooks";
+import { useNowMinutes } from "./hooks";
 import { useOs, useSwitchOs } from "./os";
 import { WIN98_NAMES } from "./win98/names";
 import { WindowsFlag } from "./win98/WindowsFlag";
@@ -354,16 +354,17 @@ function MenuDropdown({ items, onDone, alignRight }: { items: Item[]; onDone: ()
   );
 }
 
+const menuDate = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" });
+const menuTime = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+
 function Clock({ compact }: { compact?: boolean }) {
-  const now = useNowSeconds();
+  const now = useNowMinutes();
   if (now === null) return <span className="px-2" />;
-  const d = new Date(now * 1000);
-  const date = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const d = new Date(now * 60_000);
   return (
     <span className="flex gap-2 whitespace-nowrap px-2 tabular-nums">
-      {!compact && <span>{date.replace(",", "")}</span>}
-      <span>{time}</span>
+      {!compact && <span>{menuDate.format(d).replace(",", "")}</span>}
+      <span>{menuTime.format(d)}</span>
     </span>
   );
 }
