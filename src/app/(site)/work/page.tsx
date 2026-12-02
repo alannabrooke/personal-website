@@ -5,7 +5,7 @@ import { JsonLd, pageMeta } from "@/components/site/seo";
 import { WorkImage } from "@/components/site/WorkImage";
 import { profile } from "@/data/content";
 import { labTools } from "@/lab/registry";
-import { getCaseStudies } from "@/lib/content";
+import { getCaseStudies, hasWorkPicture } from "@/lib/content";
 import { absoluteUrl } from "@/lib/site";
 
 const description = `Selected projects by ${profile.name}: websites, brand systems and small tools, each with a short case study.`;
@@ -77,7 +77,13 @@ export default function WorkPage() {
         <li className="reveal" style={stagger(studies.length)}>
           <Link className="tile-link" href="/lab" data-cursor="The Lab" data-cursor-note={`${labTools.length} small tools`}>
             <span className="tile media">
-              <WorkImage id="lab" kind="cover" alt="A small white instrument with three black sliders and a round dial" color="#d9d8d5" sizes={TILE_SIZES} />
+              <WorkImage
+                id="lab"
+                kind="cover"
+                alt={hasWorkPicture("lab") ? "A small white instrument with three black sliders and a round dial" : undefined}
+                color="#d9d8d5"
+                sizes={TILE_SIZES}
+              />
             </span>
             <span className="tile-caption">
               <h2>The Lab</h2>

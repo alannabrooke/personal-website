@@ -32,6 +32,10 @@ function read(dir: string, slug: string) {
   }
 }
 
+/** True when public/work has the sized files for this picture (made by scripts/work-images.mjs). */
+export const hasWorkPicture = (id: string, kind: "cover" | "wide" = "cover") =>
+  existsSync(path.join(WORK_IMAGES, `${id}-${kind}-${kind === "cover" ? 560 : 960}.webp`));
+
 export type Stat = { value: string; label: string };
 
 export type CaseStudy = {
@@ -56,8 +60,7 @@ export type CaseStudy = {
 function caseStudy(project: Project): CaseStudy {
   const file = read(WORK_DIR, project.id);
   const data = file?.data ?? {};
-  const picture = (kind: "cover" | "wide", width: number) =>
-    (existsSync(path.join(WORK_IMAGES, `${project.id}-${kind}-${width}.webp`)) && text(data[kind])) || undefined;
+  const picture = (kind: "cover" | "wide") => (hasWorkPicture(project.id, kind) && text(data[kind])) || undefined;
   return {
     project,
     title: text(data.title) || project.name,
@@ -69,8 +72,8 @@ function caseStudy(project: Project): CaseStudy {
       const [value, ...label] = stat.split("|");
       return { value: value.trim(), label: label.join("|").trim() };
     }),
-    cover: picture("cover", 560),
-    wide: picture("wide", 960),
+    cover: picture("cover"),
+    wide: picture("wide"),
     body: file?.body.trim() ?? "",
   };
 }
