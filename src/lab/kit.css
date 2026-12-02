@@ -125,9 +125,14 @@
   flex: 1;
   min-height: 26px;
   padding: 3px 6px;
+  /* The Lab pages have no button reset (the desktop does), so the browser's grey face is cleared here. */
+  border: 0;
   border-radius: 6px;
+  background: none;
   color: var(--lab-dim);
+  font: inherit;
   font-size: 12px;
+  cursor: pointer;
 }
 
 .lab-segmented > button[aria-checked="true"] {

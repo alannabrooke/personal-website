@@ -1,19 +1,19 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import type { ComponentType, CSSProperties } from "react";
+import { memo, useContext, type ComponentType, type CSSProperties } from "react";
 import type { AppProps } from "@/components/desktop/apps";
-import { useDesktopActions } from "@/components/desktop/DesktopContext";
+import { DesktopStateContext, useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useOs } from "@/components/desktop/os";
 import { labSlugs, labTool, type LabSlug } from "@/lab/registry";
-import { labViews } from "@/lab/views";
+import { LabPaused, labViews } from "@/lab/views";
 import "@/styles/apps/lab.css";
 
 /**
  * A Lab tool in a desktop window: a slim bar to drag the window by, with the tool's name
  * and a link to its own page, and the tool itself underneath (loaded on demand, see lab/views.tsx).
  */
-function LabWindow({ slug }: { slug: LabSlug }) {
+const LabWindow = memo(function LabWindow({ slug, paused }: { slug: LabSlug; paused: boolean }) {
   const tool = labTool(slug)!;
   const Tool = labViews[slug];
   const { isMobile } = useDesktopActions();
@@ -33,16 +33,21 @@ function LabWindow({ slug }: { slug: LabSlug }) {
         </a>
       </header>
       <div className="lab-window-body">
-        <Tool embedded />
+        <LabPaused value={paused}><Tool embedded /></LabPaused>
       </div>
     </div>
   );
-}
+});
 
 /** One component per tool, so each window keeps its own identity (and state) in React. */
 export const labWindows = Object.fromEntries(labSlugs.map((slug): [string, ComponentType<AppProps>] => [
   slug,
   function LabApp() {
-    return <LabWindow slug={slug} />;
+    // Read here, so the window itself only re-renders when the answer changes.
+    const state = useContext(DesktopStateContext);
+    const { isMobile } = useDesktopActions();
+    const id = `lab-${slug}` as const;
+    const paused = !state || state.locked || state.power !== "on" || state.wins[id].minimized || (isMobile && state.focused !== id);
+    return <LabWindow slug={slug} paused={paused} />;
   },
 ])) as Record<LabSlug, ComponentType<AppProps>>;

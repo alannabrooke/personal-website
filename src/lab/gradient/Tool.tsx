@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button, ColorField, CopyButton, Group, Segmented, Slider, ToolFrame, download } from "../kit";
 import { labTool } from "../registry";
-import type { LabToolProps } from "../views";
+import { useLabPaused, type LabToolProps } from "../views";
 import { createRenderer, cssParts, renderStill, shufflePalette, toCss, type Renderer } from "./engine";
 import "./tool.css";
 
@@ -46,6 +46,7 @@ export default function Tool({ embedded }: LabToolProps) {
   const [choice, setChoice] = useState<boolean | null>(null);
   const reduced = useSyncExternalStore(watchMotion, () => window.matchMedia(REDUCED).matches, () => false);
   const playing = choice ?? !reduced;
+  const paused = useLabPaused();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<Renderer | null>(null);
@@ -87,9 +88,10 @@ export default function Tool({ embedded }: LabToolProps) {
     rendererRef.current?.draw(timeRef.current, pixelRatio());
   }, [look]);
 
-  // The frame loop runs only while something moves and the tab is visible.
+  // The frame loop runs only while something moves and both the tab and the tool's window are visible.
+  // Time is kept in timeRef, so the picture picks up where it stopped.
   useEffect(() => {
-    if (!playing || speed <= 0 || unsupported) return;
+    if (!playing || paused || speed <= 0 || unsupported) return;
     let frame = 0;
     let before = 0;
     const tick = (now: number) => {
@@ -109,7 +111,7 @@ export default function Tool({ embedded }: LabToolProps) {
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", restart);
     };
-  }, [playing, speed, unsupported]);
+  }, [playing, paused, speed, unsupported]);
 
   const shuffle = () => {
     const next = shufflePalette();

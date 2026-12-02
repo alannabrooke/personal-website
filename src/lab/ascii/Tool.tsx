@@ -3,12 +3,13 @@
 /**
  * ASCII Studio: a picture typed out in glyphs, live. This file is the panel: it owns the settings,
  * the three sources (portrait, a local image, the camera) and the exports. The drawing is in engine.ts.
- * The camera is only asked for on a button press, and is released on stop, on unmount and when the tab hides.
+ * The camera is only asked for on a button press, and is released on stop, on unmount, when the tab
+ * hides and when the tool's desktop window is minimized or the desktop locks.
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, CopyButton, Group, Segmented, Slider, Toggle, ToolFrame, download } from "../kit";
 import { labTool } from "../registry";
-import type { LabToolProps } from "../views";
+import { useLabPaused, type LabToolProps } from "../views";
 import { RAMPS, createEngine, type Colour, type Engine } from "./engine";
 import "./tool.css";
 
@@ -41,6 +42,8 @@ export default function Tool({ embedded }: LabToolProps) {
   const streamRef = useRef<MediaStream | null>(null);
   const stillRef = useRef<Still | null>(null);
   const rampId = useId();
+  const paused = useLabPaused();
+  const pausedRef = useRef(paused);
 
   const [columns, setColumns] = useState(120);
   const [ramp, setRamp] = useState<string>(RAMPS.standard);
@@ -103,7 +106,8 @@ export default function Tool({ embedded }: LabToolProps) {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } });
-      if (engineRef.current !== engine || document.visibilityState === "hidden") {
+      // The answer can arrive after the tool was closed, hidden or locked away: do not keep the camera then.
+      if (engineRef.current !== engine || document.visibilityState === "hidden" || pausedRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -148,6 +152,12 @@ export default function Tool({ embedded }: LabToolProps) {
       engineRef.current = null;
     };
   }, [releaseCamera, showStill, stopCamera]);
+
+  // The window was minimized or the desktop locked: nobody is watching, so the camera goes off.
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) stopCamera();
+  }, [paused, stopCamera]);
 
   useEffect(() => {
     engineRef.current?.setLook({ columns, ramp, contrast, invert, colour });

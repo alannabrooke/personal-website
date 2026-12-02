@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import "./kit.css";
 
 /**
@@ -61,18 +61,27 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   options: readonly (T | { value: T; label: string })[];
   onChange: (value: T) => void;
 }) {
+  const items = options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
+  // With nothing chosen (a custom value), the first option is the one Tab lands on.
+  const chosen = Math.max(0, items.findIndex((item) => item.value === value));
+  // One Tab stop for the group; the arrow keys move the choice and the focus together, as radios do.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : step ? (chosen + step + items.length) % items.length : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    onChange(items[next].value);
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+  };
   return (
     <div className="lab-field" role="radiogroup" aria-label={label}>
-      <span className="lab-label">{label}</span>
-      <div className="lab-segmented">
-        {options.map((option) => {
-          const item = typeof option === "string" ? { value: option, label: option } : option;
-          return (
-            <button key={item.value} type="button" role="radio" aria-checked={item.value === value} onClick={() => onChange(item.value)}>
-              {item.label}
-            </button>
-          );
-        })}
+      <span className="lab-label" aria-hidden="true">{label}</span>
+      <div className="lab-segmented" onKeyDown={onKeyDown}>
+        {items.map((item, index) => (
+          <button key={item.value} type="button" role="radio" aria-checked={item.value === value} tabIndex={index === chosen ? 0 : -1} onClick={() => onChange(item.value)}>
+            {item.label}
+          </button>
+        ))}
       </div>
     </div>
   );

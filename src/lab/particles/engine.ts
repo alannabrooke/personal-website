@@ -80,7 +80,7 @@ export function createEngine(host: HTMLElement, ring: HTMLElement, accent: strin
   const controller = new AbortController(), signal = controller.signal;
   const u = {} as Record<(typeof uniformNames)[number], WebGLUniformLocation | null>;
   let buffers: (WebGLBuffer | null)[] = [];
-  let settings = initial, loaded = false, off = false, onscreen = true;
+  let settings = initial, loaded = false, off = false, onscreen = true, paused = false;
   let position = new Float32Array(0), velocity = position, target = position, home = position, stiffness = position;
   let colours = new Uint8Array(0);
   let n = 0, built = 0, cell = 0, ax = 1, ay = 1, W = 0, H = 0, ppu = 1, dpr = 1;
@@ -284,7 +284,7 @@ export function createEngine(host: HTMLElement, ring: HTMLElement, accent: strin
   }
 
   function wake() {
-    if (!raf && !off && W && H && onscreen && document.visibilityState === "visible") raf = requestAnimationFrame(frame);
+    if (!raf && !off && !paused && W && H && onscreen && document.visibilityState === "visible") raf = requestAnimationFrame(frame);
   }
 
   function sleep() {
@@ -344,6 +344,12 @@ export function createEngine(host: HTMLElement, ring: HTMLElement, accent: strin
         settled = false;
       }
       wake();
+    },
+    /** Stops the frame loop while the tool cannot be seen (a minimized window, a locked desktop). */
+    setPaused(next: boolean) {
+      paused = next;
+      if (next) sleep();
+      else wake();
     },
     /** Takes the cropped picture (at most 512px, aspect kept between 2:3 and 3:2) and assembles it. */
     setImage(image: HTMLImageElement, [cropX, cropY, cropW, cropH]: Crop, label: string) {

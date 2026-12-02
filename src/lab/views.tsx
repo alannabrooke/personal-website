@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import { createContext, useContext, type ComponentType } from "react";
 import type { LabSlug } from "./registry";
 
 /**
@@ -9,6 +9,14 @@ import type { LabSlug } from "./registry";
  * Tools fill their container (width and height 100%) and must work from about 360px wide.
  */
 export type LabToolProps = { embedded?: boolean };
+
+/**
+ * True while a tool is mounted but nobody can see it: its desktop window is minimized, or the
+ * desktop is locked or shut down. The browser tab is still visible then, so the page-visibility
+ * event never fires. Tools that animate or hold the camera stop while this is true.
+ */
+export const LabPaused = createContext(false);
+export const useLabPaused = () => useContext(LabPaused);
 
 const Loading = () => <div className="lab-loading" role="status">Loading…</div>;
 const load = (loader: () => Promise<{ default: ComponentType<LabToolProps> }>) => dynamic(loader, { loading: Loading });

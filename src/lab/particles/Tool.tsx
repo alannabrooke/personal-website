@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Group, Segmented, Slider, ToolFrame, download } from "../kit";
 import { labTool } from "../registry";
-import type { LabToolProps } from "../views";
+import { useLabPaused, type LabToolProps } from "../views";
 import { createEngine, type Crop, type Engine, type Settings } from "./engine";
 import "./tool.css";
 
@@ -52,6 +52,8 @@ export default function Tool({ embedded }: LabToolProps) {
   }, []);
 
   useEffect(() => engine.current?.set(settings), [settings]);
+  const paused = useLabPaused();
+  useEffect(() => engine.current?.setPaused(paused), [paused]);
 
   /** Reads a picture in this tab only: nothing is uploaded, and the object URL is dropped straight away. */
   async function show(src: string | Blob | undefined, crop: Crop, label: string, mine: boolean) {
