@@ -1,7 +1,8 @@
 "use client";
 
-import { Power, Sparkle } from "lucide-react";
+import { Power } from "lucide-react";
 import { useEffect } from "react";
+import { BrandMark } from "./BrandMark";
 import { useDesktop } from "./DesktopContext";
 
 /** Shown after "Shut Down…": a black screen, then a short boot animation. */
@@ -33,7 +34,7 @@ export function PowerScreen() {
         </button>
       ) : (
         <div className="flex flex-col items-center gap-14">
-          <Sparkle className="size-20 fill-white" />
+          <BrandMark className="size-20" />
           <div role="progressbar" aria-label="Starting up" className="h-[5px] w-52 overflow-hidden rounded-full bg-white/25">
             <div className="h-full animate-boot-progress rounded-full bg-white" />
           </div>

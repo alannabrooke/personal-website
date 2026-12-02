@@ -1,11 +1,12 @@
 "use client";
 
-import { BatteryFull, History, Search, SlidersHorizontal, Sparkle, Wifi } from "lucide-react";
+import { BatteryFull, History, Search, SlidersHorizontal, Wifi } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { socials } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { announce, focusMenuItem, menuKeyDown, windowFrame } from "./a11y";
 import { APPS } from "./apps";
+import { BrandMark } from "./BrandMark";
 import { useDesktop } from "./DesktopContext";
 import { DesktopSearch, SITE_PAGES } from "./DesktopSearch";
 import { SHOW_LAB } from "./Dock";
@@ -138,7 +139,7 @@ export function MenuBar() {
     {
       id: "logo",
       mobile: true,
-      label: win98 ? <WindowsFlag className="size-[14px]" /> : <Sparkle aria-hidden="true" className="size-[15px] fill-current" />,
+      label: win98 ? <WindowsFlag className="size-[14px]" /> : <BrandMark className="size-[15px]" />,
       items: [
         { label: "About This Site", action: () => openApp("about") },
         { label: "Apps", action: () => openApp("launchpad") },
@@ -325,7 +326,9 @@ export function MenuBar() {
             }}
             className={STATUS_BUTTON}
           >
-            {win98 ? <Sparkle aria-hidden="true" className="size-[14px] fill-current" /> : <WindowsFlag className="size-[14px]" />}
+            {win98 ? <BrandMark className="size-[14px]" /> : <WindowsFlag className="size-[14px]" />}
+            {/* Named on wide screens, so the other desktop is found without hunting through icons. */}
+            <span className="ml-1.5 max-lg:hidden">{win98 ? "Mac" : "Windows 98"}</span>
           </button>
         )}
         <button

@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkle, X } from "lucide-react";
+import { X } from "lucide-react";
+import { BrandMark } from "../BrandMark";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { focusMenuItem, menuKeyDown } from "../a11y";
 import { APPS } from "../apps";
@@ -125,7 +126,7 @@ export function PocketHome() {
             {appItem("settings")}
             {appItem("about")}
             <hr />
-            {menuItem("Switch to Mac", <Sparkle className="size-full fill-current" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
+            {menuItem("Switch to Mac", <BrandMark className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
             {menuItem("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
             {menuItem("Shut Down…", null, () => dispatch({ type: "power", power: "off" }))}
           </div>
@@ -161,7 +162,7 @@ export function PocketHome() {
         </button>
         <div className="pocket-tray">
           <button type="button" data-os-toggle aria-label="Switch to Mac" onClick={(e) => switchOs(e.currentTarget)}>
-            <Sparkle aria-hidden="true" className="size-4 fill-current" />
+            <BrandMark className="size-4" />
           </button>
           <span>{date?.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
         </div>

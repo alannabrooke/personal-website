@@ -1,6 +1,7 @@
 "use client";
 
-import { Search, Sparkle } from "lucide-react";
+import { Search } from "lucide-react";
+import { BrandMark } from "../BrandMark";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { focusMenuItem, menuKeyDown } from "../a11y";
 import { APPS } from "../apps";
@@ -122,7 +123,7 @@ export function Taskbar() {
             {appItem("settings", "Control Panel")}
             {item("Find…", <Search className="size-full" strokeWidth={2.5} />, () => setSearchOpen(true))}
             <li role="none"><hr /></li>
-            {item("Switch to Mac", <Sparkle className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
+            {item("Switch to Mac", <BrandMark className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
             {item("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
             {item("Shut Down…", null, () => dispatch({ type: "power", power: "off" }))}
           </ul>
@@ -158,7 +159,7 @@ export function Taskbar() {
           <Search aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
         </button>
         <button type="button" data-os-toggle aria-label="Switch to Mac" title="Switch to Mac" onClick={(e) => switchOs(e.currentTarget)}>
-          <Sparkle aria-hidden="true" className="size-3.5 fill-current" />
+          <BrandMark className="size-3.5" />
         </button>
         <Clock />
       </div>
