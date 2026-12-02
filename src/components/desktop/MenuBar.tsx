@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { socials } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { announce, focusMenuItem, menuKeyDown, windowFrame } from "./a11y";
-import { APPS } from "./apps";
+import { APPS, LAB_LAUNCHER } from "./apps";
 import { BrandMark } from "./BrandMark";
 import { useDesktop } from "./DesktopContext";
 import { DesktopSearch, SITE_PAGES } from "./DesktopSearch";
@@ -44,7 +44,8 @@ export function MenuBar() {
 
   const focused = state.focused;
   const app = focused ?? "finder";
-  const appName = (win98 && WIN98_NAMES[app === "trash" ? "finder" : app]) || APPS[app].name;
+  // Launchpad's slot also shows the Lab's grid (see LAB_LAUNCHER in apps.tsx).
+  const appName = app === "launchpad" && state.wins.launchpad.payload === LAB_LAUNCHER ? "Lab" : (win98 && WIN98_NAMES[app === "trash" ? "finder" : app]) || APPS[app].name;
   const command = (value: WindowCommand) => () => sendWindowCommand(app, value);
 
   useEffect(() => {
