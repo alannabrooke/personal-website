@@ -114,7 +114,11 @@ export function youtubeId(address: string) {
   return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
 
-export const canFrame = (address: string) => framableHosts.includes(new URL(address).hostname);
+export function canFrame(address: string) {
+  const url = new URL(address);
+  // The site's own pages, such as /work, always load in the window.
+  return framableHosts.includes(url.hostname) || (typeof window !== "undefined" && url.origin === window.location.origin);
+}
 
 /** The website a project links to, as a page the browser can open. Links that are not web addresses stay ordinary links. */
 export const projectSite = (project: Project): Page | null => project.href && /^https?:\/\//i.test(project.href) ? addressPage(project.href) : null;
