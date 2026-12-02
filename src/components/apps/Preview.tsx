@@ -116,7 +116,7 @@ export function ResumePage() {
               <span className="font-semibold">
                 {job.role} · {job.company}
               </span>
-              <span className="text-black/50">{job.period}</span>
+              <span className="text-black/60">{job.period}</span>
             </div>
             <ul className="mt-1 list-disc pl-4 text-[12px] leading-relaxed text-black/75">
               {job.points.map((p, j) => (
@@ -133,7 +133,7 @@ export function ResumePage() {
             <span>
               <span className="font-semibold">{e.school}</span> · {e.degree}
             </span>
-            <span className="text-black/50">{e.period}</span>
+            <span className="text-black/60">{e.period}</span>
           </div>
         ))}
       </Section>
@@ -148,7 +148,7 @@ export function ResumePage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-black/45">{title}</h2>
+      <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-black/60">{title}</h2>
       {children}
     </section>
   );

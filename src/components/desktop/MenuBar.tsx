@@ -240,7 +240,8 @@ export function MenuBar() {
       style={{ height: MENU_BAR_H }}
       className={cx(
         "fixed inset-x-0 top-0 z-[10000] flex items-center justify-between px-2 text-[13px]",
-        win98 ? "win-menubar" : "bg-black/20 text-white shadow-[0_0.5px_0_rgba(0,0,0,0.15)] backdrop-blur-2xl [text-shadow:0_0_6px_rgba(0,0,0,0.25)]",
+        // The tint is what keeps white 13px text above 4.5:1 on the lightest wallpaper.
+        win98 ? "win-menubar" : "menubar bg-black/30 text-white shadow-[0_0.5px_0_rgba(0,0,0,0.15)] backdrop-blur-2xl [text-shadow:0_0_6px_rgba(0,0,0,0.25)]",
       )}
     >
       {/* One Tab stop: the arrow keys walk between the menus, as in any menu bar. */}

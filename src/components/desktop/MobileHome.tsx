@@ -3,6 +3,7 @@
 import { BatteryFull, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { libraryAppIds } from "./appCatalog";
+import { prefersReducedMotion } from "./a11y";
 import { APPS, preloadApp } from "./apps";
 import { useDesktop, useDesktopActions } from "./DesktopContext";
 import { formatClockTime, useNowMinutes } from "./hooks";
@@ -77,7 +78,7 @@ export function MobileHome() {
   const currentPage = Math.min(page, pages.length - 1);
   const goToPage = (index: number) => {
     const el = pagesRef.current;
-    el?.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+    el?.scrollTo({ left: index * el.clientWidth, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   };
   const hasApp = state.focused !== null && state.wins[state.focused].open && !state.wins[state.focused].minimized;
   return (

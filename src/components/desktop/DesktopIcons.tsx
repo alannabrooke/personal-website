@@ -85,8 +85,8 @@ export const DesktopIcons = memo(function DesktopIcons({
                 "max-w-full px-1 text-white",
                 win98
                   ? "text-center text-[11px] leading-[14px] [font-family:'Pixelated_MS_Sans_Serif',Arial] [-webkit-font-smoothing:none]"
-                  : "truncate rounded-[3px] text-[12px] font-medium leading-4 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]",
-                isSel && (win98 ? "bg-[#000080] outline-1 outline-dotted outline-[#ffff7f]" : "bg-[#2f6ee6] [text-shadow:none]"),
+                  : "truncate rounded-[3px] text-[12px] font-medium leading-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_0_5px_rgba(0,0,0,0.5)]",
+                isSel && (win98 ? "bg-[#000080] outline-1 outline-dotted outline-[#ffff7f]" : "bg-[#2f6ee6] [text-shadow:none] forced-colors:outline-2 forced-colors:outline-[Highlight]"),
               )}
             >
               {e.label}

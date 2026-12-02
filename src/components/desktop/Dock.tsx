@@ -6,7 +6,7 @@ import { cx } from "@/lib/cx";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { APPS, preloadApp } from "./apps";
 import { useDesktop, useDesktopActions } from "./DesktopContext";
-import { useViewport } from "./hooks";
+import { useMediaQuery, useViewport } from "./hooks";
 import { GitHubIcon } from "./icons";
 import type { AppId } from "./types";
 
@@ -22,7 +22,9 @@ export function Dock() {
   const { w: viewportWidth } = useViewport();
   const navRef = useRef<HTMLElement>(null);
   const base = isMobile ? Math.max(24, Math.min(44, Math.floor((viewportWidth - 78) / (DOCK_APPS.length + 2)))) : BASE;
-  const magnify = !isMobile && preferences.magnification;
+  // Icons that swell under the pointer are motion too.
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const magnify = !isMobile && preferences.magnification && !reducedMotion;
 
   // Magnification follows the pointer outside React: each frame writes the icon sizes
   // straight to the elements, so moving the mouse over the dock re-renders nothing.

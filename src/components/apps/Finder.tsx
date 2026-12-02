@@ -163,7 +163,7 @@ export function Finder({ payload }: AppProps) {
             </ToolButton>
           )}
           {view.kind !== "project" && (
-            <label className="ml-1 flex h-7 w-40 items-center gap-1.5 rounded-md bg-black/[0.05] px-2 text-black/40 max-sm:w-28">
+            <label className="ml-1 flex h-7 w-40 items-center gap-1.5 rounded-md bg-black/[0.05] px-2 text-black/60 focus-within:outline-2 focus-within:outline-[#0a64dc] max-sm:w-28">
               <Search className="size-3.5 shrink-0" />
               <input
                 ref={(element) => {
@@ -178,7 +178,7 @@ export function Finder({ payload }: AppProps) {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setSelected(null); setLookId(null); }}
                 placeholder="Search"
-                className="w-full bg-transparent text-[13px] text-black outline-none placeholder:text-black/35"
+                className="w-full bg-transparent text-[13px] text-black outline-none placeholder:text-black/60"
               />
             </label>
           )}
@@ -213,7 +213,7 @@ export function Finder({ payload }: AppProps) {
           {current ? (
             <ProjectDetail project={current} />
           ) : visible.length === 0 ? (
-            <p className="p-10 text-center text-[13px] text-black/40">No items</p>
+            <p className="p-10 text-center text-[13px] text-black/60">No items</p>
           ) : layout === "grid" || isMobile ? (
             <div
               className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] content-start gap-y-4 p-5"
@@ -268,7 +268,7 @@ export function Finder({ payload }: AppProps) {
             </div>
           ) : (
             <table className="w-full text-left text-[13px]">
-              <thead className="sticky top-0 bg-white text-[11px] text-black/45">
+              <thead className="sticky top-0 bg-white text-[11px] text-black/60">
                 <tr className="border-b border-black/10">
                   <th className="py-1.5 pl-5 font-normal">Name</th>
                   <th className="py-1.5 font-normal">Year</th>
@@ -294,8 +294,8 @@ export function Finder({ payload }: AppProps) {
                       </span>
                       {p.name}
                     </td>
-                    <td className={cx("py-1", selected !== p.id && "text-black/50")}>{p.year}</td>
-                    <td className={cx("py-1 pr-5", selected !== p.id && "text-black/50")}>Folder</td>
+                    <td className={cx("py-1", selected !== p.id && "text-black/60")}>{p.year}</td>
+                    <td className={cx("py-1 pr-5", selected !== p.id && "text-black/60")}>Folder</td>
                   </tr>
                 ))}
               </tbody>
@@ -356,7 +356,7 @@ function ProjectDetail({ project }: { project: Project }) {
         </div>
         <div className="min-w-0">
           <h3 className="text-[22px] font-bold leading-tight">{project.name}</h3>
-          <p className="text-[13px] text-black/50">
+          <p className="text-[13px] text-black/60">
             {project.role} · {project.year}
           </p>
         </div>

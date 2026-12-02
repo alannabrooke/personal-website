@@ -148,6 +148,18 @@ textarea {
   display: none;
 }
 
+/* Desktop file names are small white text straight on the wallpaper. This shades the strip
+   they sit on, down the right edge, enough for them to pass 4.5:1 on every wallpaper. */
+.wallpaper[data-os="mac"][data-mobile="false"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 270px;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgb(21 24 27 / 38%) 112px, transparent);
+}
+
 /* Shown for a few seconds when Time Machine is switched on. */
 .time-machine-hint {
   position: fixed;
@@ -279,11 +291,91 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* One near-instant pass: without the count, anything set to loop would flicker every millisecond. */
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast and similar modes drop backgrounds, shadows and blurs.
+   Anything that showed its state that way gets an outline or a system colour here. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+
+  .menubar,
+  .dock-glass,
+  .widget,
+  .desktop-search,
+  [role="menu"],
+  [data-window] {
+    border: 1px solid CanvasText;
+  }
+
+  [aria-current="true"],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-checked="true"],
+  [aria-expanded="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .traffic-light {
+    border: 1px solid ButtonText;
+  }
+
+  .traffic-light svg {
+    opacity: 1;
+    color: ButtonText;
+  }
+
+  .dock-running,
+  .launchpad-running,
+  .launchpad-dots button::before,
+  .phone-page-dots button::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .launchpad-dots button.on::before,
+  .phone-page-dots button[aria-current="true"]::before {
+    background: Highlight;
+  }
+}
+
+/* For people who ask for more contrast or less see-through glass: the glass turns solid. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .menubar {
+    background: #17191c;
+  }
+
+  .menubar [role="menu"] {
+    background: #f6f6f6;
+  }
+
+  .dock-glass {
+    background: rgb(28 32 38 / 94%);
+  }
+
+  .widget {
+    background: #f6f6f8;
+  }
+
+  .widget-weather {
+    background: #21528c;
+  }
+
+  .launchpad {
+    background: rgb(24 27 34 / 90%);
   }
 }
 

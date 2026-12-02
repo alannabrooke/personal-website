@@ -658,16 +658,19 @@
   border-radius: 20px;
   text-align: left;
   color: #1d1d1f;
-  background: rgb(246 246 248 / 72%);
+  /* Opaque enough that the small dark and red text passes 4.5:1 over any wallpaper. */
+  background: rgb(246 246 248 / 86%);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   backdrop-filter: blur(30px) saturate(160%);
   border: 0.5px solid rgb(255 255 255 / 55%);
   box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 26px -10px rgb(0 0 0 / 30%);
-  outline: none;
+  /* Invisible until forced colours drop the shadow ring below. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
 
 .widget:focus-visible {
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 80%), 0 10px 26px -10px rgb(0 0 0 / 30%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #0a64dc, 0 10px 26px -10px rgb(0 0 0 / 30%);
 }
 
 .widget b {
@@ -683,7 +686,7 @@
 
 .widget-muted {
   font-size: 11.5px;
-  color: rgb(60 60 67 / 62%);
+  color: rgb(60 60 67 / 88%);
 }
 
 /* Calendar */
@@ -702,7 +705,7 @@
 .widget-calendar-dow {
   font-size: 11.5px;
   font-weight: 650;
-  color: #ff3b30;
+  color: #b3261e;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -753,7 +756,7 @@
   margin-bottom: 4px;
   font-size: 11.5px;
   font-weight: 650;
-  color: #ff3b30;
+  color: #b3261e;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -776,7 +779,7 @@
 
 .widget-calendar-grid .today {
   border-radius: 50%;
-  background: #ff3b30;
+  background: #c9342a;
   color: #fff;
   font-weight: 650;
 }
@@ -784,12 +787,12 @@
 /* Weather: a sky card, like the real widget */
 .widget-weather {
   color: #fff;
-  background: linear-gradient(180deg, rgb(72 141 204 / 88%), rgb(39 92 153 / 88%));
+  background: linear-gradient(180deg, rgb(46 108 172 / 94%), rgb(33 82 140 / 94%));
   border-color: rgb(255 255 255 / 25%);
 }
 
 .widget-weather .widget-muted {
-  color: rgb(255 255 255 / 78%);
+  color: rgb(255 255 255 / 92%);
 }
 
 .widget-weather-head {
@@ -899,11 +902,11 @@
 }
 
 .widget-stock-num .up {
-  background: #28a745;
+  background: #1a7f37;
 }
 
 .widget-stock-num .down {
-  background: #e5483d;
+  background: #c9342a;
 }
 
 @media (prefers-reduced-motion: no-preference) {

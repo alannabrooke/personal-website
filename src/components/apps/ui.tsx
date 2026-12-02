@@ -59,7 +59,7 @@ export function ToolButton({
 }
 
 export function SidebarHeading({ children }: { children: ReactNode }) {
-  return <div className="app-sidebar-heading px-2.5 pb-1 pt-3 text-[11px] font-semibold text-black/40">{children}</div>;
+  return <div className="app-sidebar-heading px-2.5 pb-1 pt-3 text-[11px] font-semibold text-black/60">{children}</div>;
 }
 
 export function SidebarItem({
