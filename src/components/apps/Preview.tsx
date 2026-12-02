@@ -61,6 +61,15 @@ export function Preview() {
         <ToolButton label="Zoom In" disabled={scale >= MAX_ZOOM} onClick={() => applyStep(1)}><ZoomIn className="size-4" /></ToolButton>
         <ToolButton label="Actual Size" pressed={manualZoom === 1} onClick={() => setManualZoom(1)} className="max-[420px]:hidden"><Scan className="size-4" /></ToolButton>
         <ToolButton label="Fit Width" pressed={manualZoom === null} onClick={() => setManualZoom(null)}><Maximize className="size-4" /></ToolButton>
+        <a
+          href="/resume"
+          target="_blank"
+          rel="noopener"
+          title="Open the résumé as a web page, in a new tab"
+          className="flex h-7 shrink-0 items-center rounded-md px-2 text-[12px] font-medium text-black/65 hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-[#0a64dc] max-[480px]:hidden"
+        >
+          Open as page ↗
+        </a>
         {RESUME_PDF && (
           <a href={RESUME_PDF} download title="Download PDF" aria-label="Download PDF" className="flex h-7 w-7 items-center justify-center rounded-md text-black/55 hover:bg-black/[0.06]">
             <Download className="size-4" />

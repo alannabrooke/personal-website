@@ -307,7 +307,8 @@ function ProjectPage({ project, onProperties }: { project: Project; onProperties
           </tbody>
         </table>
         <p className="flex flex-wrap gap-2">
-          {project.href && <a className="win-button" data-default href={project.href} target="_blank" rel="noopener noreferrer">Open Website</a>}
+          <a className="win-button" data-default href={`/work/${project.id}`} target="_blank" rel="noopener">Read Case Study</a>
+          {project.href && <a className="win-button" href={project.href} target="_blank" rel="noopener noreferrer">Open Website</a>}
           <WinButton onClick={onProperties}>Properties</WinButton>
         </p>
       </div>

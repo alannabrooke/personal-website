@@ -116,6 +116,17 @@ export function Notes({ payload }: AppProps) {
             className="ml-auto h-7 w-36 min-w-0 rounded-md border border-black/10 bg-white/80 px-2 text-[13px] text-[#242329] focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
           />
         )}
+        {selected === "about" && search === null && (
+          <a
+            href="/about"
+            target="_blank"
+            rel="noopener"
+            title="Open the About page in a new tab"
+            className="flex h-7 shrink-0 items-center rounded-md px-2 text-[12px] font-medium text-black/65 hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-[#0a64dc] max-[420px]:hidden"
+          >
+            About page ↗
+          </a>
+        )}
         <ToolButton
           label={search === null ? "Search notes" : "Close search"}
           pressed={search !== null}

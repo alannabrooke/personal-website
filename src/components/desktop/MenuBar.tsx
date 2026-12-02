@@ -8,7 +8,8 @@ import { cx } from "@/lib/cx";
 import { announce, focusMenuItem, menuKeyDown, windowFrame } from "./a11y";
 import { APPS } from "./apps";
 import { useDesktop } from "./DesktopContext";
-import { DesktopSearch } from "./DesktopSearch";
+import { DesktopSearch, SITE_PAGES } from "./DesktopSearch";
+import { SHOW_LAB } from "./Dock";
 import { useNowMinutes } from "./hooks";
 import { useOs, useSwitchOs } from "./os";
 import { WIN98_NAMES } from "./win98/names";
@@ -192,6 +193,10 @@ export function MenuBar() {
         { label: "About Me", action: () => openApp("notes", "about") },
         { label: "Résumé", action: () => openApp("preview") },
         { label: "Contact", action: () => openApp("mail") },
+        { label: "Lab", action: () => window.dispatchEvent(new Event(SHOW_LAB)) },
+        SEP,
+        // The same content as plain pages, outside the desktop.
+        ...SITE_PAGES.map((page) => ({ label: page.title, hint: "↗", action: () => window.open(page.href, "_blank", "noopener") })),
         SEP,
         ...socials.map((s) => ({ label: s.label, hint: "↗", action: () => window.open(s.href, "_blank", "noopener") })),
       ],

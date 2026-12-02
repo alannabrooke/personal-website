@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -348,6 +349,8 @@ export function Finder({ payload }: AppProps) {
 }
 
 function ProjectDetail({ project }: { project: Project }) {
+  const { openApp } = useDesktopActions();
+  const caseStudy = `/work/${project.id}`;
   return (
     <article className="mx-auto max-w-xl select-text px-8 py-8">
       <div className="flex items-center gap-5">
@@ -369,16 +372,32 @@ function ProjectDetail({ project }: { project: Project }) {
           </span>
         ))}
       </div>
-      {project.href && (
+      <div className="mt-7 flex flex-wrap gap-2">
+        {/* A real link to the page, so it can be copied or opened in a tab. A plain click shows it in the desktop's own browser. */}
         <a
-          href={project.href}
+          href={caseStudy}
           target="_blank"
-          rel="noopener noreferrer"
-          className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-[#0a64dc] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#095fc5]"
+          rel="noopener"
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            event.preventDefault();
+            openApp("safari", new URL(caseStudy, window.location.origin).href);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-md bg-[#0a64dc] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#095fc5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a64dc]"
         >
-          Open website <ExternalLink className="size-3.5" />
+          <BookOpen aria-hidden="true" className="size-3.5" /> Read the case study
         </a>
-      )}
+        {project.href && (
+          <a
+            href={project.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-black/15 bg-white px-3.5 py-1.5 text-[13px] font-medium text-black/80 shadow-sm hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a64dc]"
+          >
+            Open website <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        )}
+      </div>
     </article>
   );
 }
