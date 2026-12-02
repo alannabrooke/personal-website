@@ -1,9 +1,15 @@
-import { appCatalog, libraryAppIds, type LibraryAppId } from "./appCatalog";
+import { labSlugs, type LabSlug } from "@/lab/registry";
+import { appCatalog, libraryAppIds, type LabAppId, type LibraryAppId } from "./appCatalog";
 import type { AppDef, AppView } from "./apps";
 import { lazyView } from "./lazy";
 import { LibraryIcon } from "./libraryIcons";
 
+/** The Lab tools share one window (apps/LabWindow.tsx), which looks the same on both desktops. */
+const labView = (slug: LabSlug) => lazyView(() => import("@/components/apps/LabWindow").then((module) => module.labWindows[slug]));
+const labViews = Object.fromEntries(labSlugs.map((slug) => [`lab-${slug}`, labView(slug)])) as Record<LabAppId, AppView>;
+
 const views: Record<LibraryAppId, AppView> = {
+  ...labViews,
   safari: lazyView(() => import("@/components/apps/library/explore").then((module) => module.SafariApp)),
   maps: lazyView(() => import("@/components/apps/library/explore").then((module) => module.Maps)),
   weather: lazyView(() => import("@/components/apps/library/explore").then((module) => module.Weather)),
@@ -31,6 +37,7 @@ const views: Record<LibraryAppId, AppView> = {
 
 /** The Windows program for each app, shown on the Windows desktop (see Window.tsx). */
 const winViews: Record<LibraryAppId, AppView> = {
+  ...labViews,
   safari: lazyView(() => import("@/components/apps/win/explore").then((module) => module.InternetExplorer)),
   maps: lazyView(() => import("@/components/apps/win/explore").then((module) => module.Atlas)),
   weather: lazyView(() => import("@/components/apps/win/explore").then((module) => module.WeatherWin)),
@@ -69,5 +76,7 @@ export const libraryApps = Object.fromEntries(libraryAppIds.map((id): [LibraryAp
     size: { w, h },
     minSize: { w: Math.min(w, 370), h: Math.min(h, 320) },
     chrome: "toolbar",
+    // The Lab tools are dark instrument panels.
+    dark: info.group === "Lab",
   }];
 })) as Record<LibraryAppId, AppDef>;

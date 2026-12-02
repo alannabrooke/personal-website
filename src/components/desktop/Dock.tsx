@@ -1,16 +1,23 @@
 "use client";
 
-import { memo, useRef, type ComponentType } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { memo, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { githubLink } from "@/data/content";
+import { labTools } from "@/lab/registry";
 import { cx } from "@/lib/cx";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
+import { focusMenuItem, menuKeyDown } from "./a11y";
 import { APPS, preloadApp } from "./apps";
 import { useDesktop, useDesktopActions } from "./DesktopContext";
 import { useMediaQuery, useViewport } from "./hooks";
 import { GitHubIcon } from "./icons";
+import { LibraryIcon } from "./libraryIcons";
 import type { AppId } from "./types";
 
 const DOCK_APPS: AppId[] = ["finder", "launchpad", "notes", "mail", "preview", "photos", "terminal"];
+
+/** Fire this on `window` to open the Lab stack from anywhere (the Go menu, the desktop's own menu). */
+export const SHOW_LAB = "desktop:show-lab";
 
 const BASE = 57;
 const MAX = 78;
@@ -64,6 +71,7 @@ export function Dock() {
         className="dock-glass pointer-events-auto flex items-end gap-1.5 rounded-[23px] px-2.5 pt-2 pb-3"
       >
         {DOCK_APPS.map((id) => appItem(id))}
+        <LabStack base={base} />
         {!isMobile && (
           <>
             <Divider />
@@ -98,6 +106,94 @@ const AppDockItem = memo(function AppDockItem({ id, label, base, open, launch }:
   );
 });
 
+const LabStackIcon = () => <LibraryIcon id="lab" />;
+
+/** The Lab in the dock: one icon that opens a short menu of the tools, each a window of its own. */
+function LabStack({ base }: { base: number }) {
+  const { openApp } = useDesktopActions();
+  // "keys" when the keyboard (or another part of the desktop) opened it: focus then goes to the first tool.
+  const [open, setOpen] = useState<false | "pointer" | "keys">(false);
+  const focusFirst = useCallback((menu: HTMLDivElement | null) => {
+    if (open === "keys") focusMenuItem(menu, "first");
+  }, [open]);
+  const toggle = () => document.querySelector<HTMLElement>('[data-dock-key="lab"] > button');
+
+  useEffect(() => {
+    const show = () => setOpen("keys");
+    window.addEventListener(SHOW_LAB, show);
+    return () => window.removeEventListener(SHOW_LAB, show);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (!(event.target as Element).closest?.('[data-dock-key="lab"]')) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // Only this layer closes: Launchpad and the menus listen for Escape too.
+      event.stopPropagation();
+      setOpen(false);
+      toggle()?.focus();
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
+
+  return (
+    <DockItem
+      dockKey="lab"
+      label="Lab"
+      Icon={LabStackIcon}
+      base={base}
+      expanded={Boolean(open)}
+      popup
+      // A click from the keyboard or assistive technology arrives with a detail of 0.
+      onClick={(event) => setOpen(open ? false : event.detail === 0 ? "keys" : "pointer")}
+    >
+      {open && (
+        <div
+          ref={focusFirst}
+          role="menu"
+          aria-label="Lab tools"
+          className="lab-stack"
+          onKeyDown={(event) => {
+            if (menuKeyDown(event) || event.key !== "Tab") return;
+            // Tab leaves the menu: close it and carry on from its button.
+            setOpen(false);
+            toggle()?.focus();
+          }}
+        >
+          {labTools.map((tool, index) => (
+            <button
+              key={tool.slug}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              style={{ "--i": index } as React.CSSProperties}
+              onPointerEnter={() => preloadApp(`lab-${tool.slug}`)}
+              onClick={() => {
+                setOpen(false);
+                openApp(`lab-${tool.slug}`);
+              }}
+            >
+              <span className="lab-stack-art"><LibraryIcon id={`lab-${tool.slug}`} /></span>
+              <span><span data-menu-label>{tool.title}</span><small>{tool.kicker}</small></span>
+            </button>
+          ))}
+          <a role="menuitem" tabIndex={-1} href="/lab" target="_blank" rel="noopener" style={{ "--i": labTools.length } as React.CSSProperties} onClick={() => setOpen(false)}>
+            <span data-menu-label>All tools, as pages</span>
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </a>
+        </div>
+      )}
+    </DockItem>
+  );
+}
+
 function Divider() {
   return <div className="mx-0.5 mb-1 h-10 w-px shrink-0 self-end bg-white/25" />;
 }
@@ -112,13 +208,16 @@ type ItemProps = {
   /** For a button that shows and hides something (the Apps grid), whether it is showing. */
   expanded?: boolean;
   bounceKey?: number;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent) => void;
   /** Called when the pointer or keyboard focus reaches the icon, to fetch the app early. */
   onWarm?: () => void;
   href?: string;
+  /** The button opens a menu, which is passed as `children` and sits above the icon. */
+  popup?: boolean;
+  children?: ReactNode;
 };
 
-const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, expanded, bounceKey, onClick, onWarm, href }: ItemProps) {
+const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, expanded, bounceKey, onClick, onWarm, href, popup, children }: ItemProps) {
   const content = (
     <>
       <span className="dock-tooltip pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-[3px] text-[13px] font-medium group-hover:block group-focus-visible:block">
@@ -150,10 +249,11 @@ const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, e
           {content}
         </a>
       ) : (
-        <button {...common} type="button" aria-expanded={expanded} onClick={onClick}>
+        <button {...common} type="button" aria-haspopup={popup ? "menu" : undefined} aria-expanded={expanded} onClick={onClick}>
           {content}
         </button>
       )}
+      {children}
     </div>
   );
 });

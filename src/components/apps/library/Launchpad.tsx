@@ -16,7 +16,8 @@ import { useLibraryStorage, type Reader } from "./storage";
 import { cx } from "@/lib/cx";
 
 const portfolioApps: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"];
-const groupOrder = ["Explore", "Connect", "Create", "Media", "Utilities"];
+// The Lab comes first: it is the owner's own work, the rest are stand-ins for familiar apps.
+const groupOrder = ["Lab", "Explore", "Connect", "Create", "Media", "Utilities"];
 const allApps: AppId[] = [
   ...portfolioApps,
   ...[...libraryAppIds].sort((a, b) => groupOrder.indexOf(appCatalog[a].group) - groupOrder.indexOf(appCatalog[b].group)),
