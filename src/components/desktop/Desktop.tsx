@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
+import { QuietBoundary } from "./Boundary";
 import { DesktopContext, type DesktopApi } from "./DesktopContext";
 import { Launchpad } from "@/components/apps/library/Launchpad";
 import { DesktopIcons } from "./DesktopIcons";
@@ -85,24 +86,27 @@ export function Desktop() {
         }}
       >
         {!win98 && preferences.wallpaper === "portrait" && (
-          <PortraitStage
-            surface={desktopRef}
-            soft={!isMobile && openIds.some((id) => !state.wins[id].minimized)}
-            timeMachine={Boolean(preferences.timeMachine) && desktopAvailable}
-          />
+          <QuietBoundary>
+            <PortraitStage
+              surface={desktopRef}
+              soft={!isMobile && openIds.some((id) => !state.wins[id].minimized)}
+              timeMachine={Boolean(preferences.timeMachine) && desktopAvailable}
+            />
+          </QuietBoundary>
         )}
-        {isMobile ? (w98 ? <w98.PocketHome /> : <MobileHome />) : w98 ? <>
-          <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
-          <w98.Taskbar />
+        {/* Each part of the chrome has its own boundary, so one failing never takes the others with it. */}
+        {isMobile ? <QuietBoundary>{w98 ? <w98.PocketHome /> : <MobileHome />}</QuietBoundary> : w98 ? <>
+          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+          <QuietBoundary><w98.Taskbar /></QuietBoundary>
         </> : <>
-          <MenuBar />
-          <DesktopWidgets />
-          <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
-          <Dock />
+          <QuietBoundary><MenuBar /></QuietBoundary>
+          <QuietBoundary><DesktopWidgets /></QuietBoundary>
+          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+          <QuietBoundary><Dock /></QuietBoundary>
         </>}
         {/* Windows depend on the viewport size, so they render in the browser only. */}
-        {mounted && openIds.map((id) => <Window key={id} id={id} />)}
-        {mounted && state.wins.launchpad.open && <Launchpad />}
+        {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} /></QuietBoundary>)}
+        {mounted && state.wins.launchpad.open && <QuietBoundary><Launchpad /></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />

@@ -956,3 +956,73 @@
   [data-revealed="true"] .widget:nth-child(2) { animation-delay: 60ms; }
   [data-revealed="true"] .widget:nth-child(3) { animation-delay: 120ms; }
 }
+
+/* A window whose app is still downloading, or has crashed (components/desktop/Boundary.tsx). */
+.app-loading,
+.app-crash {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-loading-ring {
+  width: 22px;
+  height: 22px;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  /* Hidden for the first moment, so an app that loads quickly never flashes a spinner. */
+  animation: app-loading-show 200ms 250ms forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-loading-ring {
+    animation: app-loading-show 200ms 250ms forwards, app-loading-spin 800ms linear infinite;
+  }
+}
+
+@keyframes app-loading-show {
+  to { opacity: 0.7; }
+}
+
+@keyframes app-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+.app-crash p {
+  max-width: 34ch;
+}
+
+.app-crash-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.app-crash-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.app-crash-actions button {
+  padding: 5px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 7px;
+  font-weight: 500;
+}
+
+.app-crash-actions button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.app-crash-actions button:focus-visible {
+  outline: 2px solid #2f6ee6;
+  outline-offset: 2px;
+}

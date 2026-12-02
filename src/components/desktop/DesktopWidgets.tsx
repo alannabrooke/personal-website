@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from
 import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, tickers, type CalendarEvent } from "@/components/apps/library/shared";
 import { useLibraryStorage } from "@/components/apps/library/storage";
 import { cx } from "@/lib/cx";
+import { QuietBoundary } from "./Boundary";
 import { useDesktop } from "./DesktopContext";
 import { useMounted } from "./hooks";
 import { MENU_BAR_H, type AppId } from "./types";
@@ -28,9 +29,9 @@ export function DesktopWidgets() {
   if (!mounted) return null;
   return (
     <aside aria-label="Widgets" className="desktop-widgets" style={{ top: MENU_BAR_H + 14 }}>
-      <CalendarWidget />
-      <WeatherWidget />
-      <StocksWidget />
+      <QuietBoundary><CalendarWidget /></QuietBoundary>
+      <QuietBoundary><WeatherWidget /></QuietBoundary>
+      <QuietBoundary><StocksWidget /></QuietBoundary>
     </aside>
   );
 }

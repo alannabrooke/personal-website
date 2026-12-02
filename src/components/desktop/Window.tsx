@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { cx } from "@/lib/cx";
 import { APPS, type AppDef } from "./apps";
+import { AppBoundary, AppLoading } from "./Boundary";
 import { useDesktop } from "./DesktopContext";
 import { useViewport } from "./hooks";
 import { TrafficLights } from "./TrafficLights";
@@ -234,7 +235,11 @@ export function Window({ id }: { id: AppId }) {
       )}
 
       <div className={cx("relative min-h-0 flex-1", win98 && cx("w98-stop w98-app", app.dark && "w98-dark", surface), !active && "[&_[data-drag-region]]:opacity-90")}>
-        <Component key={st.payloadVersion} payload={st.payload} />
+        <AppBoundary name={app.title || app.name} onRetry={Component.preload} onClose={() => dispatch({ type: "close", id })}>
+          <Suspense fallback={<AppLoading name={app.title || app.name} />}>
+            <Component key={st.payloadVersion} payload={st.payload} />
+          </Suspense>
+        </AppBoundary>
       </div>
 
       {canResize && RESIZE_HANDLES.map(({ dir, className }) => (
