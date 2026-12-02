@@ -111,11 +111,26 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
     )
       return;
     e.preventDefault();
+    // Shaking a window (a few quick changes of direction) tucks all the others away, as on a Mac.
+    const shake = { x: 0, direction: 0, turns: 0, at: 0 };
     dragRect(
       e,
       e.currentTarget,
       rect,
-      (dx, dy) => clampPos({ ...rect, x: rect.x + dx, y: rect.y + dy }),
+      (dx, dy) => {
+        if (Math.abs(dx - shake.x) > 14) {
+          const direction = Math.sign(dx - shake.x);
+          const now = performance.now();
+          if (direction !== shake.direction) {
+            shake.turns = now - shake.at < 320 ? shake.turns + 1 : 1;
+            shake.direction = direction;
+            shake.at = now;
+            if (shake.turns === 5) dispatch({ type: "minimizeOthers", id });
+          }
+          shake.x = dx;
+        }
+        return clampPos({ ...rect, x: rect.x + dx, y: rect.y + dy });
+      },
       (r) => dispatch({ type: "move", id, x: r.x, y: r.y }),
     );
   };

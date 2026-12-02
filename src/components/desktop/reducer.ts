@@ -83,6 +83,13 @@ export function reducer(state: DesktopState, action: DesktopAction): DesktopStat
       const wins = patch(state, action.id, { minimized: true });
       return { ...state, wins, focused: topmost(wins) };
     }
+    case "minimizeOthers": {
+      const wins = { ...state.wins };
+      for (const id of ALL) {
+        if (id !== action.id && wins[id].open && !wins[id].minimized) wins[id] = { ...wins[id], minimized: true };
+      }
+      return { ...state, wins };
+    }
     case "showDesktop": {
       const wins = { ...state.wins };
       for (const id of ALL) {

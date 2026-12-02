@@ -8,8 +8,9 @@ import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from 
 import { DesktopIcons } from "./DesktopIcons";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopWidgets } from "./DesktopWidgets";
+import { barrelRoll, signConsole, useIdle, useKonami } from "./eggs";
 import { Dock } from "./Dock";
-import { useIsMobile, useMounted } from "./hooks";
+import { useIsMobile, useMediaQuery, useMounted } from "./hooks";
 import { LAB_WALLPAPER, useWallpaper } from "./labWallpaper";
 import { LockScreen } from "./LockScreen";
 import { MenuBar } from "./MenuBar";
@@ -25,6 +26,12 @@ import { Window } from "./Window";
 
 // Only phones show this, so only phones download it.
 const MobileHome = lazyView(() => import("./MobileHome").then((module) => module.MobileHome));
+
+// Rarely seen, so not part of the first download.
+const Screensaver = lazyView(() => import("./Screensaver").then((module) => module.Screensaver));
+
+/** The screen saver starts after this long without a key, click or pointer movement. */
+const IDLE_MS = 3 * 60_000;
 
 /** How long a closing window takes to fade out. */
 const CLOSE_MS = 140;
@@ -203,6 +210,19 @@ export function Desktop() {
     void Promise.race([fade.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, CLOSE_MS + 120))]).then(close);
   }, [isMobile, win98]);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
+
+  // Easter eggs (see eggs.ts). The moving ones never play for visitors who ask for less motion.
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  useEffect(signConsole, []);
+  useKonami(() => {
+    if (!desktopAvailable) return;
+    if (reducedMotion || !desktopRef.current) return toast("Cheat code accepted. 30 extra lives.");
+    barrelRoll(desktopRef.current);
+    toast("Do a barrel roll!", "Cheat code accepted. The desktop does a barrel roll.");
+  });
+  const [idle, setIdle] = useIdle(IDLE_MS, desktopAvailable && !isMobile && !reducedMotion);
+  const wake = useCallback(() => setIdle(false), [setIdle]);
+
   const closeMenu = useCallback((refocus: boolean) => {
     setMenu(null);
     if (refocus) desktopRef.current?.focus({ preventScroll: true });
@@ -276,6 +296,7 @@ export function Desktop() {
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />
       )}
       <PowerScreen />
+      {idle && <QuietBoundary><Suspense><Screensaver win98={win98} onDone={wake} /></Suspense></QuietBoundary>}
       <Announcer />
       <Toaster />
       {/* Read after a window's name when the keyboard lands on it (see Window.tsx). */}

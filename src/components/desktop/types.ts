@@ -34,6 +34,7 @@ export type DesktopAction =
   | { type: "open"; id: AppId; payload?: string }
   | { type: "close"; id: AppId }
   | { type: "minimize"; id: AppId }
+  | { type: "minimizeOthers"; id: AppId }
   | { type: "showDesktop" }
   | { type: "toggleMax"; id: AppId }
   | { type: "focus"; id: AppId }

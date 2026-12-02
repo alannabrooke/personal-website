@@ -437,14 +437,28 @@ export function MenuDropdown({ items, labelledBy, label, at, focus, onDone, onLe
 const menuDate = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" });
 const menuTime = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 
+const menuTime24 = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+/** Swatch Internet Time, 1998's idea of the future: the day in 1000 beats, the same everywhere (UTC+1). */
+const beats = (d: Date) => `@${String(Math.floor((((d.getTime() / 1000 + 3600) % 86_400) / 86.4))).padStart(3, "0")}.beats`;
+const CLOCK_FACES = [(d: Date) => menuTime.format(d), (d: Date) => menuTime24.format(d), beats];
+
+/** Pressing the clock changes how it tells the time. The third way is an easter egg. */
 function Clock({ compact }: { compact?: boolean }) {
   const now = useNowMinutes();
+  const [face, setFace] = useState(0);
   if (now === null) return <span className="px-2" />;
   const d = new Date(now * 60_000);
+  const time = CLOCK_FACES[face](d);
   return (
-    <span className="flex gap-2 whitespace-nowrap px-2 tabular-nums">
+    <button
+      type="button"
+      aria-label={`${face === 2 ? `Swatch Internet Time, ${time}` : time}. Change how the clock shows the time`}
+      title={face === 2 ? "Swatch Internet Time: the day in 1000 beats" : undefined}
+      onClick={() => setFace((face + 1) % CLOCK_FACES.length)}
+      className={cx(STATUS_BUTTON, "gap-2 whitespace-nowrap tabular-nums")}
+    >
       {!compact && <span>{menuDate.format(d).replace(",", "")}</span>}
-      <span>{menuTime.format(d)}</span>
-    </span>
+      <span>{time}</span>
+    </button>
   );
 }

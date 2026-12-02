@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/components/desktop/a11y";
 import { useDesktopActions } from "@/components/desktop/DesktopContext";
-import type { AppProps } from "@/components/desktop/apps";
+import { APPS, type AppProps } from "@/components/desktop/apps";
+import { SHOW_LAB } from "@/components/desktop/Dock";
+import { useTimeMachine } from "@/components/desktop/portrait/timeMachine";
 import type { AppId } from "@/components/desktop/types";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { notes, profile, projects, resume, socials } from "@/data/content";
+import { labTool, labTools } from "@/lab/registry";
 
 type Line = { id: number; content: ReactNode; prompt?: string };
 type Directory = "~" | "~/Projects";
@@ -22,7 +26,27 @@ const OPENABLE: Record<string, AppId> = {
   trash: "trash",
 };
 
-const COMMANDS = ["help", "about", "whoami", "projects", "skills", "contact", "socials", "resume", "open", "ls", "cat", "pwd", "cd", "date", "echo", "clear", "exit"];
+const COMMANDS = ["help", "about", "whoami", "projects", "skills", "contact", "socials", "resume", "lab", "open", "ls", "cat", "pwd", "cd", "date", "echo", "clear", "exit"];
+
+/** The site's mark (src/app/icon.svg), for `neofetch`. */
+const MARK = String.raw`
+       /\
+      /  \
+     / /\ \
+    / /__\ \
+   / ______ \
+  /_/      \_\  ●
+`.slice(1);
+
+/** What `rm -rf /` prints, a line at a time, before the desktop restarts with everything still there. */
+const WIPE = [
+  "removing ~/Projects ... done",
+  "removing ~/About Me.txt ... done",
+  "removing ~/Résumé.pdf ... done",
+  "removing /System/Library/Taste ... permission denied (it stays)",
+  "removing /dev/null ... it was already empty",
+  "Nothing left to delete. Restarting to see what survived.",
+];
 
 let nextId = 0;
 const line = (content: ReactNode, prompt?: string): Line => ({ id: nextId++, content, prompt });
@@ -41,7 +65,9 @@ const DOS_ALIASES: Record<string, string> = { dir: "ls", type: "cat", cls: "clea
 
 /** `dos` turns the shell into an MS-DOS Prompt: C:\> prompt, DOS command names, DOS wording. */
 export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
-  const { openApp, closeApp } = useDesktopActions();
+  const { openApp, closeApp, dispatch } = useDesktopActions();
+  const [timeMachine, setTimeMachine] = useTimeMachine();
+  const screenRef = useRef<HTMLDivElement>(null);
   const [directory, setDirectory] = useState<Directory>("~");
   const prompt = dos
     ? `C:\\${profile.handle.toUpperCase()}${directory === "~" ? "" : "\\PROJECTS"}>`
@@ -81,7 +107,8 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
               ["contact", "how to reach me"],
               ["socials", "where to find me"],
               ["resume", "open my résumé"],
-              ["open <app>", "finder, notes, mail, preview, photos, trash"],
+              ["lab", "small tools and demos to play with"],
+              ["open <app>", "finder, notes, mail, preview, photos, trash, or a lab tool"],
               ["pwd / ls / cd", "browse the portfolio files"],
               ["cat <file>", "read a portfolio file"],
               ["clear", "clear the screen"],
@@ -89,6 +116,7 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
             ].map(([c, d]) => (
               <Row key={c} c={c} d={d} />
             ))}
+            <span className="col-span-2 mt-1 text-white/50">Not every command is on this list. Curiosity is rewarded.</span>
           </div>
         );
       case "about":
@@ -134,9 +162,27 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
       case "resume":
         openApp("preview");
         return "Opening Résumé.pdf…";
+      case "lab":
+        return (
+          <div>
+            {labTools.map((tool) => (
+              <div key={tool.slug}>
+                <Cmd>{`open ${tool.slug}`.padEnd(18)}</Cmd>
+                <span className="text-white/60">{tool.kicker}</span>
+              </div>
+            ))}
+            <div className="mt-1 text-white/50">The same tools are pages too, at /lab.</div>
+          </div>
+        );
       case "open": {
-        const target = OPENABLE[arg.toLowerCase()];
-        if (!target) return `open: unknown app "${arg}". Try: finder, notes, mail, preview, photos, trash`;
+        const name = arg.toLowerCase();
+        if (name === "lab") {
+          window.dispatchEvent(new Event(SHOW_LAB));
+          return null;
+        }
+        // The listed names, a Lab tool, or (unlisted) any app by its id.
+        const target = OPENABLE[name] ?? (labTool(name) ? `lab-${name}` as AppId : Object.hasOwn(APPS, name) ? name as AppId : undefined);
+        if (!target) return `open: unknown app "${arg}". Try: finder, notes, mail, preview, photos, trash, or a tool from lab`;
         openApp(target);
         return null;
       }
@@ -185,7 +231,53 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
         closeApp("terminal");
         return null;
       case "sudo":
+        if (/^make me a sandwich/i.test(arg)) return "Okay.";
         return `${profile.handle} is not in the sudoers file. This incident will be reported. 😉`;
+      case "rm":
+        if (!/^-(rf|fr|r)\s+(\/|~|\*|\.)\*?$/.test(arg)) return arg ? `rm: ${args.at(-1)}: Permission denied` : "usage: rm <file>";
+        // Shut down and start up again: the desktop comes back exactly as it was built.
+        window.setTimeout(() => {
+          dispatch({ type: "power", power: "off" });
+          dispatch({ type: "power", power: "booting" });
+        }, WIPE.length * 260 + 900);
+        return <div className="term-staged">{WIPE.map((text, index) => <div key={text} style={{ "--i": index } as CSSProperties}>{text}</div>)}</div>;
+      case "neofetch": {
+        const files = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+        const kilobytes = Math.round(files.reduce((sum, file) => sum + (file.transferSize || 0), 0) / 1024);
+        const seconds = Math.round(performance.now() / 1000);
+        const facts = [
+          ["OS", dos ? "Windows 98, in a browser tab" : "A Mac, more or less, in a browser tab"],
+          ["Host", window.location.host],
+          ["Uptime", seconds < 90 ? `${seconds} seconds` : `${Math.round(seconds / 60)} minutes`],
+          ["Apps", `${Object.keys(APPS).length}, ${labTools.length} of them from the Lab`],
+          ["Work", `${projects.length} case studies, ${notes.length} notes`],
+          ["Display", `${window.innerWidth} x ${window.innerHeight} at ${window.devicePixelRatio}x`],
+          ["Loaded", `${files.length} files, ${kilobytes} KB over the network this visit`],
+          ["Made with", "Next.js, React, raw WebGL and canvas. No UI library."],
+          ["Shell", dos ? "COMMAND.COM" : "zsh, allegedly"],
+        ];
+        return (
+          <div className="flex flex-wrap gap-x-5">
+            <pre aria-hidden="true" className="font-[inherit] leading-[1.2] text-[#ff8a78]">{MARK}</pre>
+            <div>
+              <div><span className="text-[#7cc4ff]">{profile.handle}</span>@<span className="text-[#7cc4ff]">{profile.host}</span></div>
+              <div className="text-white/40">{"-".repeat(profile.handle.length + profile.host.length + 1)}</div>
+              {facts.map(([name, value]) => <div key={name}><Cmd>{name}</Cmd>: {value}</div>)}
+            </div>
+          </div>
+        );
+      }
+      case "matrix": {
+        const host = screenRef.current?.parentElement;
+        if (!host || prefersReducedMotion()) return "Wake up. (No rain: this device asks for less motion.)";
+        void import("./matrix").then(({ rain }) => rain(host)).catch(() => {});
+        return "Wake up… Press any key to stop.";
+      }
+      case "time-machine":
+      case "timemachine":
+        if (arg !== "on" && arg !== "off") return `Time Machine is ${timeMachine ? "on" : "off"}. Usage: time-machine on|off`;
+        setTimeMachine(arg === "on");
+        return arg === "off" ? "Time Machine is off." : `Time Machine is on. ${dos ? "It shows on the Mac desktop: switch back and hover the portrait." : "Hover the portrait on the desktop."}`;
       case "ver":
         return `${profile.name.split(" ")[0]} Windows 98 [Version 4.10.1998]`;
       default:
@@ -240,7 +332,7 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
     } else if (e.key === "Tab") {
       const typed = input.toLowerCase();
       if (!typed.trim()) return;
-      const suggestions = typed.startsWith("open ") ? Object.keys(OPENABLE).map((name) => `open ${name}`)
+      const suggestions = typed.startsWith("open ") ? [...Object.keys(OPENABLE), ...labTools.map((tool) => tool.slug)].map((name) => `open ${name}`)
         : typed.startsWith("cd ") ? ["cd Projects"] : COMMANDS;
       const matches = suggestions.filter((name) => name.toLowerCase().startsWith(typed));
       if (matches.length === 1) {
@@ -260,6 +352,7 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
 
   return (
     <div
+      ref={screenRef}
       className={dos
         ? "dos-screen h-full select-text overflow-y-auto"
         : "h-full select-text overflow-y-auto bg-[#161b26] px-3 py-2.5 font-mono text-[12.5px] leading-[1.55] text-[#e4eaf5]"}
