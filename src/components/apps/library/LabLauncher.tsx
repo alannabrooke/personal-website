@@ -21,10 +21,14 @@ export function LabLauncher() {
   const [leaving, setLeaving] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
+  // What happens after the fade out. It is called off if the grid goes away first (Apps took its
+  // place, or the dock closed it), so it can never close or open something later by surprise.
+  const leaveTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const leave = (then?: () => void) => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(() => (then ? then() : closeApp("launchpad")), LEAVE_MS);
+    leaveTimer.current = window.setTimeout(() => (then ? then() : closeApp("launchpad")), LEAVE_MS);
   };
 
   useEffect(() => {
