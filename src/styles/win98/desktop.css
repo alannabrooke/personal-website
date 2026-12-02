@@ -87,10 +87,11 @@
   box-shadow: none;
 }
 
+/* The glyph stays small. The button around it is a 24px wide target, the full height of the tray. */
 .w98-tray button {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 22px;
   min-width: 0;
   min-height: 0;
   place-items: center;
@@ -185,6 +186,36 @@
   outline: none;
   background: var(--dialog-blue);
   text-shadow: 0 0 #ffffff;
+}
+
+/* The dotted box marks keyboard focus apart from a hover, and survives forced colours. */
+.w98-start-menu button:focus-visible {
+  outline: 1px dotted #ffffff;
+  outline-offset: -2px;
+}
+
+/* Title bar buttons: 98.css removes their focus outline, and at 16 by 14px they are hard to hit.
+   The ring sits outside the button, on the title bar. The ::before makes the target 24px tall. */
+.w98 .title-bar-controls button {
+  position: relative;
+}
+
+.w98 .title-bar-controls button::before {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+
+.w98 .title-bar-controls button:focus-visible {
+  z-index: 1;
+  outline: 2px solid #ffffff;
+  outline-offset: 0;
+}
+
+/* A window frame that holds keyboard focus (Window.tsx), in the dotted style of the rest of Windows. */
+.w98.window[data-window]:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
 }
 
 .w98-start-menu .w98-icon {

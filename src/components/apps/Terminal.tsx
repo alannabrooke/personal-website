@@ -267,17 +267,20 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
         if (!window.getSelection()?.toString()) inputRef.current?.focus();
       }}
     >
-      {lines.map((l) => (
-        <div key={l.id} className="whitespace-pre-wrap break-words">
-          {l.prompt ? (
-            <>
-              <span className="text-[#bde8df]">{l.prompt}</span> {l.content}
-            </>
-          ) : (
-            l.content
-          )}
-        </div>
-      ))}
+      {/* A log, so screen readers read out what each command prints. */}
+      <div role="log" aria-label="Terminal output">
+        {lines.map((l) => (
+          <div key={l.id} className="whitespace-pre-wrap break-words">
+            {l.prompt ? (
+              <>
+                <span className="text-[#bde8df]">{l.prompt}</span> {l.content}
+              </>
+            ) : (
+              l.content
+            )}
+          </div>
+        ))}
+      </div>
       <div className="flex">
         <span className="whitespace-pre text-[#bde8df]">{prompt} </span>
         <input

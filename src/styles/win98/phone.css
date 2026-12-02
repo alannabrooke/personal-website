@@ -104,6 +104,11 @@
   outline: none;
 }
 
+.pocket-menu button:focus-visible {
+  outline: 1px dotted #ffffff;
+  outline-offset: -2px;
+}
+
 .pocket-menu hr {
   margin: 3px 1px;
   border: 0;
