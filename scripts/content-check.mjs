@@ -286,9 +286,18 @@ function checkBody(file, body, firstLine, links, minWords) {
     else if (!fenced) prose.push({ line, number: firstLine + index });
   });
   if (fenced) error(file, "A code block is opened with ``` but never closed.");
-  for (const { line } of prose) {
-    const heading = /^#{2,3}\s+(.+)$/.exec(line);
-    if (heading) anchors.add(anchor(heading[1]));
+  // Repeated headings get -2, -3 and so on, as in src/lib/content/markdown.tsx.
+  const seen = new Map();
+  for (const { line, number } of prose) {
+    const heading = /^#{2,3}\s+(\S.*)$/.exec(line);
+    if (heading) {
+      const base = anchor(heading[1]) || "section";
+      const count = (seen.get(base) ?? 0) + 1;
+      seen.set(base, count);
+      anchors.add(count > 1 ? `${base}-${count}` : base);
+    } else if (/^#{2,3}\s*$/.test(line)) {
+      error(file, `Line ${number} is a heading with no words. Write the heading after the ## or delete the line.`);
+    }
   }
 
   let words = 0;

@@ -58,14 +58,32 @@ export const slugify = (text: string) =>
 
 export type Heading = { depth: 2 | 3; text: string; id: string };
 
+/** A ## or ### heading with words in it. A bare "## " is not one, and is shown as plain text. */
+const HEADING = /^(#{2,3})\s+(\S.*)$/;
+
+/**
+ * Gives each heading its anchor, in document order. A repeated heading gets -2, -3 and so on,
+ * so every anchor is unique. The contents list and the article both use this, so they agree.
+ */
+function anchors() {
+  const seen = new Map<string, number>();
+  return (text: string) => {
+    const base = slugify(text) || "section";
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return count > 1 ? `${base}-${count}` : base;
+  };
+}
+
 /** The ## and ### headings of a document, for a table of contents. */
 export function headings(body: string): Heading[] {
   const out: Heading[] = [];
+  const anchor = anchors();
   let fenced = false;
   for (const line of body.split(/\r?\n/)) {
     if (line.startsWith("```")) fenced = !fenced;
-    const match = !fenced && /^(#{2,3})\s+(.+)$/.exec(line);
-    if (match) out.push({ depth: match[1].length as 2 | 3, text: match[2].replace(/[*`]/g, ""), id: slugify(match[2]) });
+    const match = !fenced && HEADING.exec(line);
+    if (match) out.push({ depth: match[1].length as 2 | 3, text: match[2].replace(/[*`]/g, ""), id: anchor(match[2]) });
   }
   return out;
 }
@@ -76,6 +94,7 @@ const BLOCK_START = /^(#{2,3}\s|>\s?|```|---+$|[-*]\s|\d+\.\s|!\[)/;
 export function Markdown({ source }: { source: string }) {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
+  const anchor = anchors();
   let i = 0;
   const take = (test: (line: string) => boolean) => {
     const taken: string[] = [];
@@ -93,10 +112,10 @@ export function Markdown({ source }: { source: string }) {
       const code = take((l) => !l.startsWith("```"));
       i++;
       blocks.push(<pre key={key}><code>{code.join("\n")}</code></pre>);
-    } else if (/^#{2,3}\s/.test(line)) {
-      const [, marks, text] = /^(#{2,3})\s+(.+)$/.exec(line)!;
+    } else if (HEADING.test(line)) {
+      const [, marks, text] = HEADING.exec(line)!;
       const Tag = marks.length === 2 ? "h2" : "h3";
-      blocks.push(<Tag key={key} id={slugify(text)}>{inline(text)}</Tag>);
+      blocks.push(<Tag key={key} id={anchor(text)}>{inline(text)}</Tag>);
       i++;
     } else if (/^---+$/.test(line.trim())) {
       blocks.push(<hr key={key} />);
