@@ -353,3 +353,23 @@ html[data-dragging] iframe {
 html[data-dragging] [data-window] {
   transition: none !important;
 }
+
+/* A window takes keyboard focus as a whole when it opens (Window.tsx). The ring shows for keyboard users only. */
+[data-window] {
+  outline: none;
+}
+
+[data-window]:focus-visible {
+  outline: 2px solid #0a64dc;
+  outline-offset: -2px;
+}
+
+[data-window][data-dark]:focus-visible {
+  outline-color: #fff;
+}
+
+/* Title bars and toolbars drag their window, so a finger there must not scroll or zoom the page. */
+[data-mobile="false"] [data-drag-region],
+.win-programs .title-bar {
+  touch-action: none;
+}

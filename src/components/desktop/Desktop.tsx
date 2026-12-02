@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
+import { announce, Announcer, focusIsLost, focusOrigin, windowFrame, windowName } from "./a11y";
 import { QuietBoundary } from "./Boundary";
 import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
 import { DesktopIcons } from "./DesktopIcons";
@@ -68,12 +69,110 @@ export function Desktop() {
     return () => window.cancelIdleCallback(idle);
   }, [osPending, win98]);
   const desktopAvailable = state.power === "on" && !state.locked;
+  const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
+  // The Mac and phone app grid is modal: what lies behind it is out of reach until it closes.
+  // The dock and menu bar stay live, as on a Mac. On the Windows desktop Programs is a plain window.
+  const behindApps = state.wins.launchpad.open && !(win98 && !isMobile);
 
+  // What had focus when each window was opened, so closing it can hand focus back.
+  const openers = useRef(new Map<AppId, HTMLElement>());
+  const previous = useRef(state);
+  const previousOs = useRef(win98);
+  // After every change: say what happened to screen readers, and never leave keyboard focus stranded.
   useEffect(() => {
-    if (desktopAvailable) desktopRef.current?.focus({ preventScroll: true });
-  }, [desktopAvailable]);
+    const before = previous.current;
+    previous.current = state;
+    if (previousOs.current !== win98) {
+      previousOs.current = win98;
+      // A saved Windows mode loads behind the lock screen: only a switch made by hand is news.
+      if (desktopAvailable) {
+        announce(`Switched to ${win98 ? "Windows 98" : "Mac"}`);
+        // The switch that was pressed belongs to the desktop that just left.
+        if (focusIsLost()) (document.querySelector<HTMLElement>("[data-os-toggle]") ?? desktopRef.current)?.focus({ preventScroll: true });
+      }
+    }
+    if (before === state) return;
+    const lockButton = () => document.querySelector<HTMLElement>(".lock-screen button")?.focus({ preventScroll: true });
 
-  const openApp = useCallback((id: AppId, payload?: string) => dispatch({ type: "open", id, payload }), []);
+    if (before.power !== state.power) {
+      if (state.power === "on") lockButton();
+      else announce(state.power === "off" ? "Shut down" : "Starting up");
+      return;
+    }
+    if (before.locked !== state.locked) {
+      announce(state.locked ? "Screen locked" : "Desktop unlocked");
+      if (state.locked) lockButton();
+      else ((state.focused && windowFrame(state.focused)) || desktopRef.current)?.focus({ preventScroll: true });
+      return;
+    }
+
+    const said: string[] = [];
+    let left: AppId | null = null;
+    let opened = false;
+    for (const id of Object.keys(state.wins) as AppId[]) {
+      const was = before.wins[id];
+      const now = state.wins[id];
+      if (was === now) continue;
+      const name = windowName(id, win98);
+      if (was.open && !was.minimized && (!now.open || now.minimized)) {
+        said.push(`${name} ${now.open ? "minimized" : "closed"}`);
+        if (!left || id === before.focused) left = id;
+      } else if (now.open && !was.open) {
+        said.push(`${name} opened`);
+        opened = true;
+      }
+      else if (was.minimized && now.open && !now.minimized) said.push(`${name} restored`);
+      else if (was.maximized !== now.maximized) said.push(now.maximized ? `${name} fills the screen` : `${name} is back to its own size`);
+    }
+    if (said.length) announce(said.length > 2 ? "All windows hidden" : said.join(". "));
+
+    // The control that had focus went away with its window. The next window takes focus,
+    // or else whatever opened the one that left, its dock icon, or the desktop itself.
+    // Dismissing the app grid without picking anything always goes back to its button.
+    const opener = left ? openers.current.get(left) : undefined;
+    const origin = opener?.isConnected && !opener.closest("[inert]") ? opener : null;
+    if (left === "launchpad" && !opened && origin && (focusIsLost() || document.activeElement?.closest("[data-window]"))) origin.focus({ preventScroll: true });
+    else if (left && focusIsLost()) {
+      const target = (state.focused && windowFrame(state.focused))
+        || origin
+        || document.querySelector<HTMLElement>(`[data-dock-key="${left}"] button`)
+        || desktopRef.current;
+      target?.focus({ preventScroll: true });
+    }
+    if (left && !state.wins[left].open) openers.current.delete(left);
+  }, [state, win98, desktopAvailable]);
+
+  // The browser tab is named after the window in front.
+  const front = state.focused && state.wins[state.focused].open && !state.wins[state.focused].minimized ? windowName(state.focused, win98) : null;
+  useEffect(() => {
+    if (!front) return;
+    const base = document.title;
+    document.title = `${front} · ${base}`;
+    return () => {
+      document.title = base;
+    };
+  }, [front]);
+
+  // Control+` brings the window furthest back to the front, so pressing it again walks through them all.
+  const nextWindow = useEffectEvent((event: KeyboardEvent) => {
+    if (event.code !== "Backquote" || !event.ctrlKey || event.metaKey || event.altKey || !desktopAvailable) return;
+    const [next] = [...openIds].sort((a, b) => state.wins[a].z - state.wins[b].z);
+    if (!next) return;
+    event.preventDefault();
+    // A window that takes focus moves the keyboard into itself (see Window.tsx). One already in front needs telling.
+    if (next === state.focused && !state.wins[next].minimized) windowFrame(next)?.focus({ preventScroll: true });
+    else dispatch({ type: "focus", id: next });
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", nextWindow);
+    return () => window.removeEventListener("keydown", nextWindow);
+  }, []);
+
+  const openApp = useCallback((id: AppId, payload?: string) => {
+    const from = focusOrigin();
+    if (from && !windowFrame(id)?.contains(from)) openers.current.set(id, from);
+    dispatch({ type: "open", id, payload });
+  }, []);
   const closeApp = useCallback((id: AppId) => dispatch({ type: "close", id }), []);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
 
@@ -82,7 +181,6 @@ export function Desktop() {
     [isMobile, openApp, closeApp],
   );
 
-  const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
 
   return (
     <DesktopActionsContext.Provider value={actions}>
@@ -118,18 +216,25 @@ export function Desktop() {
           <QuietBoundary><w98.Taskbar /></QuietBoundary>
         </> : <>
           <QuietBoundary><MenuBar /></QuietBoundary>
-          <QuietBoundary><DesktopWidgets /></QuietBoundary>
-          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+          <div className="contents" inert={behindApps}>
+            <QuietBoundary><DesktopWidgets /></QuietBoundary>
+            <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+          </div>
           <QuietBoundary><Dock /></QuietBoundary>
         </>}
         {/* Windows depend on the viewport size, so they render in the browser only. */}
-        {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
+        <div className="contents" inert={behindApps}>
+          {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
+        </div>
         {mounted && state.wins.launchpad.open && <QuietBoundary><Suspense><Launchpad /></Suspense></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />
       )}
       <PowerScreen />
+      <Announcer />
+      {/* Read after a window's name when the keyboard lands on it (see Window.tsx). */}
+      <p id="window-keys" hidden>Arrow keys move this window. Shift and arrow keys resize it.</p>
     </DesktopStateContext.Provider>
     </DesktopActionsContext.Provider>
   );

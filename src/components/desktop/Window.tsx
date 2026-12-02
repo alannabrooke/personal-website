@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { memo, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, Suspense, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { cx } from "@/lib/cx";
+import { windowName } from "./a11y";
 import { APPS, type AppDef, type AppView } from "./apps";
 import { AppBoundary, AppLoading } from "./Boundary";
 import { useDesktopActions } from "./DesktopContext";
@@ -34,6 +35,10 @@ const INTERACTIVE = "button, a, input, textarea, select, [data-no-drag]";
 
 /** How long a window takes to grow or shrink when it is zoomed. */
 const ZOOM_MS = 260;
+
+/** How far one arrow key press moves or resizes a window, and which way. */
+const KEY_STEP = 16;
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** The app itself. Memoised, so moving, focusing or zooming its window never re-renders it. */
 const AppBody = memo(function AppBody({ id, name, View, payload }: { id: AppId; name: string; View: AppView; payload?: string }) {
@@ -120,6 +125,31 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
     );
   };
 
+  // Opening, restoring or switching to a window moves the keyboard into it, unless it is there already
+  // (a click on a field inside puts it there first). Closing hands focus back: see Desktop.tsx.
+  const shown = active && !st.minimized;
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!shown || !frame || frame.contains(document.activeElement)) return;
+    (frame.querySelector<HTMLElement>("[data-autofocus]") ?? frame).focus({ preventScroll: true });
+  }, [shown]);
+
+  // The keyboard's way to drag: with the frame itself focused, arrows move it and Shift+arrows resize it.
+  // Keys pressed inside the app never get here, so apps keep their own arrow keys.
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const arrow = ARROWS[e.key];
+    if (!arrow || e.target !== e.currentTarget || isMobile || st.maximized || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const dx = arrow[0] * KEY_STEP;
+    const dy = arrow[1] * KEY_STEP;
+    if (!e.shiftKey) {
+      const moved = clampPos({ ...rect, x: rect.x + dx, y: rect.y + dy });
+      dispatch({ type: "move", id, x: moved.x, y: moved.y });
+    } else if (canResize) {
+      dispatch({ type: "resize", id, ...resizeRect(rect, dx ? "e" : "s", dx, dy, app.minSize, screen) });
+    }
+  };
+
   const onDoubleClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     if (isMobile || app.resizable === false) return;
@@ -149,15 +179,23 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
       }
     : {};
 
+  // The window is named by its visible title where it shows one, so what is read out matches what is seen.
+  const titleId = useId();
+  const titled = framed || (!win98 && (isMobile || app.chrome === "title"));
+
   const Component = (win98 && app.Win) || app.Component;
   const surface = app.dark ? "bg-[#1e1e1e] text-white" : "bg-white text-[#1d1d1f]";
 
   return (
     <div
       ref={frameRef}
-      data-window
+      data-window={id}
+      data-dark={app.dark || undefined}
       role="dialog"
-      aria-label={app.title || app.name}
+      tabIndex={-1}
+      aria-labelledby={titled ? titleId : undefined}
+      aria-label={titled ? undefined : windowName(id, win98)}
+      aria-describedby={isMobile ? undefined : "window-keys"}
       aria-hidden={st.minimized || hiddenOnPhone || undefined}
       inert={st.minimized || hiddenOnPhone}
       onFocusCapture={() => {
@@ -165,6 +203,7 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
       }}
       onPointerDown={onPointerDown}
       onDoubleClick={onDoubleClick}
+      onKeyDown={onKeyDown}
       style={{
         ...style,
         ...minimizedStyle,
@@ -190,22 +229,22 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
         <div data-drag-region className={cx("title-bar shrink-0", !active && "inactive")}>
           <div className="title-bar-text flex min-w-0 items-center gap-1">
             <span className="size-4 shrink-0"><app.Icon /></span>
-            <span className="truncate">{liveTitle ?? WIN98_NAMES[id] ?? (app.title || app.name)}</span>
+            <span id={titleId} className="truncate">{liveTitle ?? WIN98_NAMES[id] ?? (app.title || app.name)}</span>
           </div>
           <div className="title-bar-controls" data-no-drag>
             {app.resizable !== false && (
               <>
-                <button type="button" aria-label="Minimize" onClick={() => dispatch({ type: "minimize", id })} />
-                <button type="button" aria-label={st.maximized ? "Restore" : "Maximize"} onClick={() => dispatch({ type: "toggleMax", id })} />
+                <button type="button" aria-label="Minimize" title="Minimize" onClick={() => dispatch({ type: "minimize", id })} />
+                <button type="button" aria-label={st.maximized ? "Restore" : "Maximize"} title={st.maximized ? "Restore" : "Maximize"} onClick={() => dispatch({ type: "toggleMax", id })} />
               </>
             )}
-            <button type="button" aria-label="Close" onClick={() => dispatch({ type: "close", id })} />
+            <button type="button" aria-label="Close" title="Close" onClick={() => dispatch({ type: "close", id })} />
           </div>
         </div>
       ) : win98 ? null : isMobile ? (
         <div className="phone-app-heading">
           <button type="button" onClick={() => dispatch({ type: "showDesktop" })}><ChevronLeft className="size-4" />Home</button>
-          <span title={app.title}>{app.id === "finder" ? "Files" : app.title}</span>
+          <span id={titleId} title={app.title}>{app.id === "finder" ? "Files" : app.title}</span>
         </div>
       ) : <TrafficLights
         active={active}
@@ -221,12 +260,12 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
           className={cx(
             "flex h-7 shrink-0 items-center justify-center px-20 text-[13px] font-semibold",
             app.dark
-              ? "border-b border-black/60 bg-[#2c2c2e] text-white/70"
-              : "text-black/70",
-            !active && "opacity-60",
+              ? "border-b border-black/60 bg-[#2c2c2e] text-white/80"
+              : "text-black/80",
+            !active && "opacity-70",
           )}
         >
-          <span className="truncate">{app.title}</span>
+          <span id={titleId} className="truncate">{app.title}</span>
         </div>
       )}
 
@@ -235,7 +274,7 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
       </div>
 
       {canResize && RESIZE_HANDLES.map(({ dir, className }) => (
-        <div key={dir} onPointerDown={startResize(dir)} className={cx("absolute z-30", className)} />
+        <div key={dir} onPointerDown={startResize(dir)} className={cx("absolute z-30 touch-none", className)} />
       ))}
     </div>
   );
