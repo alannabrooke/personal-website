@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["/content/site.json"], "url": "./content/schema/site.schema.json" },
+    { "fileMatch": ["/content/projects.json"], "url": "./content/schema/projects.schema.json" },
+    { "fileMatch": ["/content/notes.json"], "url": "./content/schema/notes.schema.json" },
+    { "fileMatch": ["/content/resume.json"], "url": "./content/schema/resume.schema.json" }
+  ]
+}

@@ -8,8 +8,8 @@
 
 import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { githubLink, linkedinLink, profile } from "@/data/content";
-import { dayKey, noEvents, type CalendarEvent } from "./shared";
-import { useLibraryStorage } from "./storage";
+import { dayKey, noEvents, readEvents, type CalendarEvent } from "./shared";
+import { useLibraryStorage, listOf as readList } from "./storage";
 import { downloadFile } from "./ui";
 
 const newId = () => crypto.randomUUID();
@@ -101,11 +101,14 @@ export const ownerContact: Contact = { id: "portfolio", name: profile.name, emai
 export const ownerLinks = [linkedinLink, githubLink];
 export const blankContact: Contact = { id: "", name: "", email: "", phone: "", company: "", notes: "" };
 const defaultContacts: Contact[] = [ownerContact];
+const isText = (value: unknown) => typeof value === "string";
+/** Saved cards with the fields the list sorts, searches and shows. Anything else is dropped. */
+const readContacts = readList<Contact>((item) => isText(item.id) && isText(item.name) && isText(item.email) && isText(item.phone));
 
 export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "?";
 
 export function useContacts() {
-  const [stored, setStored] = useLibraryStorage("contacts", defaultContacts);
+  const [stored, setStored] = useLibraryStorage("contacts", defaultContacts, readContacts);
   const contacts = stored
     .map((entry) => entry.id === ownerContact.id ? ownerContact : entry)
     .toSorted((a, b) => a.name.localeCompare(b.name));
@@ -171,7 +174,7 @@ export const weekOf = (date: Date) => Array.from({ length: 7 }, (_, index) => ad
 export const blankAppointment = (date: string, time = ""): Appointment => ({ id: "", date, title: "", time, end: time ? timeOf(Math.min(hoursOf(time) + 1, 23.75)) : "", where: "", notes: "" });
 
 export function useCalendar() {
-  const [events, setEvents] = useLibraryStorage("calendar", noAppointments);
+  const [events, setEvents] = useLibraryStorage<Appointment[]>("calendar", noAppointments, readEvents);
   const [today] = useState(() => new Date());
   const [selected, setSelected] = useState(today);
   const [view, setView] = useState<CalendarView>("Month");
@@ -258,6 +261,7 @@ export const reminderLists = [
 export type ReminderList = (typeof reminderLists)[number]["name"];
 export const listOf = (item: Reminder): ReminderList => reminderLists.find((list) => list.name === item.list)?.name ?? "Reminders";
 const noReminders: Reminder[] = [];
+const readReminders = readList<Reminder>((item) => isText(item.id) && isText(item.title) && typeof item.done === "boolean");
 
 /** "Today", "Tomorrow", "Yesterday" or a short date. */
 export function dueLabel(due: string, today = new Date()) {
@@ -269,7 +273,7 @@ export function dueLabel(due: string, today = new Date()) {
 }
 
 export function useReminders() {
-  const [items, setItems] = useLibraryStorage("reminders", noReminders);
+  const [items, setItems] = useLibraryStorage("reminders", noReminders, readReminders);
   const [todayKey] = useState(() => dayKey(new Date()));
   const open = items.filter((item) => !item.done);
 
@@ -307,9 +311,10 @@ export function saveTaskList(items: Reminder[]) {
 export type Stroke = { color: string; path: string; width?: number; opacity?: number; fill?: string };
 export const BOARD = { width: 800, height: 500 };
 const noStrokes: Stroke[] = [];
+const readStrokes = readList<Stroke>((item) => isText(item.color) && isText(item.path));
 
 export function useBoard() {
-  const [strokes, setStrokes] = useLibraryStorage("freeform", noStrokes);
+  const [strokes, setStrokes] = useLibraryStorage("freeform", noStrokes, readStrokes);
   // Earlier and later versions of the board, for Undo and Redo while the app is open.
   const [past, setPast] = useState<Stroke[][]>([]);
   const [future, setFuture] = useState<Stroke[][]>([]);
@@ -360,6 +365,20 @@ const escapeHtml = (text: string) => text.replace(/[&<>]/g, (char) => ({ "&": "&
 const textToHtml = (text: string) => text.split("\n").map((line) => `<div>${escapeHtml(line) || "<br>"}</div>`).join("");
 const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "DIV", "EM", "FONT", "H1", "H2", "H3", "I", "LI", "OL", "P", "S", "SPAN", "STRIKE", "STRONG", "SUB", "SUP", "U", "UL"]);
 const allowedAttributes = new Set(["align", "color", "face", "size", "style"]);
+// Text formatting only. Nothing here can position an element or load a file.
+const allowedStyle = /^(?:color|background-color|font-[a-z-]+|line-height|text-(?:align|indent|decoration(?:-[a-z]+)?)|vertical-align|white-space|list-style-type|(?:margin|padding)-(?:top|right|bottom|left))$/;
+// No backslash escapes, and no functions other than plain colours: that rules out url(), image-set() and the like.
+const safeStyleValue = /^(?:[^()\\]|(?:rgba?|hsla?)\([^()\\]*\))*$/i;
+
+/** Rewrites a style attribute from the properties above, as the browser parsed them, and drops the rest. */
+function cleanStyle(element: HTMLElement) {
+  const kept = Array.from(element.style)
+    .map((name) => [name, element.style.getPropertyValue(name)])
+    .filter(([name, value]) => allowedStyle.test(name) && safeStyleValue.test(value))
+    .map(([name, value]) => `${name}: ${value}`);
+  if (kept.length) element.setAttribute("style", kept.join("; "));
+  else element.removeAttribute("style");
+}
 
 /** Keeps only plain formatting tags, so a stored or opened document can never run code. */
 function cleanHtml(html: string) {
@@ -374,6 +393,7 @@ function cleanHtml(html: string) {
       for (const attribute of [...element.attributes]) {
         if (!allowedAttributes.has(attribute.name) || /url\(|expression/i.test(attribute.value)) element.removeAttribute(attribute.name);
       }
+      if (element instanceof HTMLElement && element.hasAttribute("style")) cleanStyle(element);
     }
   }
   return template.innerHTML;

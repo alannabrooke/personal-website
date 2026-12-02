@@ -1,4 +1,8 @@
-export const appCatalog = {
+import { labTool, labTools, type LabSlug } from "@/lab/registry";
+
+type Entry = { title: string; group: string; size: readonly [number, number]; keywords: string };
+
+const builtIn = {
   safari: { title: "Safari", group: "Explore", size: [880, 610], keywords: "browser web wikipedia bookmarks" },
   maps: { title: "Maps", group: "Explore", size: [850, 580], keywords: "places cities map" },
   weather: { title: "Weather", group: "Explore", size: [490, 555], keywords: "forecast temperature" },
@@ -22,7 +26,20 @@ export const appCatalog = {
   activity: { title: "Activity Monitor", group: "Utilities", size: [690, 480], keywords: "windows apps activity performance" },
   diskutil: { title: "Disk Utility", group: "Utilities", size: [590, 440], keywords: "browser storage estimate usage" },
   fontbook: { title: "Font Book", group: "Utilities", size: [745, 530], keywords: "typeface fonts typography" },
-} as const;
+} as const satisfies Record<string, Entry>;
+
+export type LabAppId = `lab-${LabSlug}`;
+
+/** Every tool in the Lab (src/lab/registry.ts) is an app too, so a new tool only needs its icons here. */
+const lab = Object.fromEntries(labTools.map((tool): [string, Entry] => [
+  `lab-${tool.slug}`,
+  { title: tool.title, group: "Lab", size: tool.size, keywords: `lab tool demo ${tool.keywords.join(" ")}` },
+])) as Record<LabAppId, Entry>;
+
+export const appCatalog = { ...builtIn, ...lab };
+
+/** The Lab tool behind an app id, if it is one. */
+export const labToolOf = (id: string) => (id.startsWith("lab-") ? labTool(id.slice(4)) : undefined);
 
 export type LibraryAppId = keyof typeof appCatalog;
 export const libraryAppIds = Object.keys(appCatalog) as LibraryAppId[];

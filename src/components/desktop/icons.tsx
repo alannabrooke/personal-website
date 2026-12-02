@@ -3,6 +3,7 @@ import { customIcons, type IconName } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { useWin98 } from "./os";
 import type { PixelIconName } from "./win98/icons";
+import { BRAND_A } from "./BrandMark";
 
 const WIN98_ICONS: Partial<Record<IconName, PixelIconName>> = {
   finder: "computer",
@@ -31,6 +32,9 @@ export function DockIcon({ name }: { name: IconName }) {
         src={override || `/icons/dock/${name}.${extension}`}
         alt=""
         draggable={false}
+        // The dock sits behind the lock screen at first, so its icons load after what is in view.
+        fetchPriority="low"
+        decoding="async"
         className={cx(
           "block object-contain",
           override
@@ -50,8 +54,6 @@ function useIds() {
 }
 
 const TILE = "M50 4C70 4 81 4 89 12C96 19 96 31 96 50S96 81 89 88C81 96 70 96 50 96S19 96 11 88C4 81 4 69 4 50S4 19 11 12C19 4 30 4 50 4Z";
-const SPARKLE = "M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z";
-
 function Surface({ id, top, bottom }: { id: string; top: string; bottom: string }) {
   return (
     <linearGradient id={id} x2="0.2" y2="1">
@@ -126,10 +128,12 @@ export function AboutIcon() {
   const w98 = useWin98();
   if (w98) return <w98.PixelIcon name="about" />;
   return (
-    <Tile from="#a59aff" to="#a964ae">
-      <path d={SPARKLE} transform="translate(51 52) scale(3.25)" fill="#673d90" opacity=".34" />
-      <path d={SPARKLE} transform="translate(50 49) scale(3.25)" fill="#fff7ff" />
-      <path d={SPARKLE} transform="translate(50 48) scale(2.2)" fill="#ddd0ff" opacity=".47" />
+    <Tile from="#33363b" to="#0e0f10">
+      {/* The site's mark, as in the menu bar and the browser tab. */}
+      <g transform="translate(9 8.4) scale(2.6)">
+        <path d={BRAND_A} fillRule="evenodd" fill="#f3f1ec" />
+        <circle cx="24.5" cy="22" r="3" fill="#ff5a4f" />
+      </g>
     </Tile>
   );
 }

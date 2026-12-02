@@ -1,11 +1,12 @@
 import { useId, type ReactNode } from "react";
 import { customIcons } from "@/data/content";
-import type { LibraryAppId } from "./appCatalog";
-import { useNowSeconds } from "./hooks";
+import { labToolOf, type LibraryAppId } from "./appCatalog";
+import { useNowMinutes, useNowSeconds } from "./hooks";
 import { DockIcon } from "./icons";
 import { useWin98 } from "./os";
 
-type LibraryIconId = LibraryAppId | "launchpad";
+/** "lab" is the Lab stack in the dock. */
+type LibraryIconId = LibraryAppId | "launchpad" | "lab";
 /** `u` makes a gradient id unique to this icon instance. */
 type Tile = { top: string; bottom: string; art: (u: (name: string) => string) => ReactNode };
 
@@ -25,8 +26,8 @@ function gearPath(teeth: number, outer: number, inner: number) {
 const GEAR = gearPath(12, 25, 20.5);
 
 function CalendarDate() {
-  const seconds = useNowSeconds();
-  const date = seconds === null ? null : new Date(seconds * 1000);
+  const minutes = useNowMinutes();
+  const date = minutes === null ? null : new Date(minutes * 60_000);
   return <>
     <text x="32" y="19" textAnchor="middle" fontSize="9.5" fontWeight="700" letterSpacing=".4" fill="#ff3b30">{date?.toLocaleDateString("en", { weekday: "short" }).toUpperCase()}</text>
     <text x="32" y="50" textAnchor="middle" fontSize="31" fontWeight="500" letterSpacing="-1" fill="#1d1d1f">{date?.getDate()}</text>
@@ -182,14 +183,62 @@ const tiles: Record<LibraryIconId, Tile> = {
     <rect x="12" y="12" width="40" height="41" rx="7" fill="#fff" />
     <text x="32" y="43" textAnchor="middle" fontSize="29" fontWeight="700" fontFamily="Georgia, serif" fill="#6a2fc4">Aa</text>
   </> },
+  // The Lab: dark tiles, each drawn in its tool's accent (src/lab/registry.ts).
+  lab: { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    <path d="M26 12h12M28 12v14L16.5 46a4.5 4.5 0 0 0 4 6.5h23a4.5 4.5 0 0 0 4-6.5L36 26V12" fill="none" stroke="#f1efe9" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M23.5 38h17l5 9.2a2 2 0 0 1-1.8 3H20.3a2 2 0 0 1-1.8-3Z" fill="#ff6b57" />
+    <circle cx="29" cy="44" r="2.2" fill="#ffcf4a" /><circle cx="36.5" cy="41.5" r="1.5" fill="#4de1c1" /><circle cx="35" cy="32" r="1.6" fill="#b18cff" />
+  </> },
+  "lab-particles": { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    {Array.from({ length: 49 }, (_, i) => {
+      const x = i % 7, y = Math.floor(i / 7);
+      const d = Math.hypot(x - 3, y - 3);
+      return d > 3.7 ? null : <circle key={i} cx={11 + x * 7 + (y % 2) * 1.5} cy={11 + y * 7} r={2.9 - d * 0.55} fill={d < 2.2 ? "#ff6b57" : "#ffb3a6"} opacity={1 - d * 0.14} />;
+    })}
+  </> },
+  "lab-gradient": { top: "#2a2d34", bottom: "#0c0d0f", art: (u) => <>
+    <defs>
+      {[["a", "#b18cff"], ["b", "#ff6b9d"], ["c", "#5ab8ff"]].map(([name, color]) => <radialGradient key={name} id={u(name)}><stop stopColor={color} /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>)}
+      <clipPath id={u("clip")}><rect x="9" y="9" width="46" height="46" rx="11" /></clipPath>
+    </defs>
+    <g clipPath={`url(#${u("clip")})`}>
+      <rect x="9" y="9" width="46" height="46" fill="#3b2a72" />
+      <circle cx="20" cy="20" r="26" fill={`url(#${u("a")})`} /><circle cx="50" cy="30" r="24" fill={`url(#${u("b")})`} /><circle cx="26" cy="54" r="24" fill={`url(#${u("c")})`} />
+    </g>
+  </> },
+  "lab-ascii": { top: "#1d2420", bottom: "#090c0a", art: () => <>
+    {["@%#*+", "%#*+=", "#*+=-", "*+=-:"].map((row, i) => <text key={row} x="32" y={20 + i * 10.5} textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="ui-monospace, Menlo, monospace" letterSpacing="1.5" fill="#7ee787" opacity={1 - i * 0.17}>{row}</text>)}
+  </> },
+  "lab-poster": { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    <rect x="15" y="8" width="34" height="48" rx="2.5" fill="#f4efe2" />
+    <circle cx="36" cy="26" r="11" fill="#ffcf4a" /><path d="M15 26h21v11H15Z" fill="#17181b" />
+    <path d="M19 43h18m-18 4.5h26m-26 4.5h11" stroke="#17181b" strokeWidth="2.2" />
+  </> },
+  "lab-type-scale": { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    {[[14, 9], [24.5, 15], [41, 25]].map(([x, size]) => <text key={size} x={x} y="46" textAnchor="middle" fontSize={size} fontWeight="700" fontFamily="Georgia, serif" fill={size > 20 ? "#5ab8ff" : "#f1efe9"}>A</text>)}
+    <path d="M9 52h46" stroke="#5ab8ff" strokeWidth="1.6" strokeDasharray="1.6 3" />
+  </> },
+  "lab-contrast": { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    <circle cx="32" cy="32" r="20" fill="none" stroke="#ff8fd2" strokeWidth="3.2" />
+    <path d="M32 12a20 20 0 0 1 0 40Z" fill="#ff8fd2" />
+    <text x="22.5" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="#ff8fd2">A</text>
+    <text x="41.5" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="#17181b">A</text>
+  </> },
+  "lab-easing": { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    <path d="M12 52V12m0 40h40" stroke="#f1efe9" strokeWidth="1.6" opacity=".35" strokeLinecap="round" />
+    <path d="M12 52h17M52 12H35" stroke="#f1efe9" strokeWidth="1.6" strokeLinecap="round" opacity=".7" />
+    <path d="M12 52C29 52 35 12 52 12" fill="none" stroke="#4de1c1" strokeWidth="3.6" strokeLinecap="round" />
+    <circle cx="29" cy="52" r="3.2" fill="#f1efe9" /><circle cx="35" cy="12" r="3.2" fill="#f1efe9" /><circle cx="12" cy="52" r="3.4" fill="#4de1c1" /><circle cx="52" cy="12" r="3.4" fill="#4de1c1" />
+  </> },
 };
 
 export function LibraryIcon({ id }: { id: LibraryIconId }) {
   const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { top, bottom, art } = tiles[id];
   const w98 = useWin98();
-  if (w98) return <w98.PixelIcon name={id === "launchpad" ? "programs" : id} />;
-  if (customIcons[id]) return <DockIcon name={id} />;
+  // On Windows a Lab tool's icon carries its accent in the "A" pixels.
+  if (w98) return <w98.PixelIcon name={id === "launchpad" || id === "lab" ? "programs" : id} accent={labToolOf(id)?.accent} />;
+  if (id !== "lab" && customIcons[id]) return <DockIcon name={id} />;
   return (
     <span aria-hidden="true" className="dock-icon-tile grid size-full place-items-center">
       <span className="library-icon-tile grid size-[92%] overflow-hidden rounded-[23%]" style={{ backgroundImage: `linear-gradient(160deg, ${top}, ${bottom})` }}>

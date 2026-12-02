@@ -8,7 +8,7 @@
 
 import "@/styles/win98/explore.css";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
 import { githubLink, linkedinLink, profile } from "@/data/content";
 import {
@@ -19,6 +19,7 @@ import {
   type FrameState, type Page, type Place, type PlaceSearch, type Quote, type StockRange, type WikiState,
 } from "../library/explore-data";
 import { useLibraryStorage } from "../library/storage";
+import { embedSandbox } from "../library/shared";
 import {
   WIN_SEP, WinApp, WinButton, WinCheck, WinDetails, WinDialog, WinGlyph, WinGroup, WinMenuBar, WinStatus, WinStatusField, WinTabs, WinTool,
   WinToolSep, WinToolbar, useExitItem, useHelpMenu, type WinMenu,
@@ -247,7 +248,7 @@ const iePrefs = { buttons: true, addressBar: true, statusBar: true, text: "mediu
 type ExplorerBar = "search" | "favorites" | "history";
 
 export function InternetExplorer({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const browser = useBrowser(linkedPage(payload));
   const shelf = useBrowserShelf();
   const visits = useVisitCount();
@@ -563,7 +564,7 @@ export function InternetExplorer({ payload }: { payload?: string }) {
 const atlasPrefs = { toolbar: true, statusBar: true, finder: true };
 
 export function Atlas({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const atlas = useAtlas(payload);
   const search = usePlaceSearch();
   const [prefs, setPrefs] = useLibraryStorage("atlas", atlasPrefs);
@@ -680,7 +681,7 @@ export function Atlas({ payload }: { payload?: string }) {
           <span>{placeRegion(place)}</span>
         </div>
         <div className="win-sunken atlas-frame">
-          <iframe src={view.embed} title={`Map of ${place.name}`} referrerPolicy="no-referrer" />
+          <iframe src={view.embed} title={`Map of ${place.name}`} sandbox={embedSandbox} loading="lazy" referrerPolicy="no-referrer" />
         </div>
         <p className="atlas-credit">Map data <a className="win-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
       </div>
@@ -784,7 +785,7 @@ const weatherTabs = [{ id: "today", label: "Today" }, { id: "hourly", label: "Ho
 const weatherPrefs = { statusBar: true };
 
 export function WeatherWin({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const weather = useWeather(payload);
   const search = usePlaceSearch();
   const [prefs, setPrefs] = useLibraryStorage("weather-program", weatherPrefs);

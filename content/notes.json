@@ -1,0 +1,69 @@
+[
+  {
+    "id": "about",
+    "title": "About Me",
+    "date": "Today",
+    "body": [
+      "Hi, I'm {name} 👋",
+      "I'm an independent designer and developer in São Paulo. I design and build websites, brand systems and small tools for studios and founders.",
+      "I do both halves of the job, so the thing I draw is the thing that ships.",
+      "Have a look around. Finder has my projects, Preview has my résumé, Mail is the fastest way to reach me, and Terminal is there if you like typing."
+    ]
+  },
+  {
+    "id": "now",
+    "title": "What I'm doing now",
+    "date": "This month",
+    "body": [
+      "• Building: a brand system and site for a ceramics studio",
+      "• Learning: shader maths, one small Lab experiment at a time",
+      "• Reading: old type specimen books, mostly for the margins",
+      "• Avoiding: a redesign of this site. So far, so good."
+    ]
+  },
+  {
+    "id": "skills",
+    "title": "Skills & tools",
+    "date": "Updated recently",
+    "body": [
+      "Design: art direction, brand identity, web and product design, design systems",
+      "Code: TypeScript, React, Next.js, CSS, Canvas and WebGL",
+      "Tools: Figma, a text editor, a paper notebook that is always nearby",
+      "Also: writing, workshops, and saying no to the fourth typeface"
+    ]
+  },
+  {
+    "id": "working-together",
+    "title": "Working together",
+    "date": "Pinned",
+    "body": [
+      "How a project with me usually goes:",
+      "1. A call. You talk, I ask annoying questions.",
+      "2. A one-page plan with a scope, a price and a date.",
+      "3. Design in the browser, shared early and often.",
+      "4. Launch, then two weeks of fixes on me.",
+      "I take on a few projects at a time and I answer email within a day."
+    ]
+  },
+  {
+    "id": "fun",
+    "title": "Fun facts",
+    "date": "Always true",
+    "body": [
+      "• I name my layers. Even the temporary ones.",
+      "• My coffee order is a pingado, and I will explain what that is.",
+      "• I have opinions about hotel websites that nobody asked for.",
+      "• I once spent a weekend kerning a wedding invitation. It was not my wedding."
+    ]
+  },
+  {
+    "id": "colophon",
+    "title": "About this site",
+    "date": "Colophon",
+    "body": [
+      "This site is a desktop on purpose. Portfolios are for poking around, and nothing invites poking like a dock full of icons.",
+      "It is built with Next.js, React and Tailwind CSS, and no UI library. The Lab tools are plain Canvas and WebGL.",
+      "Some things are hidden. Try Time Machine in the menu bar, then hover over my portrait."
+    ]
+  }
+]

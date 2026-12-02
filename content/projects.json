@@ -1,0 +1,63 @@
+[
+  {
+    "id": "this-desktop",
+    "name": "This Desktop",
+    "year": "2026",
+    "role": "Concept, design & development",
+    "description": "The site you are on: a portfolio built as a small operating system, with about thirty apps, a Lab of creative tools and plain pages for people in a hurry.",
+    "tags": ["Web design", "Development", "Creative code"],
+    "color": "#3b8fe8",
+    "featured": true
+  },
+  {
+    "id": "casa-irere",
+    "name": "Casa Irerê",
+    "year": "2025",
+    "role": "Art direction, design & development",
+    "client": "Casa Irerê",
+    "description": "A website for a fourteen-room guesthouse on the coast. Every room has its own page, and booking direct takes three taps.",
+    "tags": ["Web design", "Development", "Hospitality"],
+    "color": "#c9683f",
+    "featured": true
+  },
+  {
+    "id": "sobretom-identity",
+    "name": "Sobretom",
+    "year": "2025",
+    "role": "Identity & generative design",
+    "client": "Festival Sobretom",
+    "description": "A generative identity for a three-night festival of experimental music. One set of rules draws every poster, wristband and screen.",
+    "tags": ["Branding", "Creative code", "Motion"],
+    "color": "#e0457b"
+  },
+  {
+    "id": "oriba-dashboard",
+    "name": "Oriba Dashboard",
+    "year": "2024",
+    "role": "Product design & front-end",
+    "client": "Oriba",
+    "description": "A redesign of a treasury dashboard for small exporters. Fewer numbers on screen, clearer next steps, and charts that pass contrast checks.",
+    "tags": ["Product design", "Design system", "Development"],
+    "color": "#2e7d6b",
+    "featured": true
+  },
+  {
+    "id": "marimbondo-type",
+    "name": "Marimbondo Type",
+    "year": "2024",
+    "role": "Design & development",
+    "client": "Marimbondo Type",
+    "description": "An online shop for a two-person type foundry, where the first thing you do with a typeface is type with it.",
+    "tags": ["Web design", "E-commerce", "Typography"],
+    "color": "#e2b23a"
+  },
+  {
+    "id": "trama",
+    "name": "Trama",
+    "year": "2023",
+    "role": "Design & engineering",
+    "description": "My own small design system: tokens, twenty-four components and plain documentation. Every client site since 2023 starts from it.",
+    "tags": ["Design system", "Development", "Typography"],
+    "color": "#6b5bd6"
+  }
+]

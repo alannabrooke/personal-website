@@ -6,8 +6,9 @@ import {
   Minus, PanelLeft, Plus, RotateCw, Search, Star, Sun, Sunrise, Thermometer, Umbrella, Wind, X,
 } from "lucide-react";
 import { useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { cx } from "@/lib/cx";
+import { embedSandbox } from "./shared";
 import {
   addressPage, allSymbols, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, findProject, frameSandbox, homePage,
   homePlace, linkedPage, mapLayers, pageAddress, pageName, placeCoordinates, placePayload, placeRegion, price, projectPage, projectSite, projects, quoteOf, readingList,
@@ -250,7 +251,7 @@ function SafariSidebar({ shelf, page, open }: { shelf: Shelf; page: Page; open: 
 }
 
 export function SafariApp({ payload }: { payload?: string }) {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const browser = useBrowser(linkedPage(payload));
   const shelf = useBrowserShelf();
   const [input, setInput] = useState<string | null>(null);
@@ -384,7 +385,7 @@ export function SafariApp({ payload }: { payload?: string }) {
 /* --- Maps ------------------------------------------------------------------ */
 
 export function Maps({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const atlas = useAtlas(payload);
   const search = usePlaceSearch();
   const { place, view } = atlas;
@@ -438,7 +439,7 @@ export function Maps({ payload }: { payload?: string }) {
             </IconButton>
           </div>
           <div className="mp-map">
-            <iframe src={view.embed} title={`Map of ${place.name}`} referrerPolicy="no-referrer" />
+            <iframe src={view.embed} title={`Map of ${place.name}`} sandbox={embedSandbox} loading="lazy" referrerPolicy="no-referrer" />
             <section className="mp-card" aria-label="Place details">
               <h2>{place.name}</h2>
               <p>{placeRegion(place) || "Place"}</p>
@@ -511,7 +512,7 @@ function WeatherTile({ icon, title, value, note }: { icon: ReactNode; title: str
 }
 
 export function Weather({ payload }: { payload?: string }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const weather = useWeather(payload);
   const search = usePlaceSearch();
   const [list, setList] = useState(false);

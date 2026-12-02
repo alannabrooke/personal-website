@@ -1,11 +1,13 @@
 "use client";
 
-import { Search, Sparkle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { BrandMark } from "../BrandMark";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { focusMenuItem, menuKeyDown } from "../a11y";
 import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
 import { DesktopSearch } from "../DesktopSearch";
-import { useNowSeconds } from "../hooks";
+import { useNowMinutes } from "../hooks";
 import { useSwitchOs } from "../os";
 import { WIN98_NAMES } from "./names";
 import type { AppId } from "../types";
@@ -18,9 +20,18 @@ const START_APPS: AppId[] = ["finder", "notes", "mail", "preview", "photos", "te
 export function Taskbar() {
   const { state, dispatch, openApp } = useDesktop();
   const switchOs = useSwitchOs();
-  const [startOpen, setStartOpen] = useState(false);
+  // The Start menu, and whether the keyboard opened it (focus then goes to its first or last item).
+  const [start, setStart] = useState<{ focus?: "first" | "last" } | null>(null);
+  const startOpen = start !== null;
+  const setStartOpen = (open: boolean, focus?: "first" | "last") => setStart(open ? { focus } : null);
   const [searchOpen, setSearchOpen] = useState(false);
   const barRef = useRef<HTMLElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const startId = useId();
+  const startFocus = start?.focus;
+  const focusStartItem = useCallback((menu: HTMLDivElement | null) => {
+    if (startFocus) focusMenuItem(menu, startFocus);
+  }, [startFocus]);
 
   useEffect(() => {
     if (!startOpen && !searchOpen) return;
@@ -32,7 +43,10 @@ export function Taskbar() {
       if (!barRef.current?.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key !== "Escape") return;
+      // Focus was on a menu item that is about to go, so it returns to Start.
+      if (startOpen) startButton.current?.focus();
+      close();
     };
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onKey);
@@ -47,10 +61,11 @@ export function Taskbar() {
     .sort((a, b) => state.wins[a].launch - state.wins[b].launch);
 
   const item = (label: string, icon: React.ReactNode, action: () => void) => (
-    <li key={label}>
+    <li key={label} role="none">
       <button
         type="button"
         role="menuitem"
+        tabIndex={-1}
         onClick={() => {
           setStartOpen(false);
           action();
@@ -69,26 +84,46 @@ export function Taskbar() {
   return (
     <footer ref={barRef} className="w98 w98-taskbar">
       <button
+        ref={startButton}
+        id={startId}
         type="button"
         className="w98-start"
         aria-haspopup="menu"
         aria-expanded={startOpen}
-        onClick={() => { setSearchOpen(false); setStartOpen(!startOpen); }}
+        // A click from the keyboard or assistive technology (a detail of 0) lands on the first item.
+        onClick={(e) => { setSearchOpen(false); setStartOpen(!startOpen, e.detail === 0 ? "first" : undefined); }}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          setSearchOpen(false);
+          // The menu opens upwards, so Up starts from the item nearest the button.
+          setStartOpen(true, e.key === "ArrowUp" ? "last" : "first");
+        }}
       >
         <WindowsFlag className="w98-icon" />
         Start
       </button>
       {startOpen && (
-        <div role="menu" aria-label="Start menu" className="window w98-start-menu">
-          <div className="w98-start-banner">Alanna 98</div>
-          <ul>
+        <div
+          ref={focusStartItem}
+          role="menu"
+          aria-labelledby={startId}
+          className="window w98-start-menu"
+          onKeyDown={(e) => {
+            if (menuKeyDown(e) || e.key !== "Tab") return;
+            setStartOpen(false);
+            startButton.current?.focus();
+          }}
+        >
+          <div aria-hidden="true" className="w98-start-banner">Alanna 98</div>
+          <ul role="none">
             {START_APPS.map((id) => appItem(id, WIN98_NAMES[id] ?? APPS[id].name))}
-            <li><hr /></li>
+            <li role="none"><hr /></li>
             {appItem("launchpad", "Programs")}
             {appItem("settings", "Control Panel")}
             {item("Find…", <Search className="size-full" strokeWidth={2.5} />, () => setSearchOpen(true))}
-            <li><hr /></li>
-            {item("Switch to Mac", <Sparkle className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
+            <li role="none"><hr /></li>
+            {item("Switch to Mac", <BrandMark className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
             {item("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
             {item("Shut Down…", null, () => dispatch({ type: "power", power: "off" }))}
           </ul>
@@ -108,6 +143,8 @@ export function Taskbar() {
             key={id}
             type="button"
             className="w98-task"
+            // Where the window shrinks to when it is minimized (Window.tsx).
+            data-task={id}
             aria-pressed={active}
             onClick={() => dispatch(active ? { type: "minimize", id } : { type: "focus", id })}
           >
@@ -122,7 +159,7 @@ export function Taskbar() {
           <Search aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
         </button>
         <button type="button" data-os-toggle aria-label="Switch to Mac" title="Switch to Mac" onClick={(e) => switchOs(e.currentTarget)}>
-          <Sparkle aria-hidden="true" className="size-3.5 fill-current" />
+          <BrandMark className="size-3.5" />
         </button>
         <Clock />
       </div>
@@ -137,7 +174,7 @@ function TaskTitle({ id }: { id: AppId }) {
 }
 
 function Clock() {
-  const now = useNowSeconds();
+  const now = useNowMinutes();
   if (now === null) return null;
-  return <span>{new Date(now * 1000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>;
+  return <span>{new Date(now * 60_000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>;
 }

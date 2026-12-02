@@ -1,11 +1,11 @@
 "use client";
 
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { AboutIcon } from "@/components/desktop/icons";
 import { profile } from "@/data/content";
 
 export function About() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const rows: [string, string][] = [
     ["Role", profile.title],
     ["Location", profile.location],
@@ -28,13 +28,23 @@ export function About() {
           </div>
         ))}
       </dl>
-      <button
-        type="button"
-        onClick={() => openApp("notes", "about")}
-        className="mt-auto rounded-md border border-[#d2d2d7] bg-white px-3 py-1 text-[13px] shadow-sm hover:bg-[#f2f2f4]"
-      >
-        More Info…
-      </button>
+      <div className="mt-auto flex gap-2">
+        <button
+          type="button"
+          onClick={() => openApp("notes", "about")}
+          className="rounded-md border border-[#d2d2d7] bg-white px-3 py-1 text-[13px] shadow-sm hover:bg-[#f2f2f4]"
+        >
+          More Info…
+        </button>
+        <a
+          href="/about"
+          target="_blank"
+          rel="noopener"
+          className="rounded-md border border-[#d2d2d7] bg-white px-3 py-1 text-[13px] shadow-sm hover:bg-[#f2f2f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a64dc]"
+        >
+          About page ↗
+        </a>
+      </div>
     </div>
   );
 }

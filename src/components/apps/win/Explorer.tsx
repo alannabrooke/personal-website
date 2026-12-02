@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { emptyPersonalTrash, updatePersonalNote, usePersonalNotes } from "@/components/desktop/personalNotes";
 import { PixelIcon, type PixelIconName } from "@/components/desktop/win98/icons";
@@ -38,7 +38,7 @@ function WebView({ icon, title, children }: { icon: PixelIconName; title: string
 
 /** Projects as a Windows Explorer folder window. */
 export function Explorer({ payload }: AppProps) {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const [history, setHistory] = useState<Place[]>(() => {
     const project = projects.find((item) => item.id === payload);
     return project ? [{ kind: "projects" }, { kind: "project", id: project.id }] : [{ kind: "projects" }];
@@ -307,7 +307,8 @@ function ProjectPage({ project, onProperties }: { project: Project; onProperties
           </tbody>
         </table>
         <p className="flex flex-wrap gap-2">
-          {project.href && <a className="win-button" data-default href={project.href} target="_blank" rel="noopener noreferrer">Open Website</a>}
+          <a className="win-button" data-default href={`/work/${project.id}`} target="_blank" rel="noopener">Read Case Study</a>
+          {project.href && <a className="win-button" href={project.href} target="_blank" rel="noopener noreferrer">Open Website</a>}
           <WinButton onClick={onProperties}>Properties</WinButton>
         </p>
       </div>
@@ -345,7 +346,7 @@ function ProjectProperties({ project, onClose }: { project: Project; onClose: ()
 
 /** Trash as the Recycle Bin: a details list of deleted notes. */
 export function RecycleBin() {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const deleted = usePersonalNotes().filter((note) => note.deleted);
   const [selected, setSelected] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);

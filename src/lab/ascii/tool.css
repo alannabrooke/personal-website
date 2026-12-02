@@ -1,0 +1,90 @@
+/* ASCII Studio: the screen behind the glyph canvas. The ground colours match PALETTE in engine.ts,
+   so the canvas (sized in exact device pixels by the engine) sits on the stage without a seam. */
+.ascii-stage {
+  position: absolute;
+  inset: 0;
+  background: #030604;
+  color: #86ff96;
+  transition: background-color 200ms;
+}
+.ascii-stage[data-colour="amber"] { background: #070501; color: #ffb81c; }
+.ascii-stage[data-colour="paper"] { background: #efe9dc; color: #1b1a17; }
+.ascii-stage[data-colour="source"] { background: #050506; color: #ece9e2; }
+.ascii-stage > * { pointer-events: none; } /* drags and drops land on the stage itself */
+
+.ascii-stage[data-drop]::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed currentColor;
+  border-radius: 10px;
+}
+
+/* The box the engine fits the canvas into; the strip below it is kept for the readout. */
+.ascii-fit {
+  position: absolute;
+  inset: clamp(10px, 3cqmin, 26px) clamp(10px, 3cqmin, 26px) 32px;
+  display: grid;
+  place-items: center;
+}
+.ascii-stage[data-embedded] .ascii-fit { inset: 10px 10px 30px; }
+.ascii-canvas { display: block; }
+.ascii-stage[data-crt] .ascii-canvas { box-shadow: 0 0 70px -10px color-mix(in srgb, currentColor 30%, transparent); }
+.ascii-stage[data-crt][data-colour="paper"] .ascii-canvas { box-shadow: none; }
+
+.ascii-crt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 22%) 2px 3px),
+    radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / 44%) 100%);
+  transition: opacity 200ms;
+}
+.ascii-stage[data-crt] .ascii-crt { opacity: 1; animation: ascii-flicker 6s steps(1) infinite; }
+
+.ascii-hud {
+  position: absolute;
+  inset: auto 12px 9px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font: 500 10.5px/1.4 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ascii-hud > [data-live]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #ff5a4d;
+  animation: ascii-pulse 1.4s ease-in-out infinite;
+}
+
+/* The camera feeds the canvas; the video itself is never shown. */
+.ascii-video { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+.ascii-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ascii-ramp { grid-column: 1 / -1; white-space: pre; }
+.ascii-note { min-height: 2.9em; margin: 0; color: var(--lab-dim); font-size: 11.5px; line-height: 1.45; }
+
+@keyframes ascii-flicker {
+  0%, 100% { opacity: 1; }
+  46% { opacity: 0.88; }
+  48% { opacity: 1; }
+  81% { opacity: 0.93; }
+  83% { opacity: 1; }
+}
+@keyframes ascii-pulse {
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-stage, .ascii-crt { transition: none; }
+  .ascii-stage[data-crt] .ascii-crt, .ascii-hud > [data-live]::before { animation: none; }
+}

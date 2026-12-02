@@ -3,9 +3,10 @@
 import { BatteryFull, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { libraryAppIds } from "./appCatalog";
-import { APPS } from "./apps";
-import { useDesktop } from "./DesktopContext";
-import { formatClockTime, useNowSeconds } from "./hooks";
+import { prefersReducedMotion } from "./a11y";
+import { APPS, preloadApp } from "./apps";
+import { useDesktop, useDesktopActions } from "./DesktopContext";
+import { formatClockTime, useNowMinutes } from "./hooks";
 import { useSwitchOs } from "./os";
 import { WindowsFlag } from "./win98/WindowsFlag";
 import type { AppId } from "./types";
@@ -22,16 +23,16 @@ const moreApps: AppId[] = [
 const labels: Partial<Record<AppId, string>> = { finder: "Files", settings: "Settings", linkedin: "LinkedIn", about: "About", trash: "Trash" };
 
 function StatusTime() {
-  const seconds = useNowSeconds();
-  return <span className="tabular-nums">{seconds !== null && formatClockTime(seconds * 1000)}</span>;
+  const minutes = useNowMinutes();
+  return <span className="tabular-nums">{minutes !== null && formatClockTime(minutes * 60_000)}</span>;
 }
 
 function PhoneApp({ id, dock = false, style }: { id: AppId; dock?: boolean; style?: React.CSSProperties }) {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   const { Icon, name } = APPS[id];
   const label = labels[id] ?? name;
   return (
-    <button type="button" aria-label={label} className={dock ? "phone-app phone-dock-app" : "phone-app"} style={style} onClick={() => openApp(id)}>
+    <button type="button" aria-label={label} className={dock ? "phone-app phone-dock-app" : "phone-app"} style={style} onPointerDown={() => preloadApp(id)} onClick={() => openApp(id)}>
       <span className="phone-app-art"><Icon /></span>
       {!dock && <span className="phone-app-label">{label}</span>}
     </button>
@@ -77,7 +78,7 @@ export function MobileHome() {
   const currentPage = Math.min(page, pages.length - 1);
   const goToPage = (index: number) => {
     const el = pagesRef.current;
-    el?.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+    el?.scrollTo({ left: index * el.clientWidth, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   };
   const hasApp = state.focused !== null && state.wins[state.focused].open && !state.wins[state.focused].minimized;
   return (

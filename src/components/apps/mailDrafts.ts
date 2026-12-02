@@ -117,4 +117,3 @@ export const inbox = [
     ],
   },
 ];
-export type InboxMessage = (typeof inbox)[number];

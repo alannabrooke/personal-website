@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppId } from "@/components/desktop/types";
 import { cx } from "@/lib/cx";
 import { GLYPHS, type GlyphName } from "./glyphs";
@@ -123,7 +123,7 @@ export function WinMenuBar({ menus }: { menus: WinMenu[] }) {
 
 /** The Help menu every program ends with. */
 export function useHelpMenu(appName: string): WinMenu {
-  const { openApp } = useDesktop();
+  const { openApp } = useDesktopActions();
   return {
     label: "&Help",
     items: [
@@ -136,7 +136,7 @@ export function useHelpMenu(appName: string): WinMenu {
 
 /** A File menu item that closes this program's window. */
 export function useExitItem(id: AppId, label = "E&xit"): WinMenuItem {
-  const { closeApp } = useDesktop();
+  const { closeApp } = useDesktopActions();
   return { label, action: () => closeApp(id) };
 }
 

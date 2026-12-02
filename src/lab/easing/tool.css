@@ -1,0 +1,118 @@
+/* Container-sized plotting surface, preview track and scoped panel details. */
+.easing-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(7px, 2cqh, 14px);
+  height: 100%;
+  padding: clamp(9px, 3cqh, 24px) clamp(12px, 3.5cqw, 34px);
+  background: radial-gradient(ellipse at 50% 30%, #13201f 0%, transparent 76%);
+}
+.easing-stage[data-embedded] { padding-inline: clamp(12px, 3cqw, 26px); }
+
+.easing-header, .easing-grid > span {
+  color: var(--lab-dim);
+  font: 500 10px/1.4 var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.easing-header { display: flex; justify-content: space-between; gap: 10px; }
+.easing-header > :first-child { color: var(--lab-accent); text-transform: uppercase; letter-spacing: 0.12em; }
+.easing-plot { position: relative; }
+.easing-grid {
+  position: absolute;
+  inset: 5px 12px 20px 24px;
+  border-block: 1px solid #ffffff16;
+}
+.easing-grid > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.easing-grid path { fill: none; vector-effect: non-scaling-stroke; }
+.easing-grid .easing-grid-lines { stroke: #ffffff15; }
+.easing-grid .easing-levels { stroke: #ffffff32; }
+.easing-grid .easing-reference { stroke: #ffffff34; stroke-dasharray: 3 5; }
+.easing-grid .easing-area { fill: color-mix(in srgb, var(--lab-accent) 9%, transparent); }
+.easing-grid .easing-leaders { stroke: #9dc7bd9c; stroke-dasharray: 3 4; }
+.easing-grid .easing-line { stroke: var(--lab-accent); stroke-width: 2.3; stroke-linecap: round; }
+.easing-y-tick { position: absolute; right: calc(100% + 15px); transform: translateY(-50%); }
+.easing-x-tick { position: absolute; top: calc(100% + 4px); left: 0; white-space: nowrap; }
+.easing-x-tick[data-end] { left: auto; right: 0; }
+
+.easing-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid var(--lab-accent);
+  border-radius: 50%;
+  background: #102421;
+  color: var(--lab-accent);
+  font: 600 10px var(--font-mono, ui-monospace, monospace);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+.easing-handle[data-second] { background: var(--lab-accent); color: #102421; }
+.easing-handle:focus, .easing-handle:active { z-index: 1; }
+.easing-handle:active { cursor: grabbing; }
+
+.easing-preview { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.easing-preview > button { flex: 0 0 auto; }
+.easing-track {
+  position: relative;
+  flex: 1;
+  min-height: clamp(34px, 8cqh, 52px);
+  overflow: hidden;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  background: #151b1c;
+}
+.easing-rail { position: absolute; inset: 0 11px; }
+.easing-rail::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px dashed #ffffff29;
+}
+.easing-rail > i, .easing-mover { position: absolute; top: 50%; left: var(--easing-start); }
+.easing-rail > i {
+  width: 17px;
+  height: 17px;
+  border: 1px solid #84b5aa85;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.easing-rail > i:nth-child(2) { left: var(--easing-end); }
+.easing-mover { width: calc(var(--easing-end) - var(--easing-start)); }
+.easing-mover > b {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: var(--lab-accent);
+  transform: translate(-50%, -50%);
+}
+.easing-track:not([data-motion="Translate"]) .easing-rail > i { left: 50%; }
+.easing-track:not([data-motion="Translate"]) .easing-rail > i:nth-child(2) { display: none; }
+.easing-track:not([data-motion="Translate"]) .easing-mover { left: 50%; width: 0; }
+.easing-notice { position: absolute; bottom: 58px; right: 16px; color: var(--lab-text); background: var(--lab-panel); }
+.easing-notice:empty { display: none; }
+
+.easing-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.easing-presets .lab-button { min-height: 25px; padding: 3px 8px; font-size: 11px; }
+.easing-presets [data-selected] > button { border-color: var(--lab-accent); color: var(--lab-accent); }
+.easing-hint { margin: 0; color: var(--lab-dim); font-size: 11px; }
+.easing-code {
+  max-height: 92px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  background: var(--lab-ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.lab-tool .easing-code > code { color: #c2d7d1; line-height: 1.55; }

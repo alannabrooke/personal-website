@@ -1,0 +1,541 @@
+@import "tailwindcss";
+@import "./desktop-apps.css";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, var(--font-jetbrains), monospace;
+
+  --animate-window-in: window-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --animate-menu-in: menu-in 120ms ease-out;
+  --animate-dock-bounce: dock-bounce 1s ease-in-out;
+  --animate-boot-progress: boot-progress 2s cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
+
+  @keyframes window-in {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes menu-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes dock-bounce {
+    0%, 100% { transform: translateY(0); }
+    20% { transform: translateY(-38%); }
+    40% { transform: translateY(0); }
+    60% { transform: translateY(-20%); }
+    80% { transform: translateY(0); }
+  }
+  @keyframes boot-progress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+}
+
+html,
+body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background: #142c42;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+.wallpaper {
+  background: linear-gradient(180deg, #8f938f, #a3a7a3 46%, #787c78);
+}
+
+/* The desktop portrait is built from real layers (components/desktop/portrait). */
+.portrait-stage,
+.wallpaper::before {
+  --wallpaper-zoom: clamp(0px, calc((100vw - 900px) * 0.25), 20vh);
+  position: absolute;
+  z-index: -1;
+  top: calc(-10% - var(--wallpaper-zoom) / 2);
+  left: 50%;
+  height: calc(116% + var(--wallpaper-zoom));
+  aspect-ratio: 2 / 3;
+  translate: -50% 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 16%, black 84%, transparent);
+}
+
+.portrait-stage {
+  container-type: inline-size;
+  translate: calc(-50% + var(--drift-x, 0px)) var(--drift-y, 0px);
+  transition: translate 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.portrait-stage img,
+.portrait-stage canvas,
+.portrait-lens-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens the studio backdrop enough for white labels and the menu bar to read. */
+.portrait-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(21 24 27 / 34%), rgb(21 24 27 / 20%) 50%, rgb(21 24 27 / 34%));
+}
+
+.portrait-glance {
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.portrait-stage[data-glance="true"] .portrait-glance {
+  opacity: 1;
+}
+
+.portrait-soft {
+  scale: 1.03;
+  opacity: 0;
+  filter: blur(clamp(9px, 1.5vh, 16px));
+  transition: opacity 600ms ease;
+}
+
+.portrait-stage[data-soft="true"] .portrait-soft {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.portrait-lens {
+  z-index: 1;
+}
+
+/* Without WebGL the lens is a plain soft circle. */
+.portrait-lens-fallback {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  mask-image: radial-gradient(circle 19cqw at var(--lens-x, 50%) var(--lens-y, 50%), #000 82%, transparent);
+}
+
+.portrait-lens-fallback img {
+  inset: auto;
+  /* The photo is wider than the stage, so the reset's max-width: 100% must not squash it. */
+  max-width: none;
+  object-fit: fill;
+}
+
+.portrait-stage[data-lens="true"] .portrait-lens-fallback {
+  opacity: 1;
+}
+
+.wallpaper::before {
+  content: "";
+  background:
+    linear-gradient(180deg, rgb(21 24 27 / 28%), rgb(21 24 27 / 16%) 52%, rgb(21 24 27 / 28%)),
+    image-set(url("/portraits/calm-800.avif") type("image/avif"), url("/portraits/calm-800.webp") type("image/webp")) center / cover no-repeat;
+  filter: blur(clamp(6px, 1.1vh, 11px));
+}
+
+.wallpaper[data-wallpaper="portrait"]::before {
+  display: none;
+}
+
+/* Desktop file names are small white text straight on the wallpaper. This shades the strip
+   they sit on, down the right edge, enough for them to pass 4.5:1 on every wallpaper. */
+.wallpaper[data-os="mac"][data-mobile="false"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 270px;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgb(21 24 27 / 38%) 112px, transparent);
+}
+
+/* A short message above the dock (toast() in components/desktop/a11y.tsx). */
+.desktop-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  z-index: 9000;
+  translate: -50% 0;
+  padding: 7px 14px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(18 22 28 / 62%);
+  color: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  animation: desktop-toast 4.6s ease both;
+}
+
+@keyframes desktop-toast {
+  0% { opacity: 0; translate: -50% 6px; }
+  8%, 82% { opacity: 1; translate: -50% 0; }
+  100% { opacity: 0; translate: -50% 0; }
+}
+
+/* With reduced motion every animation is cut to 1ms, which would hide the message at once. It simply shows, then goes. */
+@media (prefers-reduced-motion: reduce) {
+  .desktop-toast {
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .desktop-toast {
+    background: #17191c;
+  }
+
+  .desktop-menu {
+    background: #f6f6f6;
+  }
+}
+
+.lock-screen.wallpaper {
+  background: linear-gradient(156deg, #454741, #57534d 48%, #292d31);
+}
+
+.wallpaper:is([data-wallpaper="coast"], [data-wallpaper="lab"])::before {
+  inset: -14px;
+  aspect-ratio: auto;
+  translate: none;
+  mask-image: none;
+  filter: none;
+  background: #142c42 url("/wallpapers/coastal-dusk.webp") center / cover no-repeat;
+}
+
+/* A gradient made in the Lab. Desktop.tsx sets the variable to the saved picture. */
+.wallpaper[data-wallpaper="lab"]::before {
+  background: #17191c var(--lab-wallpaper) center / cover no-repeat;
+}
+
+.lock-screen::before {
+  top: -24%;
+  height: 152%;
+  aspect-ratio: 4 / 5;
+  opacity: 0.7;
+  filter: blur(clamp(26px, 4vw, 58px)) brightness(0.65);
+}
+
+.lock-screen[data-locked="false"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lock-screen {
+    --lock-screen-fade: 620ms;
+    transition: opacity var(--lock-screen-fade) ease-in-out, visibility 0s;
+  }
+
+  .lock-screen[data-locked="false"] {
+    transition-delay: 0s, var(--lock-screen-fade);
+  }
+
+  [data-revealed="true"] .desktop-file {
+    animation-name: desktop-file-reveal;
+    animation-duration: 410ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: backwards;
+  }
+
+  .desktop-file:focus-visible {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  @keyframes desktop-file-reveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.dock-glass {
+  background:
+    radial-gradient(ellipse at 50% -35%, rgb(234 248 255 / 20%), transparent 68%),
+    linear-gradient(180deg, rgb(227 247 255 / 13%), rgb(155 200 221 / 7%) 44%, rgb(220 243 255 / 15%));
+  border: 1px solid rgb(224 247 255 / 43%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 55%),
+    inset 0 -1px 2px rgb(227 247 255 / 24%),
+    inset 0 0 9px rgb(202 238 255 / 17%),
+    0 8px 26px rgb(5 16 30 / 25%);
+  -webkit-backdrop-filter: blur(10px) saturate(165%);
+  backdrop-filter: blur(10px) saturate(165%);
+}
+
+.dock-glass .dock-icon-tile {
+  position: relative;
+}
+
+.dock-glass .dock-icon-tile::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 23%;
+  pointer-events: none;
+  background:
+    linear-gradient(158deg, rgb(255 255 255 / 16%), transparent 31%),
+    linear-gradient(0deg, rgb(213 239 255 / 13%), transparent 18%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 48%),
+    inset 0 -1px 0 rgb(215 239 255 / 25%);
+}
+
+.library-icon-tile {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 24%), 0 1.5px 2px rgb(5 16 33 / 28%);
+}
+
+.library-icon-tile svg {
+  filter: drop-shadow(0 1px 1px rgb(19 30 50 / 35%));
+}
+
+.dock-tooltip {
+  background: linear-gradient(180deg, rgb(220 239 251 / 91%), rgb(175 210 234 / 79%));
+  border: 1px solid rgb(232 249 255 / 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 62%), 0 4px 12px rgb(5 16 30 / 24%);
+  color: #172a40;
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* One near-instant pass: without the count, anything set to loop would flicker every millisecond. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast and similar modes drop backgrounds, shadows and blurs.
+   Anything that showed its state that way gets an outline or a system colour here. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+
+  .menubar,
+  .dock-glass,
+  .widget,
+  .desktop-search,
+  [role="menu"],
+  [data-window] {
+    border: 1px solid CanvasText;
+  }
+
+  [aria-current="true"],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-checked="true"],
+  [aria-expanded="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .traffic-light {
+    border: 1px solid ButtonText;
+  }
+
+  .traffic-light svg {
+    opacity: 1;
+    color: ButtonText;
+  }
+
+  .dock-running,
+  .launchpad-running,
+  .launchpad-dots button::before,
+  .phone-page-dots button::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .launchpad-dots button.on::before,
+  .phone-page-dots button[aria-current="true"]::before {
+    background: Highlight;
+  }
+}
+
+/* For people who ask for more contrast or less see-through glass: the glass turns solid. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .menubar {
+    background: #17191c;
+  }
+
+  .menubar [role="menu"] {
+    background: #f6f6f6;
+  }
+
+  .dock-glass {
+    background: rgb(28 32 38 / 94%);
+  }
+
+  .widget {
+    background: #f6f6f8;
+  }
+
+  .widget-weather {
+    background: #21528c;
+  }
+
+  .launchpad {
+    background: rgb(24 27 34 / 90%);
+  }
+}
+
+/* Windows 98 desktop (see src/styles/win98). */
+.wallpaper[data-os="win98"] {
+  background: #1f5f94 url("/wallpapers/win98-hills.webp") center / cover no-repeat;
+}
+
+.wallpaper[data-os="win98"]::before {
+  display: none;
+}
+
+/* Set by the boot script in layout.tsx while a saved Windows mode is still downloading. */
+html[data-os-boot="win98"] .lock-screen {
+  background: #1f5f94 url("/wallpapers/win98-hills.webp") center / cover no-repeat;
+}
+
+html[data-os-boot="win98"] .lock-screen::before {
+  display: none;
+}
+
+html[data-os-boot="win98"] .lock-screen > * {
+  visibility: hidden;
+}
+
+/* Mac <-> Windows switch: the new desktop is revealed by a growing circle (os.ts)
+   while the WebGL canvas (osWipe.ts) stays live on top of both snapshots. */
+.os-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  view-transition-name: os-wipe;
+}
+
+html.os-switching::view-transition-old(root),
+html.os-switching::view-transition-new(root),
+html.os-switching::view-transition-group(os-wipe),
+html.os-switching::view-transition-new(os-wipe) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Going to Mac the edge is soft: a mask whose radius os.ts animates. */
+@property --os-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html.os-smooth::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--os-x) var(--os-y), #000 calc(var(--os-r) - 144px), transparent var(--os-r));
+}
+
+html.os-switching::view-transition-old(os-wipe) {
+  display: none;
+}
+
+/* While a window is dragged or resized (components/desktop/drag.ts), frames must not
+   swallow the pointer, and the window follows it without easing. */
+html[data-dragging] iframe {
+  pointer-events: none;
+}
+
+html[data-dragging] [data-window] {
+  transition: none !important;
+}
+
+/* The screen saver (components/desktop/Screensaver.tsx). Never shown with reduced motion. */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 15000;
+  background: #05070b;
+  cursor: none;
+  animation: screensaver-in 1.4s ease both;
+  transition: opacity 300ms ease;
+}
+
+.screensaver[data-leaving] {
+  opacity: 0;
+}
+
+.screensaver canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes screensaver-in {
+  from { opacity: 0; }
+}
+
+/* Terminal prints some answers a line at a time. */
+.term-staged > * {
+  animation: term-line 1ms linear both;
+  animation-delay: calc(var(--i) * 260ms);
+}
+
+@keyframes term-line {
+  from { visibility: hidden; }
+}
+
+/* A window that is fading out (closeApp in Desktop.tsx) no longer takes clicks. */
+[data-window][data-closing] {
+  pointer-events: none;
+}
+
+/* Dock icons dip when pressed. `scale` is its own property, so the launch bounce (a transform) still plays. */
+.dock-glass [data-dock-key] > :is(button, a) > div {
+  transition: scale 120ms ease, filter 120ms ease;
+}
+
+.dock-glass [data-dock-key] > :is(button, a):active > div {
+  scale: 0.92;
+  filter: brightness(0.76);
+}
+
+/* A window takes keyboard focus as a whole when it opens (Window.tsx). The ring shows for keyboard users only. */
+[data-window] {
+  outline: none;
+}
+
+[data-window]:focus-visible {
+  outline: 2px solid #0a64dc;
+  outline-offset: -2px;
+}
+
+[data-window][data-dark]:focus-visible {
+  outline-color: #fff;
+}
+
+/* Title bars and toolbars drag their window, so a finger there must not scroll or zoom the page. */
+[data-mobile="false"] [data-drag-region],
+.win-programs .title-bar {
+  touch-action: none;
+}

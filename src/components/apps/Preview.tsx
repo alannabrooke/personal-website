@@ -2,7 +2,7 @@
 
 import { Download, Maximize, PanelLeft, Scan, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { profile, resume } from "@/data/content";
 import { ToolButton, Toolbar } from "./ui";
@@ -15,7 +15,7 @@ export const MIN_ZOOM = 0.3;
 export const MAX_ZOOM = 2;
 
 export function Preview() {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const [thumbnails, setThumbnails] = useState<boolean | null>(null);
   const [manualZoom, setManualZoom] = useState<number | null>(null);
   const [canvasWidth, setCanvasWidth] = useState(0);
@@ -61,6 +61,15 @@ export function Preview() {
         <ToolButton label="Zoom In" disabled={scale >= MAX_ZOOM} onClick={() => applyStep(1)}><ZoomIn className="size-4" /></ToolButton>
         <ToolButton label="Actual Size" pressed={manualZoom === 1} onClick={() => setManualZoom(1)} className="max-[420px]:hidden"><Scan className="size-4" /></ToolButton>
         <ToolButton label="Fit Width" pressed={manualZoom === null} onClick={() => setManualZoom(null)}><Maximize className="size-4" /></ToolButton>
+        <a
+          href="/resume"
+          target="_blank"
+          rel="noopener"
+          title="Open the résumé as a web page, in a new tab"
+          className="flex h-7 shrink-0 items-center rounded-md px-2 text-[12px] font-medium text-black/65 hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-[#0a64dc] max-[480px]:hidden"
+        >
+          Open as page ↗
+        </a>
         {RESUME_PDF && (
           <a href={RESUME_PDF} download title="Download PDF" aria-label="Download PDF" className="flex h-7 w-7 items-center justify-center rounded-md text-black/55 hover:bg-black/[0.06]">
             <Download className="size-4" />
@@ -116,7 +125,7 @@ export function ResumePage() {
               <span className="font-semibold">
                 {job.role} · {job.company}
               </span>
-              <span className="text-black/50">{job.period}</span>
+              <span className="text-black/60">{job.period}</span>
             </div>
             <ul className="mt-1 list-disc pl-4 text-[12px] leading-relaxed text-black/75">
               {job.points.map((p, j) => (
@@ -133,7 +142,7 @@ export function ResumePage() {
             <span>
               <span className="font-semibold">{e.school}</span> · {e.degree}
             </span>
-            <span className="text-black/50">{e.period}</span>
+            <span className="text-black/60">{e.period}</span>
           </div>
         ))}
       </Section>
@@ -148,7 +157,7 @@ export function ResumePage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-black/45">{title}</h2>
+      <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-black/60">{title}</h2>
       {children}
     </section>
   );

@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
-import { useDesktop } from "./DesktopContext";
+import { preloadApp } from "./apps";
+import { useDesktopActions } from "./DesktopContext";
 import { DocumentIcon, FolderIcon } from "./icons";
 import { osInsets, useOs } from "./os";
 import type { AppId } from "./types";
@@ -22,23 +23,25 @@ const ENTRIES: Entry[] = [
     payload: photo.id,
     icon: (
       <span className="block h-[54px] w-[42px] overflow-hidden rounded-[3px] border-2 border-white bg-white shadow-[0_2px_6px_rgba(0,0,0,.42)]">
-        <Image src={photo.src} alt="" width={38} height={50} unoptimized draggable={false} className="size-full object-cover" />
+        <Image src={photo.src} alt="" width={38} height={50} draggable={false} className="size-full object-cover" />
       </span>
     ),
   })),
 ];
 
-export function DesktopIcons({
+export const DesktopIcons = memo(function DesktopIcons({
   selected,
   onSelect,
 }: {
   selected: string | null;
   onSelect: (key: string | null) => void;
 }) {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const os = useOs();
   const win98 = os === "win98";
   const inset = osInsets(os);
+  /** How the press under way began: with a mouse or not, and on the icon that was already selected or not. */
+  const press = useRef({ mouse: false, selected: false });
 
   return (
     <div
@@ -59,17 +62,18 @@ export function DesktopIcons({
             key={e.key}
             type="button"
             style={{ animationDelay: `${100 + index * 46}ms` }}
+            onPointerEnter={() => preloadApp(e.app, win98)}
+            onFocus={() => preloadApp(e.app, win98)}
             onPointerDown={(ev) => {
               ev.stopPropagation();
+              press.current = { mouse: ev.pointerType === "mouse", selected: isSel };
               onSelect(e.key);
             }}
-            onClick={isMobile ? open : undefined}
-            onDoubleClick={isMobile ? undefined : open}
-            onKeyDown={(ev) => {
-              if (!isMobile && (ev.key === "Enter" || ev.key === " ")) {
-                ev.preventDefault();
-                open();
-              }
+            // A mouse selects with one click and opens with the next, so a double click still opens.
+            // Everything else opens at once: touch, pen, the keyboard, and the clicks that screen
+            // readers, voice control and switches send (those arrive with a detail of 0).
+            onClick={(ev) => {
+              if (isMobile || ev.detail === 0 || !press.current.mouse || press.current.selected) open();
             }}
             className="desktop-file pointer-events-auto flex w-[96px] shrink-0 flex-col items-center gap-1 rounded-md focus-visible:outline-2 focus-visible:outline-white"
           >
@@ -80,9 +84,9 @@ export function DesktopIcons({
               className={cx(
                 "max-w-full px-1 text-white",
                 win98
-                  ? "text-center text-[11px] leading-[14px] [font-family:'Pixelated_MS_Sans_Serif',Arial] [-webkit-font-smoothing:none]"
-                  : "truncate rounded-[3px] text-[12px] font-medium leading-4 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]",
-                isSel && (win98 ? "bg-[#000080] outline-1 outline-dotted outline-[#ffff7f]" : "bg-[#2f6ee6] [text-shadow:none]"),
+                  ? "text-center text-[11px] leading-[14px] [font-family:'Pixelated_MS_Sans_Serif',Arial] [-webkit-font-smoothing:none] [text-shadow:1px_1px_0_#000]"
+                  : "truncate rounded-[3px] text-[12px] font-medium leading-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_0_5px_rgba(0,0,0,0.5)]",
+                isSel && (win98 ? "bg-[#000080] outline-1 outline-dotted outline-[#ffff7f]" : "bg-[#2f6ee6] [text-shadow:none] forced-colors:outline-2 forced-colors:outline-[Highlight]"),
               )}
             >
               {e.label}
@@ -92,4 +96,4 @@ export function DesktopIcons({
       })}
     </div>
   );
-}
+});

@@ -20,6 +20,16 @@
   text-shadow: 0 1px 4px #19253670;
 }
 
+/* On the home screen the clock is white text on the top of the wallpaper, which can be pale: shade it. */
+.phone-status:not([data-in-app="true"])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -48px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(21 24 27 / 55%), rgb(21 24 27 / 40%) 45%, transparent);
+}
+
 .phone-status[data-in-app="true"],
 .phone-home-bottom[data-in-app="true"] {
   color: var(--phone-ink);
@@ -73,8 +83,8 @@
 
 .phone-page-dots button {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   border-radius: 50%;
   color: #fff;
@@ -292,51 +302,9 @@
     outline-offset: 1px;
   }
 
-  .app-ref-panel {
-    background: var(--app-paper);
-    border: 1px solid var(--app-line);
-  }
-
-  .app-ref-action {
-    display: inline-flex;
-    min-height: 30px;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 4px 10px;
-    color: var(--app-accent);
-    background: color-mix(in srgb, var(--app-chrome) 42%, white);
-    border: 1px solid var(--app-line);
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 550;
-  }
-
-  .app-ref-action[data-primary="true"] {
-    color: white;
-    background: var(--app-accent);
-    border-color: transparent;
-  }
-
-  .app-ref-action.app-ref-external {
-    color: white;
-    background: var(--app-accent);
-    border-color: transparent;
-  }
-
-  .app-ref-action:enabled:hover {
-    filter: brightness(.96);
-  }
-
-  .app-ref-action:focus-visible,
   .app-ref-row:focus-visible {
     outline: 2px solid var(--app-accent);
     outline-offset: 1px;
-  }
-
-  .app-ref-action:disabled {
-    opacity: .45;
   }
 
   .app-ref-rail {
@@ -392,7 +360,6 @@
   }
 }
 
-.phone-window .app-ref-action,
 .phone-window .app-ref-field {
   min-height: 35px;
 }
@@ -447,6 +414,8 @@
 
 .launchpad-search:focus-within {
   border-color: rgb(255 255 255 / 55%);
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .launchpad-search input {
@@ -492,11 +461,12 @@
   gap: 9px;
   padding: 4px 6px;
   border-radius: 14px;
-  outline: none;
 }
 
 .launchpad-app:focus-visible {
   background: rgb(255 255 255 / 16%);
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .launchpad-art {
@@ -543,16 +513,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   height: 24px;
   margin-bottom: 112px;
 }
 
+/* A 7px dot in a 24px target. */
 .launchpad-dots button {
   display: grid;
   place-items: center;
-  width: 17px;
-  height: 17px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.launchpad-dots button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
 }
 
 .launchpad-dots button::before {
@@ -692,16 +668,19 @@
   border-radius: 20px;
   text-align: left;
   color: #1d1d1f;
-  background: rgb(246 246 248 / 72%);
+  /* Opaque enough that the small dark and red text passes 4.5:1 over any wallpaper. */
+  background: rgb(246 246 248 / 86%);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   backdrop-filter: blur(30px) saturate(160%);
   border: 0.5px solid rgb(255 255 255 / 55%);
   box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 26px -10px rgb(0 0 0 / 30%);
-  outline: none;
+  /* Invisible until forced colours drop the shadow ring below. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
 
 .widget:focus-visible {
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 80%), 0 10px 26px -10px rgb(0 0 0 / 30%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #0a64dc, 0 10px 26px -10px rgb(0 0 0 / 30%);
 }
 
 .widget b {
@@ -717,7 +696,7 @@
 
 .widget-muted {
   font-size: 11.5px;
-  color: rgb(60 60 67 / 62%);
+  color: rgb(60 60 67 / 88%);
 }
 
 /* Calendar */
@@ -736,7 +715,7 @@
 .widget-calendar-dow {
   font-size: 11.5px;
   font-weight: 650;
-  color: #ff3b30;
+  color: #b3261e;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -787,7 +766,7 @@
   margin-bottom: 4px;
   font-size: 11.5px;
   font-weight: 650;
-  color: #ff3b30;
+  color: #b3261e;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -810,7 +789,7 @@
 
 .widget-calendar-grid .today {
   border-radius: 50%;
-  background: #ff3b30;
+  background: #c9342a;
   color: #fff;
   font-weight: 650;
 }
@@ -818,12 +797,12 @@
 /* Weather: a sky card, like the real widget */
 .widget-weather {
   color: #fff;
-  background: linear-gradient(180deg, rgb(72 141 204 / 88%), rgb(39 92 153 / 88%));
+  background: linear-gradient(180deg, rgb(46 108 172 / 94%), rgb(33 82 140 / 94%));
   border-color: rgb(255 255 255 / 25%);
 }
 
 .widget-weather .widget-muted {
-  color: rgb(255 255 255 / 78%);
+  color: rgb(255 255 255 / 92%);
 }
 
 .widget-weather-head {
@@ -933,11 +912,11 @@
 }
 
 .widget-stock-num .up {
-  background: #28a745;
+  background: #1a7f37;
 }
 
 .widget-stock-num .down {
-  background: #e5483d;
+  background: #c9342a;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -955,4 +934,177 @@
 
   [data-revealed="true"] .widget:nth-child(2) { animation-delay: 60ms; }
   [data-revealed="true"] .widget:nth-child(3) { animation-delay: 120ms; }
+}
+
+/* A window whose app is still downloading, or has crashed (components/desktop/Boundary.tsx). */
+.app-loading,
+.app-crash {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-loading-ring {
+  width: 22px;
+  height: 22px;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  /* Hidden for the first moment, so an app that loads quickly never flashes a spinner. */
+  animation: app-loading-show 200ms 250ms forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-loading-ring {
+    animation: app-loading-show 200ms 250ms forwards, app-loading-spin 800ms linear infinite;
+  }
+}
+
+@keyframes app-loading-show {
+  to { opacity: 0.7; }
+}
+
+@keyframes app-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+.app-crash p {
+  max-width: 34ch;
+}
+
+.app-crash-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.app-crash-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.app-crash-actions button {
+  padding: 5px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 7px;
+  font-weight: 500;
+}
+
+.app-crash-actions button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.app-crash-actions button:focus-visible {
+  outline: 2px solid #2f6ee6;
+  outline-offset: 2px;
+}
+
+/* Text fields that fill their pane have no box to ring, so focus shows as an accent line along the bottom edge.
+   The transparent outline turns visible in forced colours, where the shadow is dropped. */
+.field-quiet {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.field-quiet:focus-visible {
+  box-shadow: inset 0 -2px 0 var(--app-accent, #0a6cdf);
+}
+
+/* The Lab stack: the dock icon that fans the tools out above it (components/desktop/Dock.tsx). */
+.lab-stack {
+  position: absolute;
+  bottom: calc(100% + 18px);
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  width: 232px;
+  max-height: calc(100vh - 150px);
+  padding: 6px;
+  overflow-y: auto;
+  translate: -50% 0;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 16px;
+  background: rgb(20 22 26 / 88%);
+  box-shadow: 0 18px 48px rgb(5 13 25 / 45%);
+  color: #f1efe9;
+  font-size: 13px;
+  text-align: left;
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  transform-origin: 50% 100%;
+  animation: lab-stack-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lab-stack-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+}
+
+.lab-stack > :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 10px;
+  text-align: left;
+  animation: lab-stack-item 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+@keyframes lab-stack-item {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.lab-stack > :is(button, a):is(:hover, :focus-visible) {
+  outline: none;
+  background: rgb(255 255 255 / 13%);
+}
+
+.lab-stack > :is(button, a):focus-visible {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.lab-stack-art {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.lab-stack small {
+  display: block;
+  color: #b3b3ad;
+  font-size: 11px;
+}
+
+.lab-stack > a {
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 0 0 10px 10px;
+  color: #d9d7d0;
+  font-size: 12px;
+}
+
+/* The name tag would sit on top of the open stack. */
+[data-dock-key]:has(.lab-stack) .dock-tooltip {
+  display: none;
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .lab-stack {
+    background: #15171a;
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-stack {
+    border: 1px solid CanvasText;
+  }
 }

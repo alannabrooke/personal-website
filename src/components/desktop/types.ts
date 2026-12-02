@@ -1,17 +1,9 @@
 import type { LibraryAppId } from "./appCatalog";
 
-export type AppId =
-  | "finder"
-  | "notes"
-  | "mail"
-  | "preview"
-  | "photos"
-  | "terminal"
-  | "linkedin"
-  | "trash"
-  | "about"
-  | "launchpad"
-  | LibraryAppId;
+/** The hand-registered apps (see apps.tsx). Library apps come from appCatalog. */
+export const CORE_APP_IDS = ["finder", "notes", "mail", "preview", "photos", "terminal", "linkedin", "trash", "about", "launchpad"] as const;
+
+export type AppId = (typeof CORE_APP_IDS)[number] | LibraryAppId;
 
 export type WinState = {
   open: boolean;
@@ -42,6 +34,7 @@ export type DesktopAction =
   | { type: "open"; id: AppId; payload?: string }
   | { type: "close"; id: AppId }
   | { type: "minimize"; id: AppId }
+  | { type: "minimizeOthers"; id: AppId }
   | { type: "showDesktop" }
   | { type: "toggleMax"; id: AppId }
   | { type: "focus"; id: AppId }

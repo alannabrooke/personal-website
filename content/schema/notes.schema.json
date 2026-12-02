@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Notes",
+  "description": "The notes in the Notes app, in the order they are listed. The first one is open when the app starts. See CONTENT.md.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "title", "date", "body"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "description": "Lowercase id. The site opens the note with the id \"about\" from several places, so one note must keep that id."
+      },
+      "title": { "type": "string", "minLength": 1, "description": "The note's title. Example: About Me" },
+      "date": { "type": "string", "minLength": 1, "description": "A short label shown as the date. It can be words. Example: This month" },
+      "body": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string" },
+        "description": "One string per line. Plain text only. {name} is replaced with your name from site.json."
+      }
+    }
+  }
+}

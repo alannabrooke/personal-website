@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppId } from "@/components/desktop/types";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
 import { useLibraryStorage } from "./storage";
@@ -601,7 +601,7 @@ export function searchStore(query: string, group?: string) {
 
 /** Opens a program from the store, the way the store always has: it steps aside first. */
 export function useStoreOpen() {
-  const { openApp, closeApp } = useDesktop();
+  const { openApp, closeApp } = useDesktopActions();
   return (id: AppId) => {
     closeApp("appstore");
     openApp(id);

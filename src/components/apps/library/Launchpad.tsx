@@ -1,26 +1,34 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { appCatalog, libraryAppIds } from "@/components/desktop/appCatalog";
-import { APPS } from "@/components/desktop/apps";
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { trapTab } from "@/components/desktop/a11y";
+import { appCatalog, libraryAppIds, type LibraryAppId } from "@/components/desktop/appCatalog";
+import { APPS, preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDragRect } from "@/components/desktop/drag";
 import { useViewport } from "@/components/desktop/hooks";
 import { TASKBAR_H, osInsets, useOs } from "@/components/desktop/os";
 import { WIN98_NAMES } from "@/components/desktop/win98/names";
 import { fitRect, RESIZE_CURSOR, RESIZE_HANDLES, resizeRect, type Rect, type ResizeDir, type Screen } from "@/components/desktop/resize";
 import type { AppId } from "@/components/desktop/types";
-import { useLibraryStorage } from "./storage";
+import { useLibraryStorage, type Reader } from "./storage";
 import { cx } from "@/lib/cx";
 
 const portfolioApps: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "about", "linkedin", "trash"];
-const groupOrder = ["Explore", "Connect", "Create", "Media", "Utilities"];
+// The Lab comes first: it is the owner's own work, the rest are stand-ins for familiar apps.
+const groupOrder = ["Lab", "Explore", "Connect", "Create", "Media", "Utilities"];
 const allApps: AppId[] = [
   ...portfolioApps,
   ...[...libraryAppIds].sort((a, b) => groupOrder.indexOf(appCatalog[a].group) - groupOrder.indexOf(appCatalog[b].group)),
 ];
 
 const LEAVE_MS = 180;
+/** A saved window frame is used only if all four numbers are there. */
+const readFrame: Reader<Rect | null> = (value) => {
+  const frame = value as Partial<Rect>;
+  return [frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) ? (frame as Rect) : undefined;
+};
 const PROGRAMS_MIN = { w: 300, h: 220 };
 
 function appName(id: AppId) {
@@ -48,6 +56,7 @@ export function Launchpad() {
   const [page, setPage] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
   const win98 = useOs() === "win98";
@@ -60,7 +69,7 @@ export function Launchpad() {
 
   const search = query.trim().toLowerCase();
   const apps = search
-    ? allApps.filter((id) => `${label(id)} ${appName(id)} ${id in appCatalog ? appCatalog[id as keyof typeof appCatalog].keywords : ""}`.toLowerCase().includes(search))
+    ? allApps.filter((id) => `${label(id)} ${appName(id)} ${Object.hasOwn(appCatalog, id) ? appCatalog[id as LibraryAppId].keywords : ""}`.toLowerCase().includes(search))
     : allApps;
   const perPage = cols * rows;
   const pages: AppId[][] = [];
@@ -70,40 +79,24 @@ export function Launchpad() {
 
   // The Windows 98 folder window moves and resizes like the other windows, and remembers where it was left.
   const { w: vw, h: vh } = useViewport();
-  const [saved, setSaved] = useLibraryStorage<Rect | null>("programs-window", null);
-  const [live, setLive] = useState<Rect | null>(null);
+  const [saved, setSaved] = useLibraryStorage("programs-window", null, readFrame);
+  const dragRect = useDragRect();
   const screen: Screen = { w: vw, h: vh, top: osInsets("win98").top, bottom: TASKBAR_H };
   const fallback = { w: Math.min(640, vw - 40), h: Math.min(470, vh - 110) };
   const stored = saved ?? { ...fallback, x: Math.round((vw - fallback.w) / 2), y: Math.round((vh - fallback.h) / 2) };
   // A saved frame may come from a bigger screen, and the browser can be resized while it is open.
-  const frame = live ?? fitRect(stored, screen);
+  const frame = fitRect(stored, screen);
 
-  const track = (e: ReactPointerEvent, onMove: (dx: number, dy: number) => Rect) => {
-    e.preventDefault();
-    let current = frame;
-    const move = (ev: PointerEvent) => {
-      current = onMove(ev.clientX - e.clientX, ev.clientY - e.clientY);
-      setLive(current);
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      document.body.style.cursor = "";
-      setSaved(current);
-      setLive(null);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  };
   const startDrag = (e: ReactPointerEvent) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
-    track(e, (dx, dy) => fitRect({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen));
+    if (e.button !== 0 || !rootRef.current || (e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    dragRect(e, rootRef.current, frame, (dx, dy) => fitRect({ ...frame, x: frame.x + dx, y: frame.y + dy }, screen), setSaved);
   };
   const startResize = (dir: ResizeDir) => (e: ReactPointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !rootRef.current) return;
+    e.preventDefault();
     e.stopPropagation();
-    document.body.style.cursor = RESIZE_CURSOR[dir];
-    track(e, (dx, dy) => resizeRect(frame, dir, dx, dy, PROGRAMS_MIN, screen));
+    dragRect(e, rootRef.current, frame, (dx, dy) => resizeRect(frame, dir, dx, dy, PROGRAMS_MIN, screen), setSaved, RESIZE_CURSOR[dir]);
   };
 
   const leave = (then?: () => void) => {
@@ -120,6 +113,20 @@ export function Launchpad() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // The full-screen grid closes on Escape wherever focus is, even on the dock button that opened it.
+  // An open menu or the search panel takes Escape first. The Windows folder only listens while focus is inside it.
+  const onEscape = useEffectEvent((e: KeyboardEvent) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (e.key !== "Escape" || (windowed ? !rootRef.current?.contains(target) : target?.closest("header"))) return;
+    e.preventDefault();
+    if (query) setQuery("");
+    else leave();
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, []);
+
   const onPointerUp = (e: ReactPointerEvent) => {
     const start = swipe.current;
     swipe.current = null;
@@ -131,6 +138,8 @@ export function Launchpad() {
 
   return (
     <div
+      ref={rootRef}
+      data-window={windowed || undefined}
       role="dialog"
       aria-modal={windowed ? undefined : true}
       aria-label={win98 ? "Programs" : "Apps"}
@@ -148,11 +157,9 @@ export function Launchpad() {
         turn((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          if (query) setQuery("");
-          else leave();
-        } else if (!query && (e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target === inputRef.current) {
+        // The full-screen grid is modal, so Tab stays inside it. The Windows folder is an ordinary window.
+        if (!windowed) trapTab(e, e.currentTarget);
+        if (!query && (e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target === inputRef.current) {
           e.preventDefault();
           turn(e.key === "ArrowRight" ? 1 : -1);
         }
@@ -163,7 +170,7 @@ export function Launchpad() {
           <div className="title-bar" onPointerDown={startDrag}>
             <div className="title-bar-text">Programs</div>
             <div className="title-bar-controls">
-              <button type="button" aria-label="Close" onClick={() => leave()} />
+              <button type="button" aria-label="Close" title="Close" onClick={() => leave()} />
             </div>
           </div>
         </div>
@@ -205,12 +212,12 @@ export function Launchpad() {
                 const { Icon } = APPS[id];
                 return (
                   <li key={id}>
-                    <button type="button" className="launchpad-app" onClick={() => launch(id)}>
+                    <button type="button" className="launchpad-app" onPointerEnter={() => preloadApp(id, win98)} onFocus={() => preloadApp(id, win98)} onClick={() => launch(id)}>
                       <span className="launchpad-art">
                         <Icon />
                         {state.wins[id].open && <span aria-hidden="true" className="launchpad-running" />}
                       </span>
-                      <span className="launchpad-name">{label(id)}</span>
+                      <span className="launchpad-name">{label(id)}{state.wins[id].open && <span className="sr-only">, open</span>}</span>
                     </button>
                   </li>
                 );

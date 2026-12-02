@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Résumé",
+  "description": "The résumé in Preview and on /resume. The desktop version is a single fixed page, so keep it short. See CONTENT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "experience", "education", "skills"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 320, "description": "Two sentences about your experience and what you do best." },
+    "experience": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Jobs, newest first. Three or four fit on the page.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "company", "period", "points"],
+        "properties": {
+          "role": { "type": "string", "minLength": 1, "description": "Job title. Example: Design Lead" },
+          "company": { "type": "string", "minLength": 1, "description": "Employer, or Self-employed." },
+          "period": { "type": "string", "minLength": 1, "description": "Example: 2019 – 2022, or 2022 – Present" },
+          "points": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Two or three achievements, one sentence each, with a number where you have one."
+          }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["school", "degree", "period"],
+        "properties": {
+          "school": { "type": "string", "minLength": 1 },
+          "degree": { "type": "string", "minLength": 1, "description": "Example: BA, Visual Communication" },
+          "period": { "type": "string", "minLength": 1, "description": "Example: 2013 – 2017" }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Ten to fourteen skills, most important first."
+    }
+  }
+}

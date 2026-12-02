@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -17,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { FolderIcon } from "@/components/desktop/icons";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
@@ -32,7 +33,7 @@ const TAG_COLORS = ["#ff5f57", "#febc2e", "#28c840", "#2f8cff", "#a15ef7", "#8e8
 const TAGS = [...new Set(projects.flatMap((project) => project.tags))];
 
 export function Finder({ payload }: AppProps) {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const [history, setHistory] = useState<View[]>(() => {
     const project = projects.find((p) => p.id === payload);
     return project ? [{ kind: "all" }, { kind: "project", id: project.id }] : [{ kind: "all" }];
@@ -163,7 +164,7 @@ export function Finder({ payload }: AppProps) {
             </ToolButton>
           )}
           {view.kind !== "project" && (
-            <label className="ml-1 flex h-7 w-40 items-center gap-1.5 rounded-md bg-black/[0.05] px-2 text-black/40 max-sm:w-28">
+            <label className="ml-1 flex h-7 w-40 items-center gap-1.5 rounded-md bg-black/[0.05] px-2 text-black/60 focus-within:outline-2 focus-within:outline-[#0a64dc] max-sm:w-28">
               <Search className="size-3.5 shrink-0" />
               <input
                 ref={(element) => {
@@ -178,7 +179,7 @@ export function Finder({ payload }: AppProps) {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setSelected(null); setLookId(null); }}
                 placeholder="Search"
-                className="w-full bg-transparent text-[13px] text-black outline-none placeholder:text-black/35"
+                className="w-full bg-transparent text-[13px] text-black outline-none placeholder:text-black/60"
               />
             </label>
           )}
@@ -213,7 +214,7 @@ export function Finder({ payload }: AppProps) {
           {current ? (
             <ProjectDetail project={current} />
           ) : visible.length === 0 ? (
-            <p className="p-10 text-center text-[13px] text-black/40">No items</p>
+            <p className="p-10 text-center text-[13px] text-black/60">No items</p>
           ) : layout === "grid" || isMobile ? (
             <div
               className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] content-start gap-y-4 p-5"
@@ -225,8 +226,9 @@ export function Finder({ payload }: AppProps) {
                   type="button"
                   data-project={p.id}
                   aria-pressed={selected === p.id}
-                  onClick={() => (isMobile ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
-                  onDoubleClick={isMobile ? undefined : () => go({ kind: "project", id: p.id })}
+                  // One click selects and the next opens, so a double click still opens. Clicks sent by
+                  // assistive technology (a detail of 0) open at once.
+                  onClick={(e) => (isMobile || e.detail === 0 || selected === p.id ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
                   className="flex flex-col items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
                 >
                   <span className={cx("flex h-[70px] w-[84px] items-center justify-center rounded-md p-1.5", selected === p.id && "bg-black/[0.08]")}>
@@ -267,7 +269,7 @@ export function Finder({ payload }: AppProps) {
             </div>
           ) : (
             <table className="w-full text-left text-[13px]">
-              <thead className="sticky top-0 bg-white text-[11px] text-black/45">
+              <thead className="sticky top-0 bg-white text-[11px] text-black/60">
                 <tr className="border-b border-black/10">
                   <th className="py-1.5 pl-5 font-normal">Name</th>
                   <th className="py-1.5 font-normal">Year</th>
@@ -281,8 +283,7 @@ export function Finder({ payload }: AppProps) {
                     data-project={p.id}
                     tabIndex={0}
                     aria-selected={selected === p.id}
-                    onClick={() => setSelected(p.id)}
-                    onDoubleClick={() => go({ kind: "project", id: p.id })}
+                    onClick={(e) => (e.detail === 0 || selected === p.id ? go({ kind: "project", id: p.id }) : setSelected(p.id))}
                     className={cx(
                       "cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0a64dc]",
                       selected === p.id ? "bg-[#0a64dc] text-white" : i % 2 ? "bg-[#f4f4f6]" : "",
@@ -294,8 +295,8 @@ export function Finder({ payload }: AppProps) {
                       </span>
                       {p.name}
                     </td>
-                    <td className={cx("py-1", selected !== p.id && "text-black/50")}>{p.year}</td>
-                    <td className={cx("py-1 pr-5", selected !== p.id && "text-black/50")}>Folder</td>
+                    <td className={cx("py-1", selected !== p.id && "text-black/60")}>{p.year}</td>
+                    <td className={cx("py-1 pr-5", selected !== p.id && "text-black/60")}>Folder</td>
                   </tr>
                 ))}
               </tbody>
@@ -348,6 +349,8 @@ export function Finder({ payload }: AppProps) {
 }
 
 function ProjectDetail({ project }: { project: Project }) {
+  const { openApp } = useDesktopActions();
+  const caseStudy = `/work/${project.id}`;
   return (
     <article className="mx-auto max-w-xl select-text px-8 py-8">
       <div className="flex items-center gap-5">
@@ -356,7 +359,7 @@ function ProjectDetail({ project }: { project: Project }) {
         </div>
         <div className="min-w-0">
           <h3 className="text-[22px] font-bold leading-tight">{project.name}</h3>
-          <p className="text-[13px] text-black/50">
+          <p className="text-[13px] text-black/60">
             {project.role} · {project.year}
           </p>
         </div>
@@ -369,16 +372,32 @@ function ProjectDetail({ project }: { project: Project }) {
           </span>
         ))}
       </div>
-      {project.href && (
+      <div className="mt-7 flex flex-wrap gap-2">
+        {/* A real link to the page, so it can be copied or opened in a tab. A plain click shows it in the desktop's own browser. */}
         <a
-          href={project.href}
+          href={caseStudy}
           target="_blank"
-          rel="noopener noreferrer"
-          className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-[#0a64dc] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#095fc5]"
+          rel="noopener"
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            event.preventDefault();
+            openApp("safari", new URL(caseStudy, window.location.origin).href);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-md bg-[#0a64dc] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#095fc5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a64dc]"
         >
-          Open website <ExternalLink className="size-3.5" />
+          <BookOpen aria-hidden="true" className="size-3.5" /> Read the case study
         </a>
-      )}
+        {project.href && (
+          <a
+            href={project.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-black/15 bg-white px-3.5 py-1.5 text-[13px] font-medium text-black/80 shadow-sm hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a64dc]"
+          >
+            Open website <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        )}
+      </div>
     </article>
   );
 }

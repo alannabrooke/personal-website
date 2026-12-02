@@ -1,0 +1,223 @@
+/* Styles the specimen like a type proof, with a fixed plot where the container allows it. */
+.ts-stage {
+  --ts-rule: rgb(167 194 222 / 17%);
+  --ts-muted: #a6b4c5;
+  --ts-mono: var(--font-mono, ui-monospace, monospace);
+  --ts-gutter: clamp(14px, 3cqw, 34px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  background: radial-gradient(ellipse at 0 0, #192332, #10151d 45%, #10141b 88%);
+  color: #f1ede4;
+}
+
+.ts-masthead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px var(--ts-gutter) 13px;
+  border-bottom: 1px solid var(--ts-rule);
+}
+
+.ts-kicker,
+.ts-readout > span,
+.ts-chart figcaption,
+.ts-meta {
+  font: 500 10px/1.45 var(--ts-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.ts-kicker {
+  margin: 0 0 4px;
+  color: var(--lab-accent);
+}
+
+.ts-masthead h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 550;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.ts-readout {
+  display: grid;
+  gap: 3px;
+  color: var(--ts-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ts-readout strong {
+  color: var(--lab-accent);
+  font: 500 21px/1 var(--ts-mono);
+  letter-spacing: -0.05em;
+}
+
+.ts-readout small { font-size: 11px; }
+
+.ts-rows {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #42566c transparent;
+}
+
+.lab-tool .ts-rows:focus-visible { outline-offset: -3px; }
+
+.ts-rows ol {
+  display: grid;
+  align-content: start;
+  min-height: 100%;
+  padding: 0 var(--ts-gutter);
+  margin: 0;
+  list-style: none;
+}
+
+.ts-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: baseline;
+  gap: clamp(7px, 1.4cqw, 16px);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ts-rule);
+}
+
+.ts-row:last-child { border-bottom: 0; }
+
+.ts-meta {
+  align-self: center;
+  display: grid;
+  gap: 3px;
+  color: var(--ts-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ts-meta code { color: #e0e5ec; }
+
+.ts-sample {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.13;
+  letter-spacing: -0.038em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.ts-row[data-base] .ts-meta code,
+.ts-row[data-base] .ts-sample {
+  color: var(--lab-accent);
+}
+
+.ts-chart {
+  margin: 0;
+  padding: 12px var(--ts-gutter) 11px;
+  border-top: 1px solid var(--ts-rule);
+  background: rgb(7 12 20 / 42%);
+  color: var(--ts-muted);
+}
+
+.ts-chart figcaption,
+.ts-x-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ts-chart figcaption > :first-child { color: #e0e5ec; }
+
+.ts-graph {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 9px;
+  margin-top: 8px;
+  font: 10px/1.2 var(--ts-mono);
+}
+
+.ts-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+}
+
+.ts-graph svg {
+  display: block;
+  width: 100%;
+  height: clamp(48px, 11cqh, 115px);
+  overflow: visible;
+}
+
+.ts-graph line { vector-effect: non-scaling-stroke; }
+.ts-grid-line { stroke: var(--ts-rule); }
+.ts-cursor { stroke: var(--lab-accent); stroke-dasharray: 2 3; opacity: 0.65; }
+.ts-curve { stroke: #7296b6; }
+.ts-curve-base { stroke: var(--lab-accent); stroke-width: 1.4; }
+.ts-point { stroke-width: 4; stroke-linecap: round; }
+
+.ts-x-axis {
+  grid-column: 2;
+  margin: 5px 2% 0;
+}
+
+.ts-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ts-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.lab-tool .ts-field :is(input, select) { min-height: 29px; }
+.lab-tool .ts-field select { color-scheme: dark; }
+
+.ts-output {
+  width: 100%;
+  min-width: 0;
+}
+
+.ts-output summary {
+  cursor: pointer;
+  padding: 5px 2px;
+}
+
+.ts-output summary span {
+  float: right;
+  color: var(--lab-dim);
+  font: 10.5px/1.8 var(--font-mono, ui-monospace, monospace);
+}
+
+.ts-output pre {
+  max-height: 140px;
+  overflow: auto;
+  margin: 4px 0 0;
+  padding: 8px;
+  border: 1px solid var(--lab-line);
+  border-radius: 6px;
+  background: var(--lab-ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@container lab (max-width: 620px) or (max-height: 460px) {
+  .ts-stage {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #42566c transparent;
+  }
+
+  .ts-rows { overflow: visible; }
+  .ts-masthead { padding-top: 12px; }
+  .ts-row { padding-block: 8px; }
+}

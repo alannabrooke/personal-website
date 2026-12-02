@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { PixelIcon } from "@/components/desktop/win98/icons";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { useWindowTitle } from "@/components/desktop/windowTitles";
@@ -17,7 +17,7 @@ type Row = { id: string; from: string; subject: string; received: string };
 
 /** Mail as Outlook Express: folders, a message list, a preview pane, and a New Message window. */
 export function OutlookExpress() {
-  const { openApp, isMobile } = useDesktop();
+  const { openApp, isMobile } = useDesktopActions();
   const { drafts, current, setActiveId, compose, updateDraft, deleteDraft, send } = useMailDrafts();
   const [folder, setFolder] = useState<Folder>("inbox");
   const [selected, setSelected] = useState<string | null>(inbox[0].id);

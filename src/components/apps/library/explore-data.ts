@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { githubLink, linkedinLink, projects, type Project } from "@/data/content";
 import { conditions, dayKey, defaultWatchlist, homePlace, tickers, type Place } from "./shared";
-import { useLibraryStorage } from "./storage";
+import { listOf, useLibraryStorage } from "./storage";
 
 /* --- Browser --------------------------------------------------------------- */
 
@@ -114,7 +114,11 @@ export function youtubeId(address: string) {
   return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
 
-export const canFrame = (address: string) => framableHosts.includes(new URL(address).hostname);
+export function canFrame(address: string) {
+  const url = new URL(address);
+  // The site's own pages, such as /work, always load in the window.
+  return framableHosts.includes(url.hostname) || (typeof window !== "undefined" && url.origin === window.location.origin);
+}
 
 /** The website a project links to, as a page the browser can open. Links that are not web addresses stay ordinary links. */
 export const projectSite = (project: Project): Page | null => project.href && /^https?:\/\//i.test(project.href) ? addressPage(project.href) : null;
@@ -165,10 +169,15 @@ export function useFrameCheck(page: Page, loadKey = "", enabled = true): FrameSt
   const known = url && canFrame(url);
   const key = `${url} ${loadKey}`;
 
+  // The address asked about last time. The same one again under a new load key is a Refresh.
+  const asked = useRef({ url: "", key: "" });
   useEffect(() => {
     if (!url || known) return;
+    const again = asked.current.url === url && asked.current.key !== key;
+    asked.current = { url, key };
     const controller = new AbortController();
-    fetch(`/api/frame-check?url=${encodeURIComponent(url)}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
+    // Refresh asks the site again, past what the server remembers and what the browser has cached.
+    fetch(`/api/frame-check?url=${encodeURIComponent(url)}${again ? "&fresh=1" : ""}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
       .then(async (response) => {
         const verdict = await response.json() as FrameVerdict;
         setLoaded({
@@ -199,11 +208,14 @@ const defaultFavorites: Favorite[] = [
   { title: "Siteinspire", address: "https://www.siteinspire.com/" },
 ];
 const noVisits: Visit[] = [];
+const isFavorite = (item: Record<string, unknown>) => typeof item.title === "string" && typeof item.address === "string";
+const readFavorites = listOf<Favorite>(isFavorite);
+const readVisits = listOf<Visit>((item) => isFavorite(item) && typeof item.at === "number");
 
 /** Favourites and history, kept in the browser and shared by Safari and Internet Explorer. */
 export function useBrowserShelf() {
-  const [favorites, setFavorites] = useLibraryStorage("browser-favorites", defaultFavorites);
-  const [history, setHistory] = useLibraryStorage("browser-history", noVisits);
+  const [favorites, setFavorites] = useLibraryStorage("browser-favorites", defaultFavorites, readFavorites);
+  const [history, setHistory] = useLibraryStorage("browser-history", noVisits, readVisits);
   return {
     favorites,
     history,
@@ -346,10 +358,11 @@ const defaultPlaces: Place[] = [
   { id: 1850147, name: "Tokyo", admin1: "Tokyo", country: "Japan", latitude: 35.6895, longitude: 139.69171 },
 ];
 const noPlaces: Place[] = [];
+const readPlaces = listOf<Place>((item) => typeof item.id === "number" && typeof item.name === "string" && Number.isFinite(item.latitude) && Number.isFinite(item.longitude));
 
 /** The visitor's saved places: the city list in Weather and the favourites in Maps. */
 export function usePlaces() {
-  const [places, setPlaces] = useLibraryStorage("places", defaultPlaces);
+  const [places, setPlaces] = useLibraryStorage("places", defaultPlaces, readPlaces);
   return {
     places,
     isSaved: (place: Place) => places.some((item) => item.id === place.id),
@@ -441,7 +454,7 @@ export function mapView(place: Place, zoom: number, layer: MapLayer) {
 /** Everything the two map programs share: the place on show, zoom, map style, pins and recent places. */
 export function useAtlas(payload?: string) {
   const saved = usePlaces();
-  const [recents, setRecents] = useLibraryStorage("map-recents", noPlaces);
+  const [recents, setRecents] = useLibraryStorage("map-recents", noPlaces, readPlaces);
   const [place, setPlace] = useState(() => parsePlace(payload) ?? homePlace);
   const [zoom, setZoom] = useState(ZOOM_START);
   const [layer, setLayer] = useState<MapLayer>("mapnik");
@@ -734,12 +747,12 @@ const watchDay = (onChange: () => void) => {
 /** The watchlist, shared by both stock programs and the desktop widget. */
 export function useWatchlist() {
   const [stored, setStored] = useLibraryStorage<string[]>("stocks", defaultWatchlist);
-  const watchlist = useMemo(() => stored.filter((symbol) => symbol in market), [stored]);
+  const watchlist = useMemo(() => stored.filter((symbol) => Object.hasOwn(market, symbol)), [stored]);
   return {
     watchlist,
     quotes: useMemo(() => watchlist.map(makeQuote), [watchlist]),
     available: allSymbols.filter((symbol) => !watchlist.includes(symbol)),
-    add: (symbol: string) => setStored((items) => items.includes(symbol) || !(symbol in market) ? items : [...items, symbol]),
+    add: (symbol: string) => setStored((items) => items.includes(symbol) || !Object.hasOwn(market, symbol) ? items : [...items, symbol]),
     remove: (symbol: string) => setStored((items) => items.filter((item) => item !== symbol)),
     /** Moves a symbol one place up (-1) or down (1). */
     move: (symbol: string, by: -1 | 1) => setStored((items) => {

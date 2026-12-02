@@ -2,7 +2,7 @@
 
 import { Folder, Layers, PanelLeft, Search, SquarePen, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import { useDesktop } from "@/components/desktop/DesktopContext";
+import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import type { AppProps } from "@/components/desktop/apps";
 import { createPersonalNote, updatePersonalNote, usePersonalNotes } from "@/components/desktop/personalNotes";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
@@ -14,7 +14,7 @@ import { ToolButton, Toolbar } from "./ui";
 const folders = ["All Notes", "Portfolio", "On This Browser"] as const;
 
 export function Notes({ payload }: AppProps) {
-  const { isMobile } = useDesktop();
+  const { isMobile } = useDesktopActions();
   const [selected, setSelected] = useState(payload ?? notes[0].id);
   const [desktopList, setDesktopList] = useState(true);
   const [mobileList, setMobileList] = useState(false);
@@ -116,6 +116,17 @@ export function Notes({ payload }: AppProps) {
             className="ml-auto h-7 w-36 min-w-0 rounded-md border border-black/10 bg-white/80 px-2 text-[13px] text-[#242329] focus-visible:outline-2 focus-visible:outline-[#0a64dc]"
           />
         )}
+        {selected === "about" && search === null && (
+          <a
+            href="/about"
+            target="_blank"
+            rel="noopener"
+            title="Open the About page in a new tab"
+            className="flex h-7 shrink-0 items-center rounded-md px-2 text-[12px] font-medium text-black/65 hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-[#0a64dc] max-[420px]:hidden"
+          >
+            About page ↗
+          </a>
+        )}
         <ToolButton
           label={search === null ? "Search notes" : "Close search"}
           pressed={search !== null}
@@ -199,14 +210,14 @@ export function Notes({ payload }: AppProps) {
               value={personal.title}
               onChange={(e) => updatePersonalNote(personal.id, { title: e.target.value })}
               placeholder="Untitled Note"
-              className="mb-4 w-full bg-transparent text-[26px] leading-tight font-bold tracking-tight text-[#1e1e23] outline-none"
+              className="field-quiet mb-4 w-full bg-transparent text-[26px] leading-tight font-bold tracking-tight text-[#1e1e23]"
             />
             <textarea
               aria-label="Note text"
               value={personal.body}
               onChange={(e) => updatePersonalNote(personal.id, { body: e.target.value })}
               placeholder="Start writing"
-              className="min-h-24 w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-[#343239] outline-none"
+              className="field-quiet min-h-24 w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-[#343239]"
             />
           </div>
         ) : (

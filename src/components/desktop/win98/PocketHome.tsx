@@ -1,10 +1,12 @@
 "use client";
 
-import { Sparkle, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import { BrandMark } from "../BrandMark";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { focusMenuItem, menuKeyDown } from "../a11y";
 import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
-import { useNowSeconds } from "../hooks";
+import { useNowMinutes } from "../hooks";
 import { useSwitchOs } from "../os";
 import type { AppId } from "../types";
 import { PixelIcon } from "./icons";
@@ -30,17 +32,33 @@ function PocketTitle({ id }: { id: AppId }) {
 export function PocketHome() {
   const { state, dispatch, openApp, closeApp } = useDesktop();
   const switchOs = useSwitchOs();
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The Start menu, and whether the keyboard opened it (focus then goes to its first item).
+  const [menu, setMenu] = useState<{ focus?: "first" } | null>(null);
+  const menuOpen = menu !== null;
+  const setMenuOpen = (open: boolean, focus?: "first") => setMenu(open ? { focus } : null);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const startId = useId();
+  const menuFocus = menu?.focus;
+  const focusFirstItem = useCallback((el: HTMLDivElement | null) => {
+    if (menuFocus) focusMenuItem(el, menuFocus);
+  }, [menuFocus]);
+  /** Closes the menu and puts focus back on Start, for the keyboard ways out. */
+  const closeToStart = () => {
+    setMenu(null);
+    startButton.current?.focus();
+  };
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key !== "Escape") return;
+      setMenu(null);
+      startButton.current?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
-  const now = useNowSeconds();
-  const date = now === null ? null : new Date(now * 1000);
+  const now = useNowMinutes();
+  const date = now === null ? null : new Date(now * 60_000);
 
   const focused = state.focused;
   const current = focused !== null && state.wins[focused].open && !state.wins[focused].minimized ? focused : null;
@@ -50,6 +68,7 @@ export function PocketHome() {
     <button
       type="button"
       role="menuitem"
+      tabIndex={-1}
       onClick={() => {
         setMenuOpen(false);
         action();
@@ -94,12 +113,20 @@ export function PocketHome() {
       {menuOpen && (
         <>
           <div className="pocket-menu-backdrop" onPointerDown={() => setMenuOpen(false)} />
-          <div role="menu" aria-label="Start menu" className="pocket-menu">
+          <div
+            ref={focusFirstItem}
+            role="menu"
+            aria-labelledby={startId}
+            className="pocket-menu"
+            onKeyDown={(e) => {
+              if (!menuKeyDown(e) && e.key === "Tab") closeToStart();
+            }}
+          >
             {appItem("launchpad")}
             {appItem("settings")}
             {appItem("about")}
             <hr />
-            {menuItem("Switch to Mac", <Sparkle className="size-full fill-current" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
+            {menuItem("Switch to Mac", <BrandMark className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
             {menuItem("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
             {menuItem("Shut Down…", null, () => dispatch({ type: "power", power: "off" }))}
           </div>
@@ -107,7 +134,16 @@ export function PocketHome() {
       )}
 
       <nav className="pocket-nav" aria-label="Taskbar">
-        <button type="button" className="pocket-nav-button pocket-start" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+        <button
+          ref={startButton}
+          id={startId}
+          type="button"
+          className="pocket-nav-button pocket-start"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          // A click from the keyboard or assistive technology (a detail of 0) lands on the first item.
+          onClick={(e) => setMenuOpen(!menuOpen, e.detail === 0 ? "first" : undefined)}
+        >
           <WindowsFlag />
           <span>Start</span>
         </button>
@@ -126,7 +162,7 @@ export function PocketHome() {
         </button>
         <div className="pocket-tray">
           <button type="button" data-os-toggle aria-label="Switch to Mac" onClick={(e) => switchOs(e.currentTarget)}>
-            <Sparkle aria-hidden="true" className="size-4 fill-current" />
+            <BrandMark className="size-4" />
           </button>
           <span>{date?.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
         </div>

@@ -104,6 +104,11 @@
   outline: none;
 }
 
+.pocket-menu button:focus-visible {
+  outline: 1px dotted #ffffff;
+  outline-offset: -2px;
+}
+
 .pocket-menu hr {
   margin: 3px 1px;
   border: 0;
@@ -241,10 +246,6 @@
 
 [data-mobile="true"] .w98-app :is(.app-sidebar-item, .app-ref-row) {
   height: auto;
-  min-height: 32px;
-}
-
-[data-mobile="true"] .w98-app .app-ref-action {
   min-height: 32px;
 }
 
