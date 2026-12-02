@@ -1110,52 +1110,138 @@
 }
 
 /* --- The Lab's full-screen grid (components/apps/library/LabLauncher.tsx). It takes Launchpad's place
-   on screen, with its own backdrop: a field of bars with a glow that follows the pointer
-   (components/effects/BarField.tsx). The gradients here are that field standing still, for the
-   moment before the canvas draws and for browsers without WebGL. */
+   on screen and keeps its frosted glass, so the wallpaper still shows through, then adds its own
+   backdrop on top. Three are drawn here, picked with data-backdrop on the grid:
+   "aurora" (slow drifting colour and grain), "sky" (a pastel sky with white cards) and
+   "dots" (a quiet dot grid with a light that follows the pointer).
+   --px and --py are the pointer, set by the component. All of it is CSS: no canvas, no loop. */
 .launchpad.lab-launcher {
   /* Clear of the menu bar above and the dock below, so nothing scrolls underneath them. */
   padding: 26px 0 96px;
-  background:
-    repeating-linear-gradient(90deg, #080a1f 0 11px, transparent 11px 30px),
-    radial-gradient(42% 34% at 68% 44%, #ffcc73 0%, #ff7329 34%, #fa3894 62%, transparent 100%),
-    linear-gradient(#0f1766, #2145f2);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  overflow: hidden;
+  --px: 50vw;
+  --py: 40vh;
 }
 
-.bar-field {
+.lab-launcher::before,
+.lab-launcher::after {
+  content: "";
   position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Fine grain over every backdrop, so the gradients never band. */
+.lab-launcher::after {
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+}
+
+/* 1. Aurora: the wallpaper under dark frosted glass, with slow clouds of colour drifting across
+   and one soft light that leans towards the pointer. */
+.lab-launcher[data-backdrop="aurora"] {
+  background:
+    radial-gradient(34vmax 34vmax at var(--px) var(--py), rgb(255 190 150 / 26%), transparent 70%),
+    rgb(14 16 30 / 52%);
+  -webkit-backdrop-filter: blur(48px) saturate(150%) brightness(0.8);
+  backdrop-filter: blur(48px) saturate(150%) brightness(0.8);
+}
+
+.lab-launcher[data-backdrop="aurora"]::before {
+  inset: -30%;
+  background:
+    radial-gradient(38% 34% at 24% 30%, rgb(255 111 165 / 62%), transparent 70%),
+    radial-gradient(40% 36% at 76% 24%, rgb(120 108 255 / 66%), transparent 70%),
+    radial-gradient(42% 38% at 68% 78%, rgb(60 190 255 / 50%), transparent 70%),
+    radial-gradient(36% 32% at 26% 76%, rgb(255 172 92 / 52%), transparent 70%);
+  filter: blur(50px);
+  opacity: 0.85;
+}
+
+/* 2. Sky: a pastel sky, light enough for white cards with dark text, a shade deeper at the top
+   so the menu bar stays readable. A pale sun follows the pointer. */
+.lab-launcher[data-backdrop="sky"] {
+  color: #0b0b0c;
+  background:
+    linear-gradient(rgb(52 64 140 / 46%), transparent 150px),
+    radial-gradient(30vmax 30vmax at var(--px) var(--py), rgb(255 255 255 / 50%), transparent 70%),
+    linear-gradient(140deg, rgb(140 174 255 / 92%), rgb(196 176 255 / 92%) 45%, rgb(255 184 214 / 92%) 78%, rgb(255 214 170 / 92%));
+  -webkit-backdrop-filter: blur(48px) saturate(140%);
+  backdrop-filter: blur(48px) saturate(140%);
+}
+
+.lab-launcher[data-backdrop="sky"]::before {
+  inset: -30%;
+  background:
+    radial-gradient(36% 30% at 22% 34%, rgb(255 255 255 / 46%), transparent 70%),
+    radial-gradient(40% 34% at 78% 70%, rgb(255 236 200 / 50%), transparent 70%),
+    radial-gradient(34% 30% at 70% 22%, rgb(150 210 255 / 50%), transparent 70%);
+  filter: blur(50px);
+}
+
+/* 3. Dots: almost black glass and a fine grid of dots. The pointer carries a light that
+   brightens the dots around it. */
+.lab-launcher[data-backdrop="dots"] {
+  background:
+    radial-gradient(26vmax 26vmax at var(--px) var(--py), rgb(120 140 255 / 20%), transparent 70%),
+    rgb(8 9 14 / 84%);
+  -webkit-backdrop-filter: blur(48px) saturate(120%);
+  backdrop-filter: blur(48px) saturate(120%);
+}
+
+.lab-launcher[data-backdrop="dots"]::before {
+  inset: 0;
+  background: radial-gradient(circle, rgb(255 255 255 / 85%) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  opacity: 0.16;
+}
+
+/* The same dots again, bright, shown only in a pool around the pointer. */
+.lab-launcher[data-backdrop="dots"] .lab-launcher-scroll::before {
+  content: "";
+  position: fixed;
   inset: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
+  background: radial-gradient(circle, #fff 1px, transparent 1.6px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(20vmax 20vmax at var(--px) var(--py), #000, transparent 70%);
+  mask-image: radial-gradient(20vmax 20vmax at var(--px) var(--py), #000, transparent 70%);
   pointer-events: none;
-  opacity: 0;
-}
-
-.bar-field[data-live] {
-  opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bar-field {
-    transition: opacity 400ms ease-out;
+  .lab-launcher:is([data-backdrop="aurora"], [data-backdrop="sky"])::before {
+    animation: lab-drift 46s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1);
+  }
+
+  to {
+    transform: translate3d(4%, 3%, 0) rotate(28deg) scale(1.12);
   }
 }
 
 /* Asked for more contrast or less transparency: a plain dark sheet, and solid cards. */
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   .launchpad.lab-launcher {
-    background: #0a0d24;
+    color: #fff;
+    background: #0d0f1a;
   }
 
-  .bar-field {
+  .lab-launcher::before,
+  .lab-launcher::after,
+  .lab-launcher .lab-launcher-scroll::before {
     display: none;
   }
 
   .lab-launcher .lab-card {
-    background: #14183a;
+    border-color: rgb(255 255 255 / 40%);
+    background: #1a1d2e;
+    color: #fff;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -1211,7 +1297,7 @@
   width: min(244px, 100%);
 }
 
-/* Dark glass, so the labels stay readable when the glow passes behind a card. */
+/* Glass cards: light on the dark backdrops, white on the sky. */
 .lab-card {
   display: flex;
   flex-direction: column;
@@ -1221,17 +1307,56 @@
   padding: 24px 16px 20px;
   border: 1px solid rgb(255 255 255 / 16%);
   border-radius: 26px;
-  background: rgb(8 10 30 / 42%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 22%), 0 10px 30px rgb(4 6 24 / 28%);
+  background: rgb(255 255 255 / 9%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 22%), 0 10px 30px rgb(4 6 24 / 22%);
   text-align: center;
 }
 
 .lab-card:is(:hover, :focus-visible) {
   border-color: color-mix(in srgb, var(--lab-accent) 70%, #fff 0%);
-  background: rgb(8 10 30 / 30%);
+  background: rgb(255 255 255 / 15%);
   box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 30%), 0 18px 48px color-mix(in srgb, var(--lab-accent) 30%, transparent);
+}
+
+[data-backdrop="sky"] .lab-card {
+  border-color: rgb(255 255 255 / 70%);
+  background: rgb(255 255 255 / 78%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 80%) inset, 0 14px 34px -10px rgb(40 40 90 / 30%);
+}
+
+[data-backdrop="sky"] .lab-card:is(:hover, :focus-visible) {
+  border-color: #fff;
+  background: #fff;
+  box-shadow: 0 22px 50px -12px rgb(40 40 90 / 40%);
+}
+
+[data-backdrop="sky"] :is(.lab-launcher-head p, .lab-card-kicker) {
+  color: rgb(11 11 12 / 66%);
+}
+
+[data-backdrop="sky"] .lab-launcher-pages {
+  color: rgb(11 11 12 / 80%);
+}
+
+[data-backdrop="sky"] .lab-launcher-pages:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 60%);
+  color: #0b0b0c;
+}
+
+[data-backdrop="sky"] :is(.lab-card, .lab-launcher-pages):focus-visible {
+  outline-color: #0b0b0c;
+}
+
+[data-backdrop="dots"] .lab-card {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(22 24 32 / 78%);
+  box-shadow: none;
+}
+
+[data-backdrop="dots"] .lab-card:is(:hover, :focus-visible) {
+  background: rgb(30 33 44 / 86%);
 }
 
 .lab-card:focus-visible {

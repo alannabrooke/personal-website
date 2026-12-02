@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
-import { Field } from "@/components/site/Field";
 import { Page, PageIntro } from "@/components/site/Page";
 import { JsonLd, pageMeta } from "@/components/site/seo";
 import { WorkImage } from "@/components/site/WorkImage";
@@ -74,8 +73,7 @@ export default function WorkPage() {
         ))}
         {/* Two tiles that are not projects close the grid: the Lab, and an invitation. */}
         <li className="reveal" style={stagger(studies.length)}>
-          <Link className="tile tile-plain tile-night" href="/lab" data-cursor="Open the Lab" data-cursor-note={`${labTools.length} small tools`}>
-            <Field />
+          <Link className="tile tile-plain tile-lab" href="/lab" data-cursor="Open the Lab" data-cursor-note={`${labTools.length} small tools`}>
             <span className="label">The Lab</span>
             <h2 className="tile-title">{labTools.length} small tools, free to play with</h2>
           </Link>

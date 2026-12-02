@@ -1,24 +1,33 @@
 "use client";
 
 import { useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { labTool, type LabSlug } from "./registry";
 import "./kit.css";
 
 /**
  * Shared furniture for Lab tools, so they look like one family and stay small.
- * Layout: <ToolFrame accent stage={...} controls={...} />. The stage is the picture,
- * the controls sit beside it (below it in a narrow container).
+ * Layout: <ToolFrame tool="slug" stage={...} controls={...} />. The stage is the picture.
+ * The controls are a narrow white panel beside it (below it in a narrow container),
+ * headed by the tool's mark, name and one line about it.
  */
-export function ToolFrame({ accent, stage, controls, footer }: {
-  accent: string;
+export function ToolFrame({ tool, stage, controls, footer }: {
+  tool: LabSlug;
   stage: ReactNode;
   controls: ReactNode;
   footer?: ReactNode;
 }) {
+  const { accent, title, kicker } = labTool(tool)!;
   return (
     <div className="lab-tool" style={{ "--lab-accent": accent } as CSSProperties}>
       <div className="lab-frame">
         <div className="lab-stage">{stage}</div>
         <div className="lab-controls">
+          {/* The page heading or the window title already names the tool for a screen reader. */}
+          <div className="lab-head" aria-hidden="true">
+            <span className="lab-mark" />
+            <strong>{title}</strong>
+            <span>{kicker}</span>
+          </div>
           {controls}
           {footer && <div className="lab-footer">{footer}</div>}
         </div>
@@ -50,7 +59,17 @@ export function Slider({ label, value, min, max, step = 1, unit = "", onChange }
     <div className="lab-field">
       <label htmlFor={id}>{label}</label>
       <output htmlFor={id}>{Number.isInteger(step) ? value : value.toFixed(2)}{unit}</output>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      {/* --fill paints the track black up to the thumb. */}
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        style={{ "--fill": `${((value - min) / (max - min || 1)) * 100}%` } as CSSProperties}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
     </div>
   );
 }
@@ -83,6 +102,28 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A row of presets. Each chip sets several controls at once, and is marked as pressed
+ * while the controls still match it.
+ */
+export function Chips<T extends string>({ label, options, value, onPick }: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  /** The preset the controls match right now, if any. */
+  value?: T;
+  onPick: (value: T) => void;
+}) {
+  return (
+    <div className="lab-chips" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button key={option.value} type="button" className="lab-chip" aria-pressed={option.value === value} onClick={() => onPick(option.value)}>
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }

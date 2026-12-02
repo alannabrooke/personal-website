@@ -5,12 +5,10 @@
 // controls, and serialises the same DOM node for the SVG download and the 2x PNG.
 import { createElement, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Group, Segmented, Slider, Toggle, ToolFrame, download } from "../kit";
-import { labTool } from "../registry";
 import type { LabToolProps } from "../views";
 import { buildPoster, compositions, palettes, type El, type Format, type Settings } from "./engine";
 import "./tool.css";
 
-const accent = labTool("poster")!.accent;
 const SEEDS = 10000;
 const initial: Settings = {
   seed: 2026, composition: "auto", palette: -1, format: "a", density: 3, title: "Alanna Brooke", subtitle: "Portfolio 2026",
@@ -65,7 +63,7 @@ export default function Tool({ embedded }: LabToolProps) {
   };
 
   return (
-    <ToolFrame accent={accent}
+    <ToolFrame tool="poster"
       stage={
         <div className="pm-wall" data-embedded={embedded || undefined} tabIndex={0} role="group"
           aria-label="Poster preview" aria-describedby={noteId} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={onKey}>

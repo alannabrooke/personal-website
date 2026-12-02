@@ -5,11 +5,12 @@ import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type K
 import { trapTab } from "@/components/desktop/a11y";
 import { preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
-import { BarField } from "@/components/effects/BarField";
 import { LibraryIcon } from "@/components/desktop/libraryIcons";
 import { labTools } from "@/lab/registry";
 
 const LEAVE_MS = 180;
+/** Which of the backdrops in desktop-apps.css the grid sits on: "sky", "aurora" or "dots". */
+const BACKDROP = "sky";
 
 /**
  * The Lab as a full-screen app: every tool as a card, opened from the Lab icon in the dock.
@@ -70,15 +71,20 @@ export function LabLauncher() {
       aria-modal="true"
       aria-labelledby="lab-launcher-title"
       data-leaving={leaving}
+      data-backdrop={BACKDROP}
       className="launchpad lab-launcher"
+      // The backdrop keeps a soft light under the mouse (see .lab-launcher in desktop-apps.css).
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse") return;
+        event.currentTarget.style.setProperty("--px", `${event.clientX}px`);
+        event.currentTarget.style.setProperty("--py", `${event.clientY}px`);
+      }}
       onClick={(event) => {
         if ((event.target as HTMLElement).dataset.labBackdrop !== undefined) leave();
       }}
       onKeyDown={onKeyDown}
       data-lab-backdrop
     >
-      {/* The backdrop: bars with a glow that follows the pointer. Its still version is drawn in CSS. */}
-      <BarField className="bar-field" />
       <div className="lab-launcher-scroll" data-lab-backdrop>
       <div className="lab-launcher-body" data-lab-backdrop>
         <header className="lab-launcher-head" data-lab-backdrop>

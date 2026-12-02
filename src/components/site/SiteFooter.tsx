@@ -1,5 +1,4 @@
 import { profile, socials } from "@/data/content";
-import { Field } from "./Field";
 import { LocalTime } from "./LocalTime";
 
 // Where Alanna works. Keep it in step with "location" in content/site.json.
@@ -10,8 +9,6 @@ export function SiteFooter() {
   return (
     <footer className="footer">
       <div className="footer-panel">
-        {/* Decoration: bars with a glow that follows the pointer, behind the name. */}
-        <Field live />
         <div className="footer-inner">
           <p className="label">Contact</p>
           <a className="footer-mail" href={`mailto:${profile.email}`}>

@@ -1,19 +1,28 @@
-/* Shared look of the Lab tools (see kit.tsx). Dark instrument panel, one accent per tool.
+/* Shared look of the Lab tools (see kit.tsx): one white container, a narrow panel of quiet
+   controls on the left and the picture filling the rest, edge to edge.
    Everything is scoped under .lab-tool and sized by its container, so a tool looks right
-   in a desktop window and on its own page. */
+   in a desktop window and on its own page. Each tool brings one accent colour. */
 .lab-tool {
-  --lab-ink: #0d0e10;
-  --lab-panel: #15171a;
-  --lab-line: rgb(255 255 255 / 9%);
-  --lab-text: #ece9e2;
-  --lab-dim: #9a9a96;
+  --lab-bg: #fff;
+  /* Quiet fills: the ground behind a picture, an unfilled track, a resting button. */
+  --lab-wash: #f4f4f5;
+  --lab-wash-2: #e6e6e9;
+  --lab-line: rgb(10 10 11 / 10%);
+  --lab-text: #0b0b0c;
+  --lab-dim: #6b6d72;
   --lab-accent: #ff6b57;
+  /* The accents are bright, made to glow. This is the same hue, dark enough to read as text on white. */
+  --lab-accent-ink: color-mix(in oklab, var(--lab-accent) 46%, #0b0b0c);
+  /* For the pictures that stay dark (a particle field, a terminal) and the plates over them. */
+  --lab-night: #0d0e10;
+  --lab-on-night: #f1efe9;
   container: lab / size;
   width: 100%;
   height: 100%;
   min-height: 0;
-  background: var(--lab-ink);
+  background: var(--lab-bg);
   color: var(--lab-text);
+  color-scheme: light;
   font: 13px/1.4 var(--font-sans, system-ui, sans-serif);
   user-select: none;
   -webkit-user-select: none;
@@ -21,16 +30,19 @@
 
 .lab-frame {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 264px;
+  grid-template-columns: 284px minmax(0, 1fr);
   width: 100%;
   height: 100%;
 }
 
+/* The picture comes first in the markup (it is the content) and sits to the right of the panel. */
 .lab-stage {
   position: relative;
+  grid-area: 1 / 2;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  background: var(--lab-wash);
 }
 
 .lab-stage > canvas,
@@ -43,60 +55,126 @@
 .lab-controls {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  grid-area: 1 / 1;
+  gap: 16px;
   min-height: 0;
-  padding: 14px;
+  padding: 20px 20px 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-left: 1px solid var(--lab-line);
-  background: var(--lab-panel);
+  scrollbar-width: thin;
+  scrollbar-color: var(--lab-wash-2) transparent;
+  border-right: 1px solid var(--lab-line);
+  background: var(--lab-bg);
 }
 
+/* The tool's own masthead: a mark, its name and one tracked line. Decoration only, since the
+   page heading or the window title already says the name. */
+.lab-head {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px 0 8px;
+  text-align: center;
+}
+
+.lab-mark {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 7px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--lab-bg) 0 16%, transparent 17%),
+    radial-gradient(circle, var(--lab-accent) 0 44%, var(--lab-text) 45%);
+}
+
+.lab-head > strong {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.lab-head > span:last-child {
+  color: var(--lab-dim);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Narrow (a small window, a phone): the picture on top, the controls under it, no masthead. */
 @container lab (max-width: 620px) {
   .lab-frame {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) minmax(0, 46%);
   }
 
+  .lab-stage {
+    grid-area: 1 / 1;
+  }
+
   .lab-controls {
+    grid-area: 2 / 1;
+    padding: 14px 16px 0;
     border-top: 1px solid var(--lab-line);
-    border-left: 0;
+    border-right: 0;
+  }
+
+  .lab-head {
+    display: none;
   }
 }
 
+/* A group of controls, parted from the one above by a hairline. */
 .lab-group {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 12px;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 16px 0 0;
   border: 0;
+  box-shadow: 0 -1px 0 var(--lab-line);
 }
 
-.lab-group > legend,
-.lab-label {
+/* Floated, so it lays out as the first row of the group and not on its border. */
+.lab-group > legend {
+  float: left;
+  width: 100%;
   padding: 0;
-  color: var(--lab-dim);
-  font: 500 10.5px/1.6 var(--font-mono, ui-monospace, monospace);
-  letter-spacing: 0.08em;
+  color: var(--lab-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.lab-group > legend {
-  margin-bottom: 8px;
+/* Every small label: tiny, tracked, grey. The value sits on the right in the same grey. */
+.lab-label,
+.lab-field > label,
+.lab-toggle > span,
+.lab-color > label {
+  color: var(--lab-dim);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .lab-field {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px 8px;
+  gap: 5px 8px;
   align-items: baseline;
 }
 
 .lab-field > output {
   color: var(--lab-dim);
-  font: 11px var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -105,20 +183,77 @@
   grid-column: 1 / -1;
 }
 
+/* A thick track, black up to the value (--fill, set by Slider), with a round white thumb. */
 .lab-tool input[type="range"] {
+  --fill: 0%;
   width: 100%;
-  height: 18px;
+  height: 20px;
   margin: 0;
   background: none;
-  accent-color: var(--lab-accent);
   cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lab-tool input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--lab-text) var(--fill), var(--lab-wash-2) var(--fill));
+}
+
+.lab-tool input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -5px;
+  border: 1.5px solid var(--lab-text);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 22%);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lab-tool input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--lab-wash-2);
+}
+
+.lab-tool input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--lab-text);
+}
+
+.lab-tool input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--lab-text);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 22%);
+}
+
+.lab-tool input[type="range"]:focus-visible {
+  outline: none;
+}
+
+.lab-tool input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--lab-accent-ink);
+  outline-offset: 2px;
+}
+
+.lab-tool input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--lab-accent-ink);
+  outline-offset: 2px;
 }
 
 .lab-segmented {
   display: flex;
-  padding: 2px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 6%);
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--lab-wash);
 }
 
 .lab-segmented > button {
@@ -127,47 +262,82 @@
   padding: 3px 6px;
   /* The Lab pages have no button reset (the desktop does), so the browser's grey face is cleared here. */
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: none;
   color: var(--lab-dim);
   font: inherit;
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .lab-segmented > button[aria-checked="true"] {
-  background: rgb(255 255 255 / 13%);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 0.5px rgb(0 0 0 / 6%);
   color: var(--lab-text);
 }
 
+/* A small black pill of a switch, with its label on the left. */
 .lab-toggle {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   align-items: center;
+  justify-content: space-between;
   cursor: pointer;
 }
 
 .lab-toggle > input {
-  width: 15px;
-  height: 15px;
+  position: relative;
+  flex: none;
+  order: 1;
+  width: 30px;
+  height: 18px;
   margin: 0;
-  accent-color: var(--lab-accent);
+  border-radius: 99px;
+  background: var(--lab-wash-2);
+  cursor: pointer;
+  transition: background-color 160ms;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lab-toggle > input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 28%);
+  transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lab-toggle > input:checked {
+  background: var(--lab-text);
+}
+
+.lab-toggle > input:checked::before {
+  translate: 12px 0;
 }
 
 .lab-color {
   display: grid;
-  grid-template-columns: 26px 1fr auto;
-  gap: 8px;
+  grid-template-columns: 22px 1fr auto;
+  gap: 9px;
   align-items: center;
 }
 
 .lab-color > input {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: 1px solid var(--lab-line);
-  border-radius: 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
   background: none;
+  box-shadow: 0 0 0 1px var(--lab-line);
   cursor: pointer;
 }
 
@@ -177,7 +347,10 @@
 
 .lab-color > input::-webkit-color-swatch {
   border: 0;
-  border-radius: 6px;
+}
+
+.lab-color > input::-moz-color-swatch {
+  border: 0;
 }
 
 .lab-color > code,
@@ -186,31 +359,98 @@
   font: 11px var(--font-mono, ui-monospace, monospace);
 }
 
-.lab-footer {
+/* Presets: small rounded chips, each with a thin outline in its own colour. */
+.lab-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+}
+
+.lab-chip {
+  --chip: #4f7cff;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px 4px 8px;
+  border: 1.5px solid color-mix(in oklab, var(--chip) 46%, #fff);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--lab-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, transform 140ms;
+}
+
+.lab-chip:nth-child(6n + 2) { --chip: #1fae7a; }
+.lab-chip:nth-child(6n + 3) { --chip: #f08a24; }
+.lab-chip:nth-child(6n + 4) { --chip: #ec5a9a; }
+.lab-chip:nth-child(6n + 5) { --chip: #8b6cf6; }
+.lab-chip:nth-child(6n) { --chip: #17a3b8; }
+
+/* The little picture on a chip: two bars and a dot in the chip's colour. */
+.lab-chip::before {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  background:
+    radial-gradient(circle at 8.5px 2.5px, var(--chip) 0 2px, transparent 2.5px),
+    linear-gradient(var(--chip), var(--chip)) 0 0 / 3px 11px no-repeat,
+    linear-gradient(var(--chip), var(--chip)) 4.5px 5px / 3px 6px no-repeat;
+}
+
+.lab-chip:hover {
+  background: color-mix(in oklab, var(--chip) 8%, #fff);
+}
+
+.lab-chip[aria-pressed="true"] {
+  border-color: var(--chip);
+  background: color-mix(in oklab, var(--chip) 14%, #fff);
+}
+
+.lab-chip:active {
+  transform: scale(0.96);
+}
+
+/* The main actions stay in reach at the bottom of the panel while the controls scroll above them. */
+.lab-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: auto;
-  padding-top: 6px;
+  padding: 14px 0 18px;
+  background: var(--lab-bg);
+  box-shadow: 0 -1px 0 var(--lab-line);
+}
+
+.lab-controls > :last-child:not(.lab-footer) {
+  margin-bottom: 18px;
 }
 
 .lab-button {
   flex: 1;
-  min-height: 30px;
-  padding: 5px 12px;
-  border: 1px solid var(--lab-line);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 6%);
+  min-height: 32px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--lab-wash);
   color: var(--lab-text);
+  font: inherit;
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms, transform 120ms;
+  transition: background-color 140ms, transform 140ms;
 }
 
 .lab-button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 12%);
+  background: var(--lab-wash-2);
 }
 
 .lab-button:active:not(:disabled) {
@@ -223,17 +463,16 @@
 }
 
 .lab-button[data-primary] {
-  border-color: transparent;
-  background: var(--lab-accent);
-  color: #0d0e10;
+  background: var(--lab-text);
+  color: #fff;
 }
 
 .lab-button[data-primary]:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--lab-accent), white 14%);
+  background: #2c2c30;
 }
 
 .lab-tool :focus-visible {
-  outline: 2px solid var(--lab-accent);
+  outline: 2px solid var(--lab-accent-ink);
   outline-offset: 2px;
 }
 
@@ -242,14 +481,18 @@
 .lab-tool input[type="number"],
 .lab-tool select {
   width: 100%;
-  padding: 6px 8px;
+  padding: 7px 10px;
   border: 1px solid var(--lab-line);
-  border-radius: 7px;
-  background: rgb(0 0 0 / 30%);
+  border-radius: 9px;
+  background: #fff;
   color: var(--lab-text);
   font: 12px var(--font-mono, ui-monospace, monospace);
   user-select: text;
   -webkit-user-select: text;
+}
+
+.lab-tool :is(textarea, input[type="text"], input[type="number"], select):hover {
+  border-color: rgb(10 10 11 / 22%);
 }
 
 .lab-loading {
@@ -257,13 +500,28 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  background: #0d0e10;
-  color: #9a9a96;
+  background: #fff;
+  color: #6b6d72;
   font: 12px var(--font-mono, ui-monospace, monospace);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab-button {
+  .lab-button,
+  .lab-chip,
+  .lab-toggle > input,
+  .lab-toggle > input::before {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-toggle > input,
+  .lab-chip,
+  .lab-button {
+    border: 1px solid CanvasText;
+  }
+
+  .lab-toggle > input:checked {
+    background: Highlight;
   }
 }

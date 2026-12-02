@@ -8,7 +8,6 @@
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, CopyButton, Group, Segmented, Slider, Toggle, ToolFrame, download } from "../kit";
-import { labTool } from "../registry";
 import { useLabPaused, type LabToolProps } from "../views";
 import { RAMPS, createEngine, type Colour, type Engine } from "./engine";
 import "./tool.css";
@@ -16,7 +15,6 @@ import "./tool.css";
 type RampName = keyof typeof RAMPS;
 type Still = { image: HTMLImageElement; kind: "portrait" | "image" };
 
-const ACCENT = labTool("ascii")?.accent ?? "#7ee787";
 const PORTRAIT = "/portraits/calm-800.webp";
 const RAMP_OPTIONS = [
   { value: "standard", label: "Standard" },
@@ -262,5 +260,5 @@ export default function Tool({ embedded }: LabToolProps) {
     </>
   );
 
-  return <ToolFrame accent={ACCENT} stage={stage} controls={controls} footer={footer} />;
+  return <ToolFrame tool="ascii" stage={stage} controls={controls} footer={footer} />;
 }

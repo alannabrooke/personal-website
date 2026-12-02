@@ -3,12 +3,10 @@
 // Pairs an editable type specimen with fluid scale controls, a plot and CSS exports.
 import { useId, useState, type CSSProperties } from "react";
 import { CopyButton, Group, Slider, ToolFrame } from "../kit";
-import { labTool } from "../registry";
 import type { LabToolProps } from "../views";
 import { buildScale, exportScale, type ScaleStep } from "./scale";
 import "./tool.css";
 
-const accent = labTool("type-scale")!.accent;
 const ratios = [
   ["Minor Third", 1.2],
   ["Major Third", 1.25],
@@ -119,7 +117,7 @@ export default function Tool({ embedded }: LabToolProps) {
   const css = exportScale(steps, false);
 
   return (
-    <ToolFrame accent={accent}
+    <ToolFrame tool="type-scale"
       stage={
         <section className="ts-stage" data-embedded={embedded || undefined} aria-labelledby={headingId}>
           <header className="ts-masthead">
