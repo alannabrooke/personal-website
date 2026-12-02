@@ -230,6 +230,13 @@ const tiles: Record<LibraryIconId, Tile> = {
     <path d="M12 52C29 52 35 12 52 12" fill="none" stroke="#4de1c1" strokeWidth="3.6" strokeLinecap="round" />
     <circle cx="29" cy="52" r="3.2" fill="#f1efe9" /><circle cx="35" cy="12" r="3.2" fill="#f1efe9" /><circle cx="12" cy="52" r="3.4" fill="#4de1c1" /><circle cx="52" cy="12" r="3.4" fill="#4de1c1" />
   </> },
+  "lab-pattern": { top: "#2a2d34", bottom: "#0c0d0f", art: () => <>
+    {Array.from({ length: 18 }, (_, i) => {
+      const col = i % 6, row = Math.floor(i / 6);
+      const d = Math.hypot(col - 3.2, (row - 1) * 1.6);
+      return <rect key={i} x={8.6 + col * 7.6 + (row % 2) * 3.8} y={11 + row * 14.5} width="4.6" height="12.5" rx="2.3" fill={d < 1 ? "#ff8fd2" : d < 2 ? "#ffcf4a" : "#c8ee4a"} />;
+    })}
+  </> },
 };
 
 export function LibraryIcon({ id }: { id: LibraryIconId }) {

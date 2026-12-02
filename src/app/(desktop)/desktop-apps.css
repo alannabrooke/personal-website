@@ -1233,7 +1233,7 @@
   outline-offset: 1px;
 }
 
-/* A short or narrow screen: smaller cards, four to a row, so the seven still fit in two rows. */
+/* A short or narrow screen: smaller cards, four to a row, so the eight still fit in two rows. */
 @media (max-height: 820px), (max-width: 1140px) {
   .lab-launcher-body {
     width: min(760px, 100%);

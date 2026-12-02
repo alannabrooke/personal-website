@@ -81,6 +81,15 @@ export const labTools = [
     accent: "#4de1c1",
     size: [800, 560],
   },
+  {
+    slug: "pattern",
+    title: "Pattern Loom",
+    kicker: "Brand patterns from rows of shapes",
+    description: "Build a brand pattern from rows of bars, pills, dots and arcs, with a soft glow of colour that follows the pointer. Export it as SVG, PNG or a repeating CSS background.",
+    keywords: ["pattern", "generator", "brand", "background", "svg", "css"],
+    accent: "#c8ee4a",
+    size: [860, 600],
+  },
 ] as const satisfies readonly LabTool[];
 
 export type LabSlug = (typeof labTools)[number]["slug"];

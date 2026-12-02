@@ -8,7 +8,7 @@ import { labTools } from "@/lab/registry";
 import { hasWorkPicture } from "@/lib/content";
 import { absoluteUrl } from "@/lib/site";
 
-const description = `Small creative tools and demos by ${profile.name}: WebGL portraits, gradients, ASCII art, posters, fluid type, contrast and easing. Free, and they run in the browser.`;
+const description = `Small creative tools and demos by ${profile.name}: WebGL portraits, gradients, ASCII art, posters, fluid type, contrast, easing and patterns. Free, and they run in the browser.`;
 
 export const metadata = pageMeta({
   title: "Lab",
@@ -56,6 +56,7 @@ export default function LabPage() {
         </p>
         <p className="intro-count">{labTools.length} tools</p>
       </header>
+      {/* Eight tools fill whole rows, four across or two on a phone, so the grid needs no closing tile. */}
       <ul className="tiles bleed" role="list">
         {labTools.map((tool, index) => (
           <li key={tool.slug} className="reveal" style={{ "--i": index % 4 } as CSSProperties}>
@@ -78,24 +79,6 @@ export default function LabPage() {
             </Link>
           </li>
         ))}
-        <li className="reveal" style={{ "--i": labTools.length % 4 } as CSSProperties}>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the desktop is a full page load */}
-          <a className="tile-link" href="/" data-cursor="The desktop" data-cursor-note="Every tool is also an app there">
-            <span className="tile media">
-              <WorkImage
-                id="desktop"
-                kind="cover"
-                alt={hasWorkPicture("desktop") ? "A small white model of a desktop computer with a blank screen" : undefined}
-                color="#d9d8d5"
-                sizes="(min-width: 64rem) 25vw, 50vw"
-              />
-            </span>
-            <span className="tile-caption">
-              <h2>The desktop</h2>
-              <span className="visually-hidden">Every tool is also an app on the desktop.</span>
-            </span>
-          </a>
-        </li>
       </ul>
     </Page>
   );

@@ -29,4 +29,5 @@ export const labViews: Record<LabSlug, ComponentType<LabToolProps>> = {
   "type-scale": load(() => import("./type-scale/Tool")),
   contrast: load(() => import("./contrast/Tool")),
   easing: load(() => import("./easing/Tool")),
+  pattern: load(() => import("./pattern/Tool")),
 };

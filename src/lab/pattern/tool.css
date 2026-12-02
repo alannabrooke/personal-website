@@ -1,0 +1,18 @@
+/* Pattern Loom: what the shared kit does not cover: a hint line in the controls, a tighter footer
+   and how the picture takes a finger. */
+.pl-hint {
+  margin: 0;
+  color: var(--lab-dim);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* A sideways drag leads the glow; an up or down drag still scrolls the page. */
+.pl-canvas {
+  touch-action: pan-y;
+}
+
+/* Three exports on one line of the panel, so the footer stays two rows at most. */
+.lab-tool:has(.pl-canvas) .lab-footer > .lab-button {
+  padding-inline: 8px;
+}
