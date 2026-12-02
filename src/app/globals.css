@@ -49,12 +49,13 @@ textarea {
 }
 
 .wallpaper {
-  background: linear-gradient(180deg, #91958f, #a1a59e 46%, #767a73);
+  background: linear-gradient(180deg, #8f938f, #a3a7a3 46%, #787c78);
 }
 
+/* The desktop portrait is built from real layers (components/desktop/portrait). */
+.portrait-stage,
 .wallpaper::before {
   --wallpaper-zoom: clamp(0px, calc((100vw - 900px) * 0.25), 20vh);
-  content: "";
   position: absolute;
   z-index: -1;
   top: calc(-10% - var(--wallpaper-zoom) / 2);
@@ -63,11 +64,114 @@ textarea {
   aspect-ratio: 2 / 3;
   translate: -50% 0;
   pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 16%, black 84%, transparent);
+}
+
+.portrait-stage {
+  container-type: inline-size;
+  translate: calc(-50% + var(--drift-x, 0px)) var(--drift-y, 0px);
+  transition: translate 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.portrait-stage img,
+.portrait-stage canvas,
+.portrait-lens-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens the studio backdrop enough for white labels and the menu bar to read. */
+.portrait-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(21 24 27 / 34%), rgb(21 24 27 / 20%) 50%, rgb(21 24 27 / 34%));
+}
+
+.portrait-glance {
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.portrait-stage[data-glance="true"] .portrait-glance {
+  opacity: 1;
+}
+
+.portrait-soft {
+  scale: 1.03;
+  opacity: 0;
+  filter: blur(clamp(9px, 1.5vh, 16px));
+  transition: opacity 600ms ease;
+}
+
+.portrait-stage[data-soft="true"] .portrait-soft {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.portrait-lens {
+  z-index: 1;
+}
+
+/* Without WebGL the lens is a plain soft circle. */
+.portrait-lens-fallback {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  mask-image: radial-gradient(circle 19cqw at var(--lens-x, 50%) var(--lens-y, 50%), #000 82%, transparent);
+}
+
+.portrait-lens-fallback img {
+  inset: auto;
+  object-fit: fill;
+}
+
+.portrait-stage[data-lens="true"] .portrait-lens-fallback {
+  opacity: 1;
+}
+
+.wallpaper::before {
+  content: "";
   background:
     linear-gradient(180deg, rgb(21 24 27 / 28%), rgb(21 24 27 / 16%) 52%, rgb(21 24 27 / 28%)),
-    url("/wallpapers/alanna-portrait.webp") center / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, black 16%, black 84%, transparent);
+    image-set(url("/portraits/calm-800.avif") type("image/avif"), url("/portraits/calm-800.webp") type("image/webp")) center / cover no-repeat;
   filter: blur(clamp(6px, 1.1vh, 11px));
+}
+
+.wallpaper[data-wallpaper="portrait"]::before {
+  display: none;
+}
+
+/* Shown for a few seconds when Time Machine is switched on. */
+.time-machine-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  z-index: 9000;
+  translate: -50% 0;
+  padding: 7px 14px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(18 22 28 / 62%);
+  color: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  animation: time-machine-hint 4.6s ease both;
+}
+
+@keyframes time-machine-hint {
+  0% { opacity: 0; translate: -50% 6px; }
+  8%, 82% { opacity: 1; translate: -50% 0; }
+  100% { opacity: 0; translate: -50% 0; }
 }
 
 .lock-screen.wallpaper {

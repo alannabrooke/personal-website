@@ -21,8 +21,8 @@ export const socials = [githubLink, linkedinLink];
 export const portraitPhoto = {
   id: "alanna-portrait",
   title: "Alanna Portrait",
-  src: "/wallpapers/alanna-portrait.webp",
-  alt: "Portrait of Alanna looking to the side against a gray backdrop",
+  src: "/portraits/smile-1333.webp",
+  alt: "Portrait of Alanna smiling, with long dark hair, against a pale gray studio backdrop",
 };
 
 export const desktopPhotos = [

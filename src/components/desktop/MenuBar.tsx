@@ -1,7 +1,8 @@
 "use client";
 
-import { BatteryFull, Search, SlidersHorizontal, Sparkle, Wifi } from "lucide-react";
+import { BatteryFull, History, Search, SlidersHorizontal, Sparkle, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { socials } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { APPS } from "./apps";
@@ -29,6 +30,11 @@ export function MenuBar() {
   const barRef = useRef<HTMLElement>(null);
   const switchOs = useSwitchOs();
   const win98 = useOs() === "win98";
+  const [preferences, setPreferences] = useDesktopPreferences();
+  const timeMachine = Boolean(preferences.timeMachine);
+  // Counts switch-ons, so the hint replays each time.
+  const [hint, setHint] = useState(0);
+  const canTimeTravel = !win98 && preferences.wallpaper === "portrait";
 
   const focused = state.focused;
   const app = focused ?? "finder";
@@ -240,6 +246,22 @@ export function MenuBar() {
             </span>
           </>
         )}
+        {canTimeTravel && (
+          <button
+            type="button"
+            aria-pressed={timeMachine}
+            aria-label="Time Machine"
+            title={timeMachine ? "Time Machine is on: hover the portrait" : "Time Machine: look beneath the portrait"}
+            onClick={() => {
+              setOpenMenu(null);
+              if (!timeMachine) setHint((count) => count + 1);
+              setPreferences((current) => ({ ...current, timeMachine: !timeMachine }));
+            }}
+            className={cx(STATUS_BUTTON, timeMachine && "bg-white/25")}
+          >
+            <History className={cx("size-[14px]", timeMachine && "motion-safe:animate-[spin_1.2s_ease-out_reverse_1]")} strokeWidth={2.2} />
+          </button>
+        )}
         {!isMobile && (
           <button
             type="button"
@@ -282,6 +304,10 @@ export function MenuBar() {
         <Clock compact={isMobile} />
       </div>
       {openMenu === "search" && <DesktopSearch onDone={() => setOpenMenu(null)} />}
+      <p role="status" className="sr-only">{canTimeTravel && timeMachine ? "Time Machine on. Move the pointer over the portrait to see a childhood photo beneath it." : ""}</p>
+      {canTimeTravel && timeMachine && hint > 0 && (
+        <p key={hint} aria-hidden="true" className="time-machine-hint">{isMobile ? "Touch the portrait to look back" : "Hover over the portrait to look back"}</p>
+      )}
     </header>
   );
 }

@@ -11,6 +11,7 @@ import { useIsMobile, useMounted } from "./hooks";
 import { LockScreen } from "./LockScreen";
 import { MenuBar } from "./MenuBar";
 import { MobileHome } from "./MobileHome";
+import { PortraitStage } from "./portrait/PortraitStage";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import type { AppId } from "./types";
@@ -83,6 +84,13 @@ export function Desktop() {
           }
         }}
       >
+        {!win98 && preferences.wallpaper === "portrait" && (
+          <PortraitStage
+            surface={desktopRef}
+            soft={!isMobile && openIds.some((id) => !state.wins[id].minimized)}
+            timeMachine={Boolean(preferences.timeMachine) && desktopAvailable}
+          />
+        )}
         {isMobile ? (w98 ? <w98.PocketHome /> : <MobileHome />) : w98 ? <>
           <DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} />
           <w98.Taskbar />

@@ -52,7 +52,13 @@ export function useLibraryStorage<T>(name: string, fallback: T) {
   return [value, setValue] as const;
 }
 
-const preferences = { wallpaper: "portrait" as "portrait" | "coast", magnification: true, os: "mac" as "mac" | "win98" };
+const preferences = {
+  wallpaper: "portrait" as "portrait" | "coast",
+  magnification: true,
+  os: "mac" as "mac" | "win98",
+  /** Hovering the portrait wallpaper shows a childhood photo beneath it. */
+  timeMachine: false,
+};
 
 export function useDesktopPreferences() {
   return useLibraryStorage("desktop", preferences);
