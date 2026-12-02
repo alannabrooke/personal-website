@@ -133,11 +133,6 @@ const LabStack = memo(function LabStack({ base, showing }: { base: number; showi
   const toggle = () => document.querySelector<HTMLElement>('[data-dock-key="lab"] > button');
 
   useEffect(() => {
-    const show = () => openApp("launchpad", LAB_LAUNCHER);
-    window.addEventListener(SHOW_LAB, show);
-    return () => window.removeEventListener(SHOW_LAB, show);
-  }, [openApp]);
-  useEffect(() => {
     if (!open) return;
     const onDown = (event: PointerEvent) => {
       if (!(event.target as Element).closest?.('[data-dock-key="lab"]')) setOpen(false);

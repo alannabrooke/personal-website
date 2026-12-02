@@ -9,7 +9,7 @@ import { DesktopIcons } from "./DesktopIcons";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { barrelRoll, signConsole, useIdle, useKonami } from "./eggs";
-import { Dock } from "./Dock";
+import { Dock, SHOW_LAB } from "./Dock";
 import { useIsMobile, useMediaQuery, useMounted } from "./hooks";
 import { LAB_WALLPAPER, useWallpaper } from "./labWallpaper";
 import { LockScreen } from "./LockScreen";
@@ -235,6 +235,13 @@ export function Desktop() {
     LabLauncher.preload();
     toast("Apps could not be loaded. Please try again.");
   }, []);
+  // "Show Lab" in the menus and "open lab" in Terminal ask for the Lab's grid with this event.
+  // It is heard here, not in the dock, because phones and Windows 98 have no dock.
+  useEffect(() => {
+    const show = () => openApp("launchpad", LAB_LAUNCHER);
+    window.addEventListener(SHOW_LAB, show);
+    return () => window.removeEventListener(SHOW_LAB, show);
+  }, [openApp]);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
 
   // Easter eggs (see eggs.ts). The moving ones never play for visitors who ask for less motion.
