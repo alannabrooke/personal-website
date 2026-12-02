@@ -69,7 +69,8 @@ export function reducer(state: DesktopState, action: DesktopAction): DesktopStat
         wins: patch(state, action.id, {
           minimized: false,
           z,
-          ...(action.payload !== undefined ? { payload: action.payload, payloadVersion: z } : {}),
+          // Launchpad's payload says which grid to show (all apps, or the Lab), so it always follows the latest open.
+          ...(action.payload !== undefined || action.id === "launchpad" ? { payload: action.payload, payloadVersion: z } : {}),
         }),
         focused: action.id,
         topZ: z,

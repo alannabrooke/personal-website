@@ -18,7 +18,7 @@ import { PortraitStage } from "./portrait/PortraitStage";
 import { PowerScreen } from "./PowerScreen";
 import { initialState, reducer } from "./reducer";
 import { MENU_BAR_H, type AppId } from "./types";
-import { APPS, Launchpad, preloadApp } from "./apps";
+import { APPS, LAB_LAUNCHER, LabLauncher, Launchpad, preloadApp } from "./apps";
 import { lazyView } from "./lazy";
 import { useOsChoice, useOsPending, useWin98 } from "./os";
 import { loadWin98 } from "./win98/loader";
@@ -97,6 +97,8 @@ export function Desktop() {
   // The Mac and phone app grid is modal: what lies behind it is out of reach until it closes.
   // The dock and menu bar stay live, as on a Mac. On the Windows desktop Programs is a plain window.
   const behindApps = state.wins.launchpad.open && !(win98 && !isMobile);
+  // The Lab icon opens the Lab's own grid in Launchpad's place. The Windows desktop has no dock, so it keeps Programs.
+  const labGrid = state.wins.launchpad.payload === LAB_LAUNCHER && !(win98 && !isMobile);
 
   // What had focus when each window was opened, so closing it can hand focus back.
   const openers = useRef(new Map<AppId, HTMLElement>());
@@ -137,7 +139,8 @@ export function Desktop() {
       const was = before.wins[id];
       const now = state.wins[id];
       if (was === now) continue;
-      const name = windowName(id, win98);
+      // Launchpad's slot may be showing the Lab's grid. Once closed, only the old state says which it was.
+      const name = id === "launchpad" && (now.open ? now : was).payload === LAB_LAUNCHER && !(win98 && !isMobile) ? "Lab" : windowName(id, win98);
       if (was.open && !was.minimized && (!now.open || now.minimized)) {
         said.push(`${name} ${now.open ? "minimized" : "closed"}`);
         if (!left || id === before.focused) left = id;
@@ -164,10 +167,12 @@ export function Desktop() {
       target?.focus({ preventScroll: true });
     }
     if (left && !state.wins[left].open) openers.current.delete(left);
-  }, [state, win98, desktopAvailable]);
+  }, [state, win98, isMobile, desktopAvailable]);
 
   // The browser tab is named after the window in front.
-  const front = state.focused && state.wins[state.focused].open && !state.wins[state.focused].minimized ? windowName(state.focused, win98) : null;
+  const front = state.focused && state.wins[state.focused].open && !state.wins[state.focused].minimized
+    ? state.focused === "launchpad" && labGrid ? "Lab" : windowName(state.focused, win98)
+    : null;
   useEffect(() => {
     if (!front) return;
     const base = document.title;
@@ -227,6 +232,7 @@ export function Desktop() {
   const launcherFailed = useCallback(() => {
     dispatch({ type: "close", id: "launchpad" });
     preloadApp("launchpad");
+    LabLauncher.preload();
     toast("Apps could not be loaded. Please try again.");
   }, []);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
@@ -316,7 +322,7 @@ export function Desktop() {
         <div className="contents" inert={behindApps}>
           {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
         </div>
-        {mounted && state.wins.launchpad.open && <DismissBoundary onFail={launcherFailed}><Suspense><Launchpad /></Suspense></DismissBoundary>}
+        {mounted && state.wins.launchpad.open && <DismissBoundary onFail={launcherFailed}><Suspense>{labGrid ? <LabLauncher /> : <Launchpad />}</Suspense></DismissBoundary>}
         {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} onClose={closeMenu} /></QuietBoundary>}
       </main>
       {state.power === "on" && (

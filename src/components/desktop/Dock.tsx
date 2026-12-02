@@ -6,8 +6,8 @@ import { githubLink } from "@/data/content";
 import { labTools } from "@/lab/registry";
 import { cx } from "@/lib/cx";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
-import { focusMenuItem, menuKeyDown } from "./a11y";
-import { APPS, preloadApp } from "./apps";
+import { focusMenuItem, menuKeyDown, usingKeyboard } from "./a11y";
+import { APPS, LAB_LAUNCHER, LabLauncher, preloadApp } from "./apps";
 import { useDesktop, useDesktopActions } from "./DesktopContext";
 import { useMediaQuery, useViewport } from "./hooks";
 import { GitHubIcon } from "./icons";
@@ -18,7 +18,7 @@ const DOCK_APPS: AppId[] = ["finder", "launchpad", "notes", "mail", "preview", "
 /** Apps with a place of their own in the dock. Any other app gets an icon while it is open, as on a Mac. */
 const PINNED = new Set<AppId>([...DOCK_APPS, "linkedin", "trash"]);
 
-/** Fire this on `window` to open the Lab stack from anywhere (the Go menu, the desktop's own menu). */
+/** Fire this on `window` to open the Lab's full-screen grid from anywhere (the Go menu, the desktop's own menu). */
 export const SHOW_LAB = "desktop:show-lab";
 
 const BASE = 57;
@@ -58,8 +58,10 @@ export function Dock() {
     });
   };
 
+  // Launchpad's slot shows one of two grids: all the apps, or the Lab. Each has its own dock icon.
+  const labShowing = state.wins.launchpad.open && state.wins.launchpad.payload === LAB_LAUNCHER;
   const appItem = (id: AppId, label?: string) => (
-    <AppDockItem key={id} id={id} label={label} base={base} open={state.wins[id].open} minimized={state.wins[id].minimized} launch={state.wins[id].launch} />
+    <AppDockItem key={id} id={id} label={label} base={base} open={state.wins[id].open && !(id === "launchpad" && labShowing)} minimized={state.wins[id].minimized} launch={state.wins[id].launch} />
   );
   // In the order they were opened, so an icon never jumps when another app opens.
   const guests = (Object.keys(state.wins) as AppId[])
@@ -77,7 +79,7 @@ export function Dock() {
         className="dock-glass pointer-events-auto flex items-end gap-1.5 rounded-[23px] px-2.5 pt-2 pb-3"
       >
         {DOCK_APPS.map((id) => appItem(id))}
-        <LabStack base={base} />
+        <LabStack base={base} showing={labShowing} />
         {guests.length > 0 && <Divider />}
         {guests.map((id) => appItem(id, APPS[id].title || APPS[id].name))}
         {!isMobile && (
@@ -117,10 +119,13 @@ const AppDockItem = memo(function AppDockItem({ id, label, base, open, minimized
 
 const LabStackIcon = () => <LibraryIcon id="lab" />;
 
-/** The Lab in the dock: one icon that opens a short menu of the tools, each a window of its own. */
-function LabStack({ base }: { base: number }) {
-  const { openApp } = useDesktopActions();
-  // "keys" when the keyboard (or another part of the desktop) opened it: focus then goes to the first tool.
+/**
+ * The Lab in the dock. A click opens the Lab's full-screen grid (apps/library/LabLauncher.tsx).
+ * A right click (or Shift+F10) opens a short menu of the tools, each a window of its own.
+ */
+const LabStack = memo(function LabStack({ base, showing }: { base: number; showing: boolean }) {
+  const { openApp, closeApp } = useDesktopActions();
+  // The menu. "keys" when the keyboard opened it: focus then goes to the first tool.
   const [open, setOpen] = useState<false | "pointer" | "keys">(false);
   const focusFirst = useCallback((menu: HTMLDivElement | null) => {
     if (open === "keys") focusMenuItem(menu, "first");
@@ -128,10 +133,10 @@ function LabStack({ base }: { base: number }) {
   const toggle = () => document.querySelector<HTMLElement>('[data-dock-key="lab"] > button');
 
   useEffect(() => {
-    const show = () => setOpen("keys");
+    const show = () => openApp("launchpad", LAB_LAUNCHER);
     window.addEventListener(SHOW_LAB, show);
     return () => window.removeEventListener(SHOW_LAB, show);
-  }, []);
+  }, [openApp]);
   useEffect(() => {
     if (!open) return;
     const onDown = (event: PointerEvent) => {
@@ -158,10 +163,18 @@ function LabStack({ base }: { base: number }) {
       label="Lab"
       Icon={LabStackIcon}
       base={base}
-      expanded={Boolean(open)}
-      popup
-      // A click from the keyboard or assistive technology arrives with a detail of 0.
-      onClick={(event) => setOpen(open ? false : event.detail === 0 ? "keys" : "pointer")}
+      expanded={showing}
+      // Like the Apps icon, it toggles its grid.
+      onClick={() => {
+        setOpen(false);
+        if (showing) closeApp("launchpad");
+        else openApp("launchpad", LAB_LAUNCHER);
+      }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        setOpen(open ? false : usingKeyboard() ? "keys" : "pointer");
+      }}
+      onWarm={LabLauncher.preload}
     >
       {open && (
         <div
@@ -201,7 +214,7 @@ function LabStack({ base }: { base: number }) {
       )}
     </DockItem>
   );
-}
+});
 
 function Divider() {
   return <div className="mx-0.5 mb-1 h-10 w-px shrink-0 self-end bg-white/25" />;
@@ -220,15 +233,16 @@ type ItemProps = {
   expanded?: boolean;
   bounceKey?: number;
   onClick?: (event: React.MouseEvent) => void;
+  /** A right click, or the keyboard's menu key. */
+  onContextMenu?: (event: React.MouseEvent) => void;
   /** Called when the pointer or keyboard focus reaches the icon, to fetch the app early. */
   onWarm?: () => void;
   href?: string;
-  /** The button opens a menu, which is passed as `children` and sits above the icon. */
-  popup?: boolean;
+  /** A menu that sits above the icon while it is open. */
   children?: ReactNode;
 };
 
-const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, minimized, expanded, bounceKey, onClick, onWarm, href, popup, children }: ItemProps) {
+const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, minimized, expanded, bounceKey, onClick, onContextMenu, onWarm, href, children }: ItemProps) {
   const content = (
     <>
       <span className="dock-tooltip pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-[3px] text-[13px] font-medium group-hover:block group-focus-visible:block">
@@ -260,7 +274,7 @@ const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, m
           {content}
         </a>
       ) : (
-        <button {...common} type="button" aria-haspopup={popup ? "menu" : undefined} aria-expanded={expanded} onClick={onClick}>
+        <button {...common} type="button" aria-expanded={expanded} onClick={onClick} onContextMenu={onContextMenu}>
           {content}
         </button>
       )}

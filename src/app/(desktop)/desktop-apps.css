@@ -1108,3 +1108,229 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* --- The Lab's full-screen grid (components/apps/library/LabLauncher.tsx). It sits on Launchpad's backdrop. */
+.lab-launcher {
+  /* Clear of the menu bar above and the dock below, so nothing scrolls underneath them. */
+  padding: 26px 0 96px;
+}
+
+.lab-launcher-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 22px 24px;
+  overflow-y: auto;
+}
+
+/* Centred when it fits, and scrolls from the top when it does not. */
+.lab-launcher-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(1060px, 100%);
+  margin: auto 0;
+}
+
+.lab-launcher-head {
+  margin-bottom: clamp(20px, 4.5vh, 44px);
+  text-align: center;
+}
+
+.lab-launcher-head h2 {
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.lab-launcher-head p {
+  margin-top: 10px;
+  color: rgb(255 255 255 / 74%);
+  font-size: 14px;
+}
+
+.lab-launcher-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.lab-launcher-grid > li {
+  width: min(244px, 100%);
+}
+
+.lab-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px 16px 20px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 18%);
+  text-align: center;
+}
+
+.lab-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--lab-accent) 70%, #fff 0%);
+  background: rgb(255 255 255 / 13%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 22%), 0 16px 44px color-mix(in srgb, var(--lab-accent) 26%, transparent);
+}
+
+.lab-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.lab-card-art {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 28%));
+}
+
+.lab-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.lab-card-kicker {
+  margin-top: 3px;
+  color: rgb(255 255 255 / 70%);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.lab-launcher-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: clamp(18px, 3.5vh, 34px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 82%);
+  font-size: 13px;
+}
+
+.lab-launcher-pages:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+
+.lab-launcher-pages:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+/* A short or narrow screen: smaller cards, four to a row, so the seven still fit in two rows. */
+@media (max-height: 820px), (max-width: 1140px) {
+  .lab-launcher-body {
+    width: min(760px, 100%);
+  }
+
+  .lab-launcher-head {
+    margin-bottom: 18px;
+  }
+
+  .lab-launcher-head h2 {
+    font-size: 30px;
+  }
+
+  .lab-launcher-head p {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .lab-launcher-grid {
+    gap: 10px;
+  }
+
+  .lab-launcher-grid > li {
+    width: min(178px, 100%);
+  }
+
+  .lab-card {
+    padding: 16px 10px 14px;
+    border-radius: 18px;
+  }
+
+  .lab-card-art {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 10px;
+  }
+
+  .lab-card-title {
+    font-size: 14px;
+  }
+
+  .lab-card-kicker {
+    font-size: 12px;
+  }
+
+  .lab-launcher-pages {
+    margin-top: 12px;
+  }
+}
+
+[data-mobile="true"] .lab-launcher {
+  padding: var(--phone-status-height) 0 var(--phone-bottom-height);
+  /* Unlike Launchpad's pages, this is one list that scrolls. */
+  touch-action: pan-y;
+}
+
+[data-mobile="true"] .lab-launcher-scroll {
+  padding: 20px 16px;
+}
+
+[data-mobile="true"] .lab-launcher-grid > li {
+  width: calc(50% - 7px);
+}
+
+[data-mobile="true"] .lab-card {
+  padding: 18px 10px 16px;
+}
+
+[data-mobile="true"] .lab-card-art {
+  width: 60px;
+  height: 60px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-launcher .lab-launcher-body {
+    animation: launchpad-grid-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .lab-launcher[data-leaving="true"] .lab-launcher-body {
+    animation: launchpad-grid-out 180ms ease-in both;
+  }
+
+  .lab-card {
+    transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), background-color 170ms, border-color 170ms, box-shadow 170ms;
+  }
+
+  .lab-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .lab-card:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-card {
+    border: 1px solid CanvasText;
+  }
+}

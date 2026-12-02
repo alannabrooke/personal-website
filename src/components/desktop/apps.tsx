@@ -45,6 +45,13 @@ export type AppDef = {
 /** The full-screen app grid. It is drawn by the desktop (see Desktop.tsx), not in a window. */
 export const Launchpad = lazyView(() => import("@/components/apps/library/Launchpad").then((module) => module.Launchpad));
 
+/**
+ * The Lab's own full-screen grid, opened from the Lab icon in the dock. It uses Launchpad's
+ * window slot with the payload "lab", so it is modal and closes in all the same ways.
+ */
+export const LabLauncher = lazyView(() => import("@/components/apps/library/LabLauncher").then((module) => module.LabLauncher));
+export const LAB_LAUNCHER = "lab";
+
 export const APPS: Record<AppId, AppDef> = {
   ...libraryApps,
   launchpad: {
