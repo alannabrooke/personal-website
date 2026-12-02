@@ -99,10 +99,14 @@ export function Launchpad() {
     dragRect(e, rootRef.current, frame, (dx, dy) => resizeRect(frame, dir, dx, dy, PROGRAMS_MIN, screen), setSaved, RESIZE_CURSOR[dir]);
   };
 
+  // What happens after the fade out. It is called off if the grid goes away first (the Lab's grid
+  // took its place, or the dock closed it), so it can never close or open something later by surprise.
+  const leaveTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const leave = (then?: () => void) => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(() => (then ? then() : closeApp("launchpad")), LEAVE_MS);
+    leaveTimer.current = window.setTimeout(() => (then ? then() : closeApp("launchpad")), LEAVE_MS);
   };
   const launch = (id: AppId) => leave(() => openApp(id));
   const turn = (by: number) => setPage(Math.max(0, Math.min(pageCount - 1, current + by)));
