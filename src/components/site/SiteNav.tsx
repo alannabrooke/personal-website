@@ -14,12 +14,11 @@ const links = [
 
 function NavLinks({ pathname }: { pathname: string }) {
   return (
-    <nav className="nav" aria-label="Main">
+    <nav className="bar bar-nav" aria-label="Main">
       <ul role="list">
         {links.map(([label, href]) => (
           <li key={href}>
             <Link
-              className="wipe"
               href={href}
               // "page" on the page itself, "true" on a page inside the section (a case study, a post, a tool).
               aria-current={pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined}

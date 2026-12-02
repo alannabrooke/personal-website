@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type K
 import { trapTab } from "@/components/desktop/a11y";
 import { preloadApp } from "@/components/desktop/apps";
 import { useDesktop } from "@/components/desktop/DesktopContext";
+import { BarField } from "@/components/effects/BarField";
 import { LibraryIcon } from "@/components/desktop/libraryIcons";
 import { labTools } from "@/lab/registry";
 
@@ -13,7 +14,7 @@ const LEAVE_MS = 180;
 /**
  * The Lab as a full-screen app: every tool as a card, opened from the Lab icon in the dock.
  * It is Launchpad's sibling: the desktop draws it in the same place (see Desktop.tsx), it shares
- * Launchpad's window slot and backdrop, and it closes the same ways (Escape, a click on the
+ * Launchpad's window slot, and it closes the same ways (Escape, a click on the
  * backdrop, the dock icon again, or picking a tool).
  */
 export function LabLauncher() {
@@ -72,6 +73,8 @@ export function LabLauncher() {
       onKeyDown={onKeyDown}
       data-lab-backdrop
     >
+      {/* The backdrop: bars with a glow that follows the pointer. Its still version is drawn in CSS. */}
+      <BarField className="bar-field" />
       <div className="lab-launcher-scroll" data-lab-backdrop>
       <div className="lab-launcher-body" data-lab-backdrop>
         <header className="lab-launcher-head" data-lab-backdrop>

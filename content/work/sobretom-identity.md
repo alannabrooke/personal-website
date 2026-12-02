@@ -4,6 +4,8 @@ summary: Sobretom is a three-night festival of experimental music. Instead of a 
 services: [Brand identity, Generative design, Motion, Web]
 timeline: 6 weeks, 2025
 stats: ["40 | artists and one mark each", "312 | unique posters printed", "1 | rule set", "3 | nights"]
+cover: Concentric pink and white rings vibrating on black, like a sound wave seen from above
+wide: A street wall at night covered in posters, each a different pattern of pink and black rings
 ---
 
 ## The brief

@@ -4,6 +4,8 @@ summary: Oriba helps small exporters manage money in several currencies. I redes
 services: [Product design, Data visualisation, Design system, Front-end]
 timeline: 14 weeks, 2024
 stats: ["38% | faster to a first payment", "62 to 19 | components after the audit", "AA | contrast on every chart"]
+cover: A slab of deep green ceramic embossed with a ring chart, three bars and a rising line
+wide: Rounded bars of different heights in green and mint, standing like a physical bar chart
 ---
 
 ## The brief

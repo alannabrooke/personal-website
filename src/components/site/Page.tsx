@@ -16,10 +16,13 @@ export function Page({ className, accent, children }: { className?: string; acce
   );
 }
 
-/** The top of a page: a small mono label, the h1 and an optional lead paragraph. */
-export function PageIntro({ label, title, lead, children }: { label: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
+/**
+ * The top of a page: a small mono label, the h1 and an optional lead paragraph.
+ * With "split" the lead sits to the right of the heading on wide screens.
+ */
+export function PageIntro({ label, title, lead, split, children }: { label: ReactNode; title: ReactNode; lead?: ReactNode; split?: boolean; children?: ReactNode }) {
   return (
-    <header className="intro wrap">
+    <header className={cx("intro wrap", split && "intro-split")}>
       <p className="label">{label}</p>
       <h1 className="display">{title}</h1>
       {lead && <p className="lead">{lead}</p>}

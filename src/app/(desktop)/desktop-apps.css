@@ -1109,10 +1109,56 @@
   }
 }
 
-/* --- The Lab's full-screen grid (components/apps/library/LabLauncher.tsx). It sits on Launchpad's backdrop. */
-.lab-launcher {
+/* --- The Lab's full-screen grid (components/apps/library/LabLauncher.tsx). It takes Launchpad's place
+   on screen, with its own backdrop: a field of bars with a glow that follows the pointer
+   (components/effects/BarField.tsx). The gradients here are that field standing still, for the
+   moment before the canvas draws and for browsers without WebGL. */
+.launchpad.lab-launcher {
   /* Clear of the menu bar above and the dock below, so nothing scrolls underneath them. */
   padding: 26px 0 96px;
+  background:
+    repeating-linear-gradient(90deg, #080a1f 0 11px, transparent 11px 30px),
+    radial-gradient(42% 34% at 68% 44%, #ffcc73 0%, #ff7329 34%, #fa3894 62%, transparent 100%),
+    linear-gradient(#0f1766, #2145f2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.bar-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bar-field[data-live] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-field {
+    transition: opacity 400ms ease-out;
+  }
+}
+
+/* Asked for more contrast or less transparency: a plain dark sheet, and solid cards. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .launchpad.lab-launcher {
+    background: #0a0d24;
+  }
+
+  .bar-field {
+    display: none;
+  }
+
+  .lab-launcher .lab-card {
+    background: #14183a;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .lab-launcher-scroll {
@@ -1165,6 +1211,7 @@
   width: min(244px, 100%);
 }
 
+/* Dark glass, so the labels stay readable when the glow passes behind a card. */
 .lab-card {
   display: flex;
   flex-direction: column;
@@ -1172,17 +1219,19 @@
   width: 100%;
   height: 100%;
   padding: 24px 16px 20px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 22px;
-  background: rgb(255 255 255 / 8%);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 18%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 26px;
+  background: rgb(8 10 30 / 42%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 22%), 0 10px 30px rgb(4 6 24 / 28%);
   text-align: center;
 }
 
 .lab-card:is(:hover, :focus-visible) {
   border-color: color-mix(in srgb, var(--lab-accent) 70%, #fff 0%);
-  background: rgb(255 255 255 / 13%);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 22%), 0 16px 44px color-mix(in srgb, var(--lab-accent) 26%, transparent);
+  background: rgb(8 10 30 / 30%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 30%), 0 18px 48px color-mix(in srgb, var(--lab-accent) 30%, transparent);
 }
 
 .lab-card:focus-visible {
@@ -1284,7 +1333,7 @@
   }
 }
 
-[data-mobile="true"] .lab-launcher {
+[data-mobile="true"] .launchpad.lab-launcher {
   padding: var(--phone-status-height) 0 var(--phone-bottom-height);
   /* Unlike Launchpad's pages, this is one list that scrolls. */
   touch-action: pan-y;
