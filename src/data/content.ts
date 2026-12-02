@@ -1,22 +1,37 @@
 import type { LibraryAppId } from "@/components/desktop/appCatalog";
+import notesFile from "../../content/notes.json";
+import projectsFile from "../../content/projects.json";
+import resumeFile from "../../content/resume.json";
+import site from "../../content/site.json";
 
-// Portfolio copy lives here.
+/**
+ * The site's words live in the content/ folder at the root of the repo (see CONTENT.md).
+ * This module gives them types and hands them to both the desktop and the pages.
+ * It is imported by client components, so keep it to small structured data:
+ * long-form writing stays in Markdown and is read on the server (src/lib/content).
+ */
+
+export type Social = { id: string; label: string; href: string };
 
 export const profile = {
-  name: "Alanna Brooke",
-  initials: "AB",
-  title: "Designer & Developer",
-  location: "São Paulo, Brazil",
-  email: "you@example.com",
+  name: site.name,
+  initials: site.initials,
+  title: site.title,
+  location: site.location,
+  email: site.email,
   // Shown in the terminal prompt: user@host
-  handle: "alanna",
-  host: "macbook",
-  tagline: "I make thoughtful, well-crafted things for the web.",
+  handle: site.handle,
+  host: site.host,
+  tagline: site.tagline,
+  description: site.description,
+  availability: site.availability,
+  bio: site.bio as string[],
 };
 
-export const githubLink = { label: "GitHub", href: "https://github.com/alannabrooke" };
-export const linkedinLink = { label: "LinkedIn", href: "https://www.linkedin.com/in/alannabrooke" };
-export const socials = [githubLink, linkedinLink];
+export const socials: Social[] = site.socials;
+const social = (id: string): Social => socials.find((item) => item.id === id) ?? { id, label: id, href: "#" };
+export const githubLink = social("github");
+export const linkedinLink = social("linkedin");
 
 export const portraitPhoto = {
   id: "alanna-portrait",
@@ -48,127 +63,38 @@ export type Note = {
 };
 
 // Shown in the Notes app. The first note is selected when the app opens.
-export const notes: Note[] = [
-  {
-    id: "about",
-    title: "About Me",
-    date: "Today",
-    body: [
-      `Hi, I'm ${profile.name} 👋`,
-      "A few sentences about who you are, what you do, and what you care about. Keep it short and friendly: this is the first thing visitors read.",
-      "Explore the dock below: Finder has my projects, Preview has my résumé, Mail is the fastest way to reach me, and Terminal is there if you like typing.",
-    ],
-  },
-  {
-    id: "now",
-    title: "What I'm doing now",
-    date: "This month",
-    body: [
-      "• Working on: something you're excited about",
-      "• Learning: a skill you're picking up",
-      "• Reading: a book you'd recommend",
-    ],
-  },
-  {
-    id: "skills",
-    title: "Skills & tools",
-    date: "Updated recently",
-    body: [
-      "Design: Figma, prototyping, design systems",
-      "Code: TypeScript, React, Next.js, Tailwind CSS",
-      "Other: writing, workshops, project leadership",
-    ],
-  },
-  {
-    id: "fun",
-    title: "Fun facts",
-    date: "Always true",
-    body: [
-      "• A hobby you love",
-      "• Somewhere you've travelled",
-      "• Your go-to coffee order",
-    ],
-  },
-];
+// "{name}" in a line is replaced with the name from site.json.
+export const notes: Note[] = (notesFile as Note[]).map((note) => ({
+  ...note,
+  body: note.body.map((line) => line.replaceAll("{name}", site.name)),
+}));
 
 export type Project = {
+  /** Also the slug of the case study page: /work/<id>, written in content/work/<id>.md. */
   id: string;
   name: string;
   year: string;
   role: string;
+  client?: string;
   description: string;
   tags: string[];
   href?: string;
-  color: string; // folder tint, any CSS color
+  color: string; // folder tint and case study accent, any CSS color
+  featured?: boolean;
 };
 
-// Shown in Finder.
-export const projects: Project[] = [
-  {
-    id: "project-one",
-    name: "Project One",
-    year: "2026",
-    role: "Design & development",
-    description:
-      "What the project was, the problem it solved, your role, and the result. One or two sentences is plenty.",
-    tags: ["Next.js", "Tailwind", "Design"],
-    href: "https://example.com",
-    color: "#5aa9f6",
-  },
-  {
-    id: "project-two",
-    name: "Project Two",
-    year: "2025",
-    role: "Product design",
-    description:
-      "What the project was, the problem it solved, your role, and the result. One or two sentences is plenty.",
-    tags: ["Figma", "Research"],
-    href: "https://example.com",
-    color: "#f6a35a",
-  },
-  {
-    id: "project-three",
-    name: "Project Three",
-    year: "2024",
-    role: "Front-end development",
-    description:
-      "What the project was, the problem it solved, your role, and the result. One or two sentences is plenty.",
-    tags: ["React", "TypeScript"],
-    color: "#8bd17c",
-  },
-  {
-    id: "project-four",
-    name: "Project Four",
-    year: "2023",
-    role: "Brand & web",
-    description:
-      "What the project was, the problem it solved, your role, and the result. One or two sentences is plenty.",
-    tags: ["Branding", "Web"],
-    color: "#c58af9",
-  },
-];
+// Shown in Finder and on /work.
+export const projects: Project[] = projectsFile;
 
-// Shown in Preview (résumé).
-export const resume = {
-  summary:
-    "A one- or two-line summary of your experience and what you're looking for.",
-  experience: [
-    {
-      role: "Job Title",
-      company: "Company Name",
-      period: "2024 – Present",
-      points: ["An accomplishment, with a number if you can.", "Another accomplishment."],
-    },
-    {
-      role: "Job Title",
-      company: "Company Name",
-      period: "2021 – 2024",
-      points: ["An accomplishment, with a number if you can.", "Another accomplishment."],
-    },
-  ],
-  education: [{ school: "School Name", degree: "Degree, Field", period: "2017 – 2021" }],
-  skills: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Figma"],
+export type Resume = {
+  summary: string;
+  experience: { role: string; company: string; period: string; points: string[] }[];
+  education: { school: string; degree: string; period: string }[];
+  skills: string[];
 };
+
+// Shown in Preview and on /resume.
+export const resume: Resume = resumeFile;
 
 export type IconName =
   | "finder"

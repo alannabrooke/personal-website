@@ -1,0 +1,23 @@
+{
+  "summary": "A one- or two-line summary.",
+  "experience": [
+    {
+      "role": "Job Title",
+      "company": "Company Name",
+      "period": "2024 – Present",
+      "points": [
+        "An accomplishment."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "School Name",
+      "degree": "Degree, Field",
+      "period": "2017 – 2021"
+    }
+  ],
+  "skills": [
+    "TypeScript"
+  ]
+}

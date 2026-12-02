@@ -1,0 +1,18 @@
+[
+  {
+    "id": "project-one",
+    "name": "Project One",
+    "year": "2026",
+    "role": "Design & development",
+    "client": "Client name",
+    "description": "What the project was, the problem it solved, your role, and the result. One or two sentences is plenty.",
+    "tags": [
+      "Next.js",
+      "Tailwind",
+      "Design"
+    ],
+    "href": "https://example.com",
+    "color": "#5aa9f6",
+    "featured": true
+  }
+]

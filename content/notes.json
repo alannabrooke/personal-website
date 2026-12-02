@@ -1,0 +1,11 @@
+[
+  {
+    "id": "about",
+    "title": "About Me",
+    "date": "Today",
+    "body": [
+      "Hi, I'm {name} 👋",
+      "A few sentences about who you are."
+    ]
+  }
+]

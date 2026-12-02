@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema/site.schema.json",
+  "draft": true,
+  "url": "https://example.com",
+  "name": "Alanna Brooke",
+  "initials": "AB",
+  "title": "Designer & Developer",
+  "location": "São Paulo, Brazil",
+  "email": "hello@example.com",
+  "handle": "alanna",
+  "host": "macbook",
+  "tagline": "I make thoughtful, well-crafted things for the web.",
+  "description": "Alanna Brooke is a designer and developer in São Paulo making thoughtful, well-crafted things for the web.",
+  "availability": "Open to select freelance projects",
+  "bio": [
+    "A few sentences about who you are, what you do, and what you care about."
+  ],
+  "socials": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "href": "https://github.com/alannabrooke"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/alannabrooke"
+    }
+  ]
+}
