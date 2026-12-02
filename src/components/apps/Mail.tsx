@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, FileText, Inbox, PanelLeft, Reply, Send, SquarePen, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { useWindowCommands } from "@/components/desktop/windowCommands";
 import { profile } from "@/data/content";
@@ -21,6 +21,20 @@ export function MailApp() {
   const [selected, setSelected] = useState<string | null>(isMobile ? null : inbox[0].id);
   const [composing, setComposing] = useState(false);
   const [sidebar, setSidebar] = useState(true);
+  // What the line under the composer says: its usual note, a missing message, or that the email app is opening.
+  const [notice, setNotice] = useState<"empty" | "sent" | null>(null);
+  const bodyField = useRef<HTMLTextAreaElement>(null);
+  const formId = useId();
+  const noteId = useId();
+  const sendMessage = () => {
+    if (current.body.trim()) {
+      setNotice("sent");
+      send();
+    } else {
+      setNotice("empty");
+      bodyField.current?.focus();
+    }
+  };
 
   const message = mailbox === "inbox" && !composing ? inbox.find((item) => item.id === selected) : undefined;
   // A message counts as read once it is on screen, including the one shown when Mail opens.
@@ -39,6 +53,7 @@ export function MailApp() {
   const startMessage = (subject?: string) => {
     compose(subject);
     setComposing(true);
+    setNotice(null);
   };
   const open = (id: string) => {
     setSelected(id);
@@ -64,7 +79,7 @@ export function MailApp() {
   });
 
   return (
-    <form className="app-ref @container flex h-full flex-col" onSubmit={(event) => { event.preventDefault(); send(); }}>
+    <div className="app-ref @container flex h-full flex-col">
       <Toolbar inset className="border-b border-[var(--app-line)] bg-[var(--app-chrome)]">
         {isMobile && !showList ? (
           <ToolButton label="Back to mailbox" onClick={back}><ChevronLeft className="size-5" /></ToolButton>
@@ -85,7 +100,7 @@ export function MailApp() {
         {message && <ToolButton label="Reply" onClick={() => startMessage(`Re: ${message.subject}`)}><Reply className="size-4" /></ToolButton>}
         <ToolButton label="New Message" onClick={() => startMessage()}><SquarePen className="size-4" /></ToolButton>
         {composing && (
-          <button type="submit" title="Send with your email app" className="flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-[var(--app-accent)] px-2.5 text-[12px] font-medium text-white hover:brightness-95">
+          <button type="submit" form={formId} aria-label="Send" title="Send with your email app" className="flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-[var(--app-accent)] px-2.5 text-[12px] font-medium text-white hover:brightness-95">
             <Send className="size-3.5" />
             <span className="max-sm:hidden">Send</span>
           </button>
@@ -118,7 +133,7 @@ export function MailApp() {
                     onClick={() => open(row.id)}
                     className={cx("relative block w-full rounded-lg py-2 pr-3 pl-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--app-accent)]", active ? "bg-[var(--app-accent)] text-white" : "hover:bg-black/[0.04]")}
                   >
-                    {row.unread && <span aria-label="Unread" className="absolute top-3.5 left-2 size-2 rounded-full bg-[#0a7aff]" />}
+                    {row.unread && <><span aria-hidden="true" className="absolute top-3.5 left-2 size-2 rounded-full bg-[#0a7aff]" /><span className="sr-only">Unread. </span></>}
                     <span className="flex items-baseline gap-2">
                       <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{row.from}</span>
                       <span className={cx("shrink-0 text-[11px]", active ? "text-white/80" : "text-[var(--app-muted)]")}>{row.when}</span>
@@ -133,26 +148,43 @@ export function MailApp() {
         )}
 
         {showReader && (composing ? (
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-white">
-            <div className="mx-5 flex shrink-0 items-center gap-2 border-b border-[var(--app-line)] py-2.5">
+          // Only the composer is a form, so nothing else in Mail can send by accident.
+          <form id={formId} noValidate className="flex min-h-0 min-w-0 flex-1 flex-col bg-white" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
+            <p className="mx-5 flex shrink-0 items-center gap-2 border-b border-[var(--app-line)] py-2.5">
               <span className="text-[13px] text-[var(--app-muted)]">To:</span>
-              <span title={profile.email} className="max-w-full truncate rounded-md bg-[#dce9fc] px-2 py-0.5 text-[12px] font-medium text-[#0a59c4]">{profile.name}</span>
-            </div>
+              <span title={profile.email} className="max-w-full truncate rounded-md bg-[#dce9fc] px-2 py-0.5 text-[12px] font-medium text-[#0a59c4]">{profile.name}<span className="sr-only"> ({profile.email})</span></span>
+            </p>
             <label className="mx-5 flex shrink-0 items-center gap-2 border-b border-[var(--app-line)] py-2.5">
               <span className="text-[13px] text-[var(--app-muted)]">Subject:</span>
-              <input value={current.subject} onChange={(event) => updateDraft({ subject: event.target.value })} className="min-w-0 flex-1 bg-transparent text-[13px] outline-none" />
+              <input
+                value={current.subject}
+                onChange={(event) => updateDraft({ subject: event.target.value })}
+                // Return moves on to the message, as in a mail app. It never sends.
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  bodyField.current?.focus();
+                }}
+                className="field-quiet min-w-0 flex-1 bg-transparent text-[13px]"
+              />
             </label>
             <textarea
+              ref={bodyField}
               aria-label="Message"
+              aria-required="true"
+              aria-invalid={notice === "empty" || undefined}
+              aria-describedby={noteId}
               value={current.body}
-              onChange={(event) => updateDraft({ body: event.target.value })}
+              onChange={(event) => { updateDraft({ body: event.target.value }); setNotice(null); }}
               placeholder={`Hi ${profile.name.split(" ")[0]},`}
-              className="min-h-0 flex-1 resize-none bg-transparent px-5 py-4 text-[14px] leading-relaxed outline-none placeholder:text-[#8e8e93]"
+              className="field-quiet min-h-0 flex-1 resize-none bg-transparent px-5 py-4 text-[14px] leading-relaxed placeholder:text-[#6e6e73]"
             />
-            <p className="shrink-0 border-t border-[var(--app-line)] px-5 py-2 text-[11px] text-[var(--app-muted)]">
-              Drafts are saved in this browser. Send hands the message to your own email app.
+            <p id={noteId} aria-live="polite" className={cx("shrink-0 border-t border-[var(--app-line)] px-5 py-2 text-[11px]", notice === "empty" ? "font-medium text-[#b3261e]" : "text-[var(--app-muted)]")}>
+              {notice === "empty" ? "Write a message before sending."
+                : notice === "sent" ? `Opening your email app. If nothing opens, write to ${profile.email}.`
+                : "Drafts are saved in this browser. Send hands the message to your own email app."}
             </p>
-          </div>
+          </form>
         ) : message ? (
           <article className="min-h-0 min-w-0 flex-1 select-text overflow-y-auto bg-white px-6 py-5">
             <header className="flex items-start gap-3 border-b border-[var(--app-line)] pb-4">
@@ -174,9 +206,9 @@ export function MailApp() {
             </button>
           </article>
         ) : (
-          <div className="grid min-w-0 flex-1 place-items-center bg-white text-[15px] font-medium text-black/30">No Message Selected</div>
+          <div className="grid min-w-0 flex-1 place-items-center bg-white text-[15px] font-medium text-black/60">No Message Selected</div>
         ))}
       </div>
-    </form>
+    </div>
   );
 }

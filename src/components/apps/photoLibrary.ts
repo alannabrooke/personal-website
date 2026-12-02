@@ -53,7 +53,8 @@ export function usePhotoLibrary(onImported?: () => void) {
         src = URL.createObjectURL(file);
         urls.current.set(id, src);
       }
-      return { id, title, src };
+      // The file name is all there is to say about an import, so say what it is as well.
+      return { id, title, src, alt: `Imported photo: ${title}` };
     });
     setImports((current) => [...new Map([...current, ...added].map((photo) => [photo.id, photo])).values()]);
   }, []);

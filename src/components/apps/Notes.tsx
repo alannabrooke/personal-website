@@ -199,14 +199,14 @@ export function Notes({ payload }: AppProps) {
               value={personal.title}
               onChange={(e) => updatePersonalNote(personal.id, { title: e.target.value })}
               placeholder="Untitled Note"
-              className="mb-4 w-full bg-transparent text-[26px] leading-tight font-bold tracking-tight text-[#1e1e23] outline-none"
+              className="field-quiet mb-4 w-full bg-transparent text-[26px] leading-tight font-bold tracking-tight text-[#1e1e23]"
             />
             <textarea
               aria-label="Note text"
               value={personal.body}
               onChange={(e) => updatePersonalNote(personal.id, { body: e.target.value })}
               placeholder="Start writing"
-              className="min-h-24 w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-[#343239] outline-none"
+              className="field-quiet min-h-24 w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-[#343239]"
             />
           </div>
         ) : (

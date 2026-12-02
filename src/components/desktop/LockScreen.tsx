@@ -5,6 +5,7 @@ import Image from "next/image";
 import { memo, useEffect, useState } from "react";
 import { preload } from "react-dom";
 import { portraitPhoto, profile } from "@/data/content";
+import { prefersReducedMotion, usingKeyboard } from "./a11y";
 import { formatClockTime, useMediaQuery, useNowMinutes } from "./hooks";
 import { useOsPending, useWin98 } from "./os";
 
@@ -13,7 +14,6 @@ const autoOpenSeconds = 3;
 // Windows waits for you to pick the user, so it only lets itself in after a longer pause.
 const win98AutoOpenSeconds = 12;
 const LOG_ON_MS = 1600;
-const navigationKeys = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock", "Dead", "Unidentified"]);
 
 /**
  * The biggest thing on the first screen. The server cannot know the visitor's time, so a short
@@ -64,16 +64,24 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
     if (!locked || pending) return;
     const enter = win98 ? () => setLoggingIn(true) : onOpen;
 
+    // The screen lets itself in after a pause, but never under someone who is finding their way
+    // by keyboard, and not at all with reduced motion.
+    const timeout = prefersReducedMotion() ? 0 : window.setTimeout(() => {
+      if (!usingKeyboard()) enter();
+    }, (win98 ? win98AutoOpenSeconds : autoOpenSeconds) * 1000);
+
     const handleKeyDown = (event: KeyboardEvent) => {
+      // "Any key" means Enter, Space and the typing keys. Tab, Escape, the arrows and shortcuts keep
+      // their usual jobs, and a key pressed on a button or link is left to that control.
       if (event.defaultPrevented || event.isComposing || event.repeat ||
         event.metaKey || event.ctrlKey || event.altKey ||
-        navigationKeys.has(event.key) || /^F\d+$/.test(event.key)) return;
+        (event.key !== "Enter" && event.key.length !== 1) ||
+        (event.target as Element).closest("a, button, input, textarea, select")) return;
 
       event.preventDefault();
       enter();
     };
 
-    const timeout = window.setTimeout(enter, (win98 ? win98AutoOpenSeconds : autoOpenSeconds) * 1000);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.clearTimeout(timeout);
@@ -96,6 +104,10 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
         <div className="flex max-w-full flex-col items-center gap-3">
           <button
             type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpen();
+            }}
             className="group flex max-w-full items-center gap-3.5 rounded-full border border-white/30 bg-black/25 py-2 pr-4 pl-2 text-left shadow-lg transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <span className="size-12 shrink-0 overflow-hidden rounded-full ring-1 ring-white/35">

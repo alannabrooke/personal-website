@@ -163,7 +163,7 @@ export function Messages() {
                 if (added) open(added);
               }}
             >
-              <input autoFocus aria-label="Name of the new conversation" placeholder="Name, then Return" maxLength={40} className="min-w-0 flex-1 bg-transparent outline-none" value={newName} onChange={(event) => setNewName(event.target.value)} />
+              <input autoFocus aria-label="Name of the new conversation" placeholder="Name, then Return" maxLength={40} className="field-quiet min-w-0 flex-1 bg-transparent" value={newName} onChange={(event) => setNewName(event.target.value)} />
             </form>
           )}
         </header>

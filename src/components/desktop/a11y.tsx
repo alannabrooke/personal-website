@@ -36,6 +36,14 @@ export const windowFrame = (id: AppId) => document.querySelector<HTMLElement>(`[
 
 export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Whether the visitor's last input was a key or a pointer, for the few things that should not happen under a keyboard user.
+let keyboard = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", () => { keyboard = true; }, true);
+  window.addEventListener("pointerdown", () => { keyboard = false; }, true);
+}
+export const usingKeyboard = () => keyboard;
+
 /** True when keyboard focus is nowhere useful: on the page itself, or inside something hidden. */
 export function focusIsLost() {
   const active = document.activeElement;

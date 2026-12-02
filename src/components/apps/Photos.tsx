@@ -83,7 +83,7 @@ export function Photos({ payload }: AppProps) {
       </Toolbar>
       {importError && <p role="alert" className="border-b border-[#ead3cc] bg-[#fff4ef] px-4 py-2 text-[12px] text-[#7c342b]">{importError}</p>}
       {selected ? (
-        <div ref={focusViewer} tabIndex={0} className="flex min-h-0 flex-1 flex-col bg-[#1c1c1e] outline-none">
+        <div ref={focusViewer} tabIndex={-1} role="group" aria-label={`Photo viewer: ${selected.title}`} className="flex min-h-0 flex-1 flex-col bg-[#1c1c1e] outline-none">
           <figure className="flex min-h-0 flex-1 items-center justify-center p-4">
             <PhotoImage photo={selected} className="max-h-full max-w-full object-contain" />
           </figure>

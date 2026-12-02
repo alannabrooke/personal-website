@@ -290,7 +290,7 @@ export function Terminal({ dos = false }: AppProps & { dos?: boolean }) {
           autoCapitalize="off"
           autoComplete="off"
           aria-label="Terminal input"
-          className="min-w-0 flex-1 bg-transparent text-[#e6e6e6] caret-[#e6e6e6] outline-none"
+          className="field-quiet min-w-0 flex-1 bg-transparent text-[#e6e6e6] caret-[#e6e6e6]"
         />
       </div>
       <div ref={endRef} />
