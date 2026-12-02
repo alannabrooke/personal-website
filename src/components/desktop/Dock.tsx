@@ -87,6 +87,7 @@ const AppDockItem = memo(function AppDockItem({ id, label, base, open, launch }:
       Icon={app.Icon}
       base={base}
       running={open}
+      expanded={id === "launchpad" ? open : undefined}
       bounceKey={launch}
       // The Apps icon toggles Launchpad, like F4 on a Mac.
       onClick={() => (id === "launchpad" && open ? closeApp(id) : openApp(id))}
@@ -106,6 +107,8 @@ type ItemProps = {
   /** The resting size. The dock writes larger sizes to the element while the pointer is near. */
   base: number;
   running?: boolean;
+  /** For a button that shows and hides something (the Apps grid), whether it is showing. */
+  expanded?: boolean;
   bounceKey?: number;
   onClick?: () => void;
   /** Called when the pointer or keyboard focus reaches the icon, to fetch the app early. */
@@ -113,7 +116,7 @@ type ItemProps = {
   href?: string;
 };
 
-const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, bounceKey, onClick, onWarm, href }: ItemProps) {
+const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, expanded, bounceKey, onClick, onWarm, href }: ItemProps) {
   const content = (
     <>
       <span className="dock-tooltip pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-[3px] text-[13px] font-medium group-hover:block group-focus-visible:block">
@@ -122,12 +125,13 @@ const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, b
       <div key={bounceKey} className={cx("size-full", bounceKey ? "animate-dock-bounce" : "")}>
         <Icon />
       </div>
-      {running && <span className="absolute -bottom-[6px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-white/90" />}
+      {running && <span className="dock-running absolute -bottom-[6px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-white/90" />}
     </>
   );
 
   const common = {
-    "aria-label": label,
+    // The dot under a running app is only visual, so the name says it too.
+    "aria-label": running && expanded === undefined ? `${label}, open` : label,
     className: "group relative block size-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
   };
 
@@ -144,7 +148,7 @@ const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, b
           {content}
         </a>
       ) : (
-        <button {...common} type="button" onClick={onClick}>
+        <button {...common} type="button" aria-expanded={expanded} onClick={onClick}>
           {content}
         </button>
       )}

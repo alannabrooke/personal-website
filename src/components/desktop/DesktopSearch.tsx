@@ -59,8 +59,8 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="desktop-search fixed top-18 left-1/2 w-[min(520px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-white/70 bg-[#edf2fa]/95 text-[#233149] shadow-[0_22px_64px_rgba(5,13,25,.44)] backdrop-blur-2xl animate-menu-in">
-      <label className="flex items-center gap-3 px-4 py-3">
+    <div role="dialog" aria-label="Search" className="desktop-search fixed top-18 left-1/2 w-[min(520px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-white/70 bg-[#edf2fa]/95 text-[#233149] shadow-[0_22px_64px_rgba(5,13,25,.44)] backdrop-blur-2xl animate-menu-in">
+      <label className="flex items-center gap-3 rounded-t-2xl px-4 py-3 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[#2b61bb]">
         <Search aria-hidden="true" className="size-5 text-[#536886]" />
         <input
           ref={focusField}
@@ -68,6 +68,7 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
           role="combobox"
           aria-label="Search this desktop"
           aria-controls={listId}
+          aria-autocomplete="list"
           aria-expanded="true"
           aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
           value={query}
@@ -93,6 +94,8 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
             <button
               type="button"
               role="option"
+              // The arrow keys choose a result from the field, so Tab does not have to walk the list.
+              tabIndex={-1}
               aria-selected={index === active}
               id={`${listId}-${index}`}
               key={`${result.app}-${result.payload ?? result.title}`}
@@ -113,6 +116,7 @@ export function DesktopSearch({ onDone }: { onDone: () => void }) {
         })}
         {results.length === 0 && <p className="px-3 py-2.5 text-[13px] text-[#536886]">No results</p>}
       </div>
+      <p role="status" className="sr-only">{results.length === 1 ? "1 result" : `${results.length} results`}</p>
     </div>
   );
 }
