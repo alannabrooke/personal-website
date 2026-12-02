@@ -7,7 +7,7 @@ import { profile } from "@/data/content";
 import { labTools } from "@/lab/registry";
 import { absoluteUrl } from "@/lib/site";
 
-const description = `Small creative tools and demos by ${profile.name}: WebGL portraits, gradients, ASCII art, posters, fluid type, contrast and easing. Free, and they run in the browser.`;
+const description = `Small creative tools and demos by ${profile.name}: WebGL portraits, gradients, ASCII art, posters, fluid type, contrast, easing and patterns. Free, and they run in the browser.`;
 
 export const metadata = pageMeta({
   title: "Lab",
@@ -67,7 +67,8 @@ export default function LabPage() {
             </Link>
           </li>
         ))}
-        <li className="reveal" style={{ "--i": labTools.length % 4 } as CSSProperties}>
+        {/* The tools fill whole rows (eight of them, two or four to a row), so this one closes the grid as a band. */}
+        <li className="reveal tile-row" style={{ "--i": 0 } as CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the desktop is a full page load */}
           <a className="tile tile-plain" href="/">
             <span className="label">The other half</span>

@@ -758,6 +758,24 @@ const ICONS = {
     ".kkkkkkkkkkkkkk.",
     "................",
   ],
+  "lab-pattern": [
+    "................",
+    ".kkkkkkkkkkkkkk.",
+    ".kAkAkAkAkAkAkk.",
+    ".kAkAkAkAkAkAkk.",
+    ".kAkAkAkAkAkAkk.",
+    ".kkkkkkkkkkkkkk.",
+    ".kkAkAkwkwkAkAk.",
+    ".kkAkAkwkwkAkAk.",
+    ".kkAkAkwkwkAkAk.",
+    ".kkkkkkkkkkkkkk.",
+    ".kAkAkAkAkAkAkk.",
+    ".kAkAkAkAkAkAkk.",
+    ".kAkAkAkAkAkAkk.",
+    ".kkkkkkkkkkkkkk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+  ],
 } satisfies Record<string, string[]>;
 
 export type PixelIconName = keyof typeof ICONS;

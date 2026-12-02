@@ -14,7 +14,7 @@ None took more than a day. I use most of them every week. If I worked out an hou
 
 A tiny tool does one job, on one screen, with no login and no settings page. You open it, do the thing, copy the result and leave. If it needs documentation, it is no longer tiny.
 
-The seven tools in my [Lab](/lab) are the tidied-up, public versions of things from that folder. The [contrast checker](/lab/contrast) started as twelve lines in a scratch file. The [Easing Lab](/lab/easing) began because I was tired of guessing at four numbers.
+The eight tools in my [Lab](/lab) are the tidied-up, public versions of things from that folder. The [contrast checker](/lab/contrast) started as twelve lines in a scratch file. The [Easing Lab](/lab/easing) began because I was tired of guessing at four numbers.
 
 ## When to build one
 

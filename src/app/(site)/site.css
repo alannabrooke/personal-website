@@ -580,6 +580,16 @@
   background: var(--bg);
 }
 
+/* A closing tile that takes a whole row of the grid: a band, only as tall as its words. */
+.tile-row {
+  grid-column: 1 / -1;
+}
+
+.tile-row > .tile {
+  gap: clamp(2rem, 6vw, 5rem);
+  aspect-ratio: auto;
+}
+
 /* The Lab's tile: a soft wash of the tools' colours, like the pages of the tools themselves. */
 .tile-lab,
 .tile-lab:hover {
