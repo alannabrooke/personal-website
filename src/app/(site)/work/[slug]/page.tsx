@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
-import { Cover } from "@/components/site/Cover";
+import { ViewTransition, type CSSProperties } from "react";
 import { Page } from "@/components/site/Page";
 import { breadcrumbs, JsonLd, pageMeta, person } from "@/components/site/seo";
+import { WorkImage } from "@/components/site/WorkImage";
 import { projects } from "@/data/content";
 import { getCaseStudies, getCaseStudy } from "@/lib/content";
 import { Markdown } from "@/lib/content/markdown";
@@ -34,8 +34,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   const studies = getCaseStudies();
   const index = studies.findIndex((study) => study.project.id === slug);
   if (index < 0) notFound();
-  const { project, title, summary, services, timeline, stats, body } = studies[index];
-  const next = studies[(index + 1) % studies.length].project;
+  const { project, title, summary, services, timeline, stats, cover, wide, body } = studies[index];
+  const { project: next, cover: nextCover } = studies[(index + 1) % studies.length];
   const path = `/work/${project.id}`;
   const facts: [term: string, detail: string][] = [
     ["Client", project.client ?? "Self-initiated"],
@@ -63,54 +63,61 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       <JsonLd data={breadcrumbs([["Work", "/work"], [project.name, path]])} />
 
       <article>
-        <header className="intro wrap">
-          <p className="label">
-            <Link className="wipe" href="/work">
-              Work
-            </Link>{" "}
-            / {String(index + 1).padStart(2, "0")}
-          </p>
-          <h1 className="display">{project.name}</h1>
-          {title !== project.name && <p className="case-headline">{title}</p>}
-        </header>
-
-        <div className="wrap">
+        <header className="case-hero">
+          <div className="case-hero-text">
+            <p className="label">
+              <Link className="wipe" href="/work">
+                Work
+              </Link>{" "}
+              / {String(index + 1).padStart(2, "0")}
+            </p>
+            <h1 className="display">{project.name}</h1>
+            {title !== project.name && <p className="case-headline">{title}</p>}
+          </div>
           <ViewTransition name={`cover-${project.id}`} share="cover" default="none">
-            <div className="case-cover">
-              <Cover seed={project.id} color={project.color} />
+            <div className="case-cover media">
+              <WorkImage id={project.id} kind="cover" alt={cover} color={project.color} sizes="(min-width: 64rem) 50vw, 100vw" eager />
             </div>
           </ViewTransition>
-        </div>
+        </header>
 
         <div className="case-summary wrap">
           <p className="lead">{summary}</p>
-          <dl className="facts">
-            {facts.map(([term, detail]) => detail && (
-              <div key={term}>
-                <dt className="label">{term}</dt>
-                <dd>{detail}</dd>
-              </div>
-            ))}
-          </dl>
-          {project.href && (
-            <p className="case-visit">
-              <a className="arrow-link arrow-out" href={project.href} target="_blank" rel="noopener noreferrer">
-                Visit {project.name}
-                <span className="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            </p>
-          )}
+          <div className="case-facts">
+            <dl className="facts">
+              {facts.map(([term, detail]) => detail && (
+                <div key={term}>
+                  <dt className="label">{term}</dt>
+                  <dd>{detail}</dd>
+                </div>
+              ))}
+            </dl>
+            {project.href && (
+              <p className="case-visit">
+                <a className="arrow-link arrow-out" href={project.href} target="_blank" rel="noopener noreferrer">
+                  Visit {project.name}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </p>
+            )}
+          </div>
         </div>
 
         {stats.length > 0 && (
-          <dl className="stats wrap">
-            {stats.map((stat) => (
-              <div key={stat.label} className="reveal">
+          <dl className="stats">
+            {stats.map((stat, at) => (
+              <div key={stat.label} className="reveal" style={{ "--i": at } as CSSProperties}>
                 <dt>{stat.label}</dt>
                 <dd>{stat.value}</dd>
               </div>
             ))}
           </dl>
+        )}
+
+        {wide && (
+          <figure className="case-wide media reveal">
+            <WorkImage id={project.id} kind="wide" alt={wide} color={project.color} sizes="100vw" />
+          </figure>
         )}
 
         {body && (
@@ -123,15 +130,15 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       </article>
 
       {next.id !== project.id && (
-        <nav className="next wrap" aria-label="Next project">
-          <Link className="next-link" href={`/work/${next.id}`} prefetch>
+        <nav className="next" aria-label="Next project">
+          <Link className="next-link" href={`/work/${next.id}`} prefetch data-cursor="Next project" data-cursor-note={next.name}>
             <span className="next-text">
               <span className="label">Next project</span>
               <span className="next-name">{next.name}</span>
             </span>
             <ViewTransition name={`cover-${next.id}`} share="cover" default="none">
-              <span className="next-cover">
-                <Cover seed={next.id} color={next.color} />
+              <span className="next-cover media">
+                <WorkImage id={next.id} kind="cover" alt={nextCover === undefined ? undefined : ""} color={next.color} sizes="(min-width: 64rem) 25vw, 50vw" />
               </span>
             </ViewTransition>
           </Link>

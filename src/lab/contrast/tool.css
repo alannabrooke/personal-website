@@ -21,9 +21,9 @@
   text-transform: uppercase;
   letter-spacing: .095em;
 }
-.ct-stage > .ct-eyebrow > :first-child, .ct-guide .ct-eyebrow > :first-child { color: var(--lab-accent); }
+.ct-stage > .ct-eyebrow > :first-child, .ct-guide .ct-eyebrow > :first-child { color: var(--lab-accent-ink); }
 .ct-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ct-metric, .ct-guide { min-width: 0; border: 1px solid var(--lab-line); border-radius: 10px; background: var(--lab-panel); padding: clamp(8px, 1.6cqi, 13px); }
+.ct-metric, .ct-guide { min-width: 0; border-radius: 14px; background: var(--lab-bg); padding: clamp(8px, 1.6cqi, 13px); }
 .ct-metric .ct-score {
   margin: 4px 0 7px;
   color: var(--lab-text);
@@ -42,15 +42,15 @@
 .ct-wcag :is(th, td), .ct-guide :is(th, td) { text-align: left; padding: 2px 3px 2px 0; }
 .ct-stage th { color: var(--lab-dim); font-weight: 500; }
 .ct-wcag tbody tr, .ct-guide tbody tr { border-top: 1px solid var(--lab-line); }
-.ct-mark { white-space: nowrap; color: #ffb794; }
-.ct-mark[data-pass="true"] { color: #a4e1bd; }
+.ct-mark { white-space: nowrap; color: #b23a12; }
+.ct-mark[data-pass="true"] { color: #17713f; }
 .ct-specimen {
   display: flex;
   flex-direction: column;
   justify-content: center;
   flex: 1 0 auto;
   min-height: 180px;
-  border-radius: 10px;
+  border-radius: 14px;
   padding: clamp(15px, 3.1cqi, 44px);
 }
 .ct-specimen-top, .ct-specimen-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -69,13 +69,13 @@
 .ct-colour .lab-color { grid-template-columns: 26px 1fr; }
 .ct-colour .lab-color code { display: none; }
 .ct-colour .lab-color label { font-size: 12px; }
-.ct-colour .ct-error { grid-column: 1 / -1; color: #ffb794; }
+.ct-colour .ct-error { grid-column: 1 / -1; color: #b23a12; }
 .ct-copy { display: flex; grid-column: 1 / -1; gap: 5px; }
 .ct-copy .lab-button { min-height: 27px; padding: 3px 5px; font-size: 11px; }
 .ct-controls .lab-segmented > button { padding-inline: 3px; font-size: 11px; }
 .ct-suggestion { display: grid; gap: 5px; }
 .ct-suggestion .lab-button { display: flex; align-items: center; justify-content: center; gap: 7px; }
-.ct-swatch { width: 17px; height: 17px; border-radius: 4px; border: 1px solid #0d0e10; background: var(--ct-swatch); }
+.ct-swatch { width: 17px; height: 17px; border-radius: 4px; border: 1px solid rgb(255 255 255 / 60%); background: var(--ct-swatch); }
 .ct-sources { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10px; }
 .ct-sources a { color: var(--lab-dim); text-decoration: underline; text-underline-offset: 2px; }
 .ct-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

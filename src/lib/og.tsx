@@ -5,17 +5,17 @@ import { profile } from "@/data/content";
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
 
-// The palette of the plain pages (see site.css): paper, ink and one lipstick red.
-const PAPER = "#f3f1ec";
-const INK = "#0e0f10";
-const RED = "#c8443c";
+// The palette of the plain pages (see site.css): white paper, near-black ink and one blue.
+const PAPER = "#ffffff";
+const INK = "#0a0a0b";
+const BLUE = "#2b59ff";
 
 type Card = {
   /** Small line at the top, for example "Work · 2025". */
   label: string;
   /** The headline. Its size steps down as it gets longer. */
   title: string;
-  /** Colour of the disc in the corner: a project or tool colour. Red when left out. */
+  /** Colour of the disc in the corner: a project or tool colour. Blue when left out. */
   accent?: string;
 };
 
@@ -25,7 +25,7 @@ const headlineSize = (length: number) => (length > 64 ? 62 : length > 34 ? 84 : 
  * The link preview card shared by every page. It is drawn with the typeface bundled in next/og,
  * so nothing is fetched while building. Satori only knows flexbox, hence the explicit display values.
  */
-export function ogImage({ label, title, accent = RED }: Card) {
+export function ogImage({ label, title, accent = BLUE }: Card) {
   return new ImageResponse(
     (
       <div
@@ -42,7 +42,7 @@ export function ogImage({ label, title, accent = RED }: Card) {
       >
         <div style={{ position: "absolute", top: -170, right: -130, width: 430, height: 430, borderRadius: 215, background: accent }} />
         <div style={{ display: "flex", alignItems: "center", fontSize: 26, letterSpacing: "0.14em", textTransform: "uppercase" }}>
-          <div style={{ width: 14, height: 14, marginRight: 18, borderRadius: 7, background: RED }} />
+          <div style={{ width: 14, height: 14, marginRight: 18, borderRadius: 7, background: BLUE }} />
           {label}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

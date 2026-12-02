@@ -6,7 +6,7 @@
   overflow: hidden;
   background:
     radial-gradient(90% 70% at 50% 42%, color-mix(in oklab, var(--lab-accent), transparent 91%), transparent 70%),
-    var(--lab-ink);
+    var(--lab-night);
   cursor: crosshair;
   /* On its own page a vertical swipe still scrolls; inside a desktop window the stage takes every touch. */
   touch-action: pan-y;
@@ -36,7 +36,7 @@
   place-content: center;
   margin: 0;
   padding: 24px;
-  color: var(--lab-text);
+  color: var(--lab-on-night);
   text-align: center;
 }
 
@@ -65,7 +65,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: rgb(13 14 16 / 82%);
-  color: var(--lab-text);
+  color: var(--lab-on-night);
   font: 10.5px/1.6 var(--font-mono, ui-monospace, monospace);
   letter-spacing: 0.04em;
   pointer-events: none;
@@ -101,7 +101,7 @@
   border: 1.5px dashed var(--lab-accent);
   border-radius: 12px;
   background: rgb(13 14 16 / 72%);
-  color: var(--lab-text);
+  color: var(--lab-on-night);
   font-size: 15px;
   font-weight: 500;
   pointer-events: none;

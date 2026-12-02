@@ -4,6 +4,8 @@ summary: This website is a small operating system. I built it to show how I work
 services: [Concept, Interaction design, Development]
 timeline: Ongoing, 2026
 stats: ["30 | small apps", "7 | Lab tools", "4 | runtime dependencies", "2 | operating systems"]
+cover: A stack of frosted glass panes with rounded corners, leaning like overlapping windows
+wide: A grid of blank frosted glass tiles, a few faintly tinted blue, rose and amber
 ---
 
 ## The brief

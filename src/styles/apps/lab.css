@@ -1,12 +1,14 @@
-/* A Lab tool inside a desktop window (components/apps/LabWindow.tsx). */
+/* A Lab tool inside a desktop window (components/apps/LabWindow.tsx). The tool is white and
+   carries its own name in its panel (see lab/kit.css), so the bar above it is only a quiet
+   strip to drag the window by, with the link to the tool's page. */
 
 .lab-window {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #0d0e10;
-  color: #ece9e2;
+  background: #fff;
+  color: #0b0b0c;
 }
 
 /* 52px tall, so the traffic lights sit on its centre line like every other toolbar. */
@@ -17,8 +19,8 @@
   gap: 9px;
   height: 52px;
   padding: 0 12px 0 84px;
-  border-bottom: 1px solid rgb(255 255 255 / 9%);
-  background: #15171a;
+  border-bottom: 1px solid rgb(10 10 11 / 10%);
+  background: #fff;
   font-size: 13px;
   white-space: nowrap;
 }
@@ -38,13 +40,14 @@
 
 .lab-window-bar h2 {
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .lab-window-bar p {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #a5a5a0;
+  color: #6b6d72;
   text-overflow: ellipsis;
 }
 
@@ -53,20 +56,20 @@
   flex: none;
   align-items: center;
   gap: 3px;
-  padding: 4px 9px;
-  border: 1px solid rgb(255 255 255 / 16%);
+  padding: 5px 11px;
   border-radius: 999px;
-  color: #ece9e2;
+  background: #f4f4f5;
+  color: #0b0b0c;
   font-size: 12px;
+  font-weight: 500;
 }
 
 .lab-window-bar a:hover {
-  border-color: var(--lab-accent);
-  color: var(--lab-accent);
+  background: #e6e6e9;
 }
 
 .lab-window-bar a:focus-visible {
-  outline: 2px solid var(--lab-accent);
+  outline: 2px solid #0b0b0c;
   outline-offset: 2px;
 }
 
@@ -86,4 +89,9 @@
   .lab-window-bar {
     border-bottom: 1px solid CanvasText;
   }
+}
+
+/* The bar above already shows the tool's name, so its masthead inside the panel is left out here. */
+.lab-window .lab-head {
+  display: none;
 }

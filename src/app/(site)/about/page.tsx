@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Page, Section } from "@/components/site/Page";
+import type { CSSProperties } from "react";
+import { Page } from "@/components/site/Page";
 import { JsonLd, pageMeta, person } from "@/components/site/seo";
-import { profile, resume, socials } from "@/data/content";
-import { now, siteKeywords } from "@/lib/content";
+import { profile, projects, resume, socials } from "@/data/content";
+import { labTools } from "@/lab/registry";
+import { getPosts, now, siteKeywords } from "@/lib/content";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata = pageMeta({
@@ -13,10 +15,15 @@ export const metadata = pageMeta({
 });
 
 const PORTRAIT = "/portraits/calm";
-const sizes = "(min-width: 60rem) 34vw, 92vw";
+const sizes = "(min-width: 64rem) 25vw, 96vw";
 
 export default function AboutPage() {
   const [intro, ...bio] = profile.bio;
+  const counts: [count: number, label: string, href: string][] = [
+    [projects.length, "projects", "/work"],
+    [labTools.length, "Lab tools", "/lab"],
+    [getPosts().length, "essays", "/writing"],
+  ];
   return (
     <Page className="about">
       <JsonLd
@@ -34,7 +41,7 @@ export default function AboutPage() {
         }}
       />
 
-      <header className="about-hero wrap">
+      <header className="about-hero">
         <div className="about-hero-text">
           <p className="label">
             About <span aria-hidden="true">·</span> {profile.title} <span aria-hidden="true">·</span> {profile.location}
@@ -59,59 +66,88 @@ export default function AboutPage() {
         </figure>
       </header>
 
-      <Section title="Bio">
+      <section className="about-bio wrap" aria-label="Bio">
         <p className="lead">{intro}</p>
-        {bio.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-        <p>
-          <Link className="arrow-link" href="/work">
-            See the work
-          </Link>
-        </p>
-      </Section>
+        <div className="about-bio-more">
+          {bio.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <p>
+            <Link className="arrow-link" href="/work">
+              See the work
+            </Link>
+          </p>
+        </div>
+      </section>
 
-      {now.length > 0 && (
-        <Section title="Now">
-          <ul className="rows" role="list">
-            {now.map((line) => (
-              <li key={line}>{line}</li>
+      <div className="bento bleed">
+        {now.length > 0 && (
+          <section className="card card-now reveal" aria-labelledby="about-now">
+            <h2 id="about-now" className="label">
+              Now
+            </h2>
+            <ul className="rows" role="list">
+              {now.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="card card-count reveal" aria-labelledby="about-count" style={{ "--i": 1 } as CSSProperties}>
+          <h2 id="about-count" className="label">
+            On this site
+          </h2>
+          <ul role="list">
+            {counts.map(([count, label, href]) => (
+              <li key={href}>
+                <Link href={href}>
+                  <span className="card-number">{count}</span>
+                  <span>{label}</span>
+                </Link>
+              </li>
             ))}
           </ul>
-        </Section>
-      )}
+        </section>
 
-      <Section title="Skills">
-        <ul className="tags" role="list">
-          {resume.skills.map((skill) => (
-            <li key={skill}>{skill}</li>
-          ))}
-        </ul>
-        <p>
-          <Link className="arrow-link" href="/resume">
-            Read the full résumé
-          </Link>
-        </p>
-      </Section>
+        <section className="card card-skills reveal" aria-labelledby="about-skills">
+          <h2 id="about-skills" className="label">
+            Skills
+          </h2>
+          <ul className="tags" role="list">
+            {resume.skills.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
+          <p>
+            <Link className="arrow-link" href="/resume">
+              Read the full résumé
+            </Link>
+          </p>
+        </section>
 
-      <Section title="Contact">
-        <p className="lead">{profile.availability}.</p>
-        <ul className="rows" role="list">
-          <li>
-            <a className="wipe" href={`mailto:${profile.email}`}>
-              {profile.email}
-            </a>
-          </li>
-          {socials.map((social) => (
-            <li key={social.id}>
-              <a className="wipe" href={social.href} target="_blank" rel="noopener noreferrer me">
-                {social.label}
-                <span className="visually-hidden"> (opens in a new tab)</span>
+        <section className="card card-contact reveal" aria-labelledby="about-contact" style={{ "--i": 1 } as CSSProperties}>
+          <h2 id="about-contact" className="label">
+            Contact
+          </h2>
+          <p className="lead">{profile.availability}.</p>
+          <ul className="card-links" role="list">
+            <li>
+              <a className="arrow-link arrow-out" href={`mailto:${profile.email}`}>
+                {profile.email}
               </a>
             </li>
-          ))}
-        </ul>
-      </Section>
+            {socials.map((social) => (
+              <li key={social.id}>
+                <a className="arrow-link arrow-out" href={social.href} target="_blank" rel="noopener noreferrer me">
+                  {social.label}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </Page>
   );
 }

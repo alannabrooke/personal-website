@@ -6,16 +6,22 @@
  * ref and only advances while playing, so a paused picture is exactly what gets exported.
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Button, ColorField, CopyButton, Group, Segmented, Slider, ToolFrame, download } from "../kit";
-import { labTool } from "../registry";
+import { Button, Chips, ColorField, CopyButton, Group, Segmented, Slider, ToolFrame, download } from "../kit";
 import { useLabPaused, type LabToolProps } from "../views";
 import { createRenderer, cssParts, renderStill, shufflePalette, toCss, type Renderer } from "./engine";
 import "./tool.css";
 
-const ACCENT = labTool("gradient")?.accent ?? "#b18cff";
 /** A moment where the five points sit well apart: the opening frame and the reduced-motion still. */
 const START = 78.5;
 const PALETTE = ["#2b1a6e", "#b18cff", "#ffc38a", "#ff7eb6", "#58c8e8"];
+/** Five colours each, darkest first. The first one is the palette the tool opens with. */
+const PRESETS = [
+  { value: "dusk", label: "Dusk", colors: PALETTE },
+  { value: "lagoon", label: "Lagoon", colors: ["#06283d", "#1f8a9e", "#b6f0d8", "#3fd0c9", "#f7f3c8"] },
+  { value: "citrus", label: "Citrus", colors: ["#7a1f00", "#ff7a1a", "#ffe066", "#ff3d6e", "#fff1d6"] },
+  { value: "orchid", label: "Orchid", colors: ["#2a0a3d", "#c44dff", "#ffb3e6", "#6a5cff", "#ffe9f6"] },
+  { value: "moss", label: "Moss", colors: ["#10240f", "#4f9d4a", "#d9e8a0", "#1f6b5a", "#f3f0d2"] },
+] as const;
 const SIZES = [
   { value: "qhd", label: "QHD", width: 2560, height: 1440 },
   { value: "4k", label: "4K", width: 3840, height: 2160 },
@@ -33,7 +39,7 @@ const watchMotion = (notify: () => void) => {
 const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
 
 export default function Tool({ embedded }: LabToolProps) {
-  const [colors, setColors] = useState(PALETTE);
+  const [colors, setColors] = useState<string[]>(PALETTE);
   const [scheme, setScheme] = useState("");
   const [speed, setSpeed] = useState(0.6);
   const [warp, setWarp] = useState(0.5);
@@ -142,7 +148,7 @@ export default function Tool({ embedded }: LabToolProps) {
 
   return (
     <ToolFrame
-      accent={ACCENT}
+      tool="gradient"
       stage={
         <>
           <canvas
@@ -161,6 +167,15 @@ export default function Tool({ embedded }: LabToolProps) {
       controls={
         <>
           <Group label="Colours">
+            <Chips
+              label="Palettes"
+              options={PRESETS}
+              value={PRESETS.find((preset) => preset.colors.every((color, index) => color === colors[index]))?.value}
+              onPick={(value) => {
+                setColors([...PRESETS.find((preset) => preset.value === value)!.colors]);
+                setScheme("");
+              }}
+            />
             {colors.map((color, index) => (
               <ColorField
                 key={index}

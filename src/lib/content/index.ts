@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { projects, type Project } from "@/data/content";
 import site from "../../../content/site.json";
@@ -18,6 +18,7 @@ export const siteKeywords = extras.keywords ?? [];
 
 const WORK_DIR = path.join(process.cwd(), "content", "work");
 const WRITING_DIR = path.join(process.cwd(), "content", "writing");
+const WORK_IMAGES = path.join(process.cwd(), "public", "work");
 
 const text = (value: FrontMatter[string] | undefined) => (typeof value === "string" ? value : "");
 const list = (value: FrontMatter[string] | undefined) =>
@@ -31,6 +32,10 @@ function read(dir: string, slug: string) {
   }
 }
 
+/** True when public/work has the sized files for this picture (made by scripts/work-images.mjs). */
+export const hasWorkPicture = (id: string, kind: "cover" | "wide" = "cover") =>
+  existsSync(path.join(WORK_IMAGES, `${id}-${kind}-${kind === "cover" ? 560 : 960}.webp`));
+
 export type Stat = { value: string; label: string };
 
 export type CaseStudy = {
@@ -40,6 +45,13 @@ export type CaseStudy = {
   services: string[];
   timeline: string;
   stats: Stat[];
+  /**
+   * Alt text of the project's pictures in public/work (<id>-cover-*.webp, tall, and <id>-wide-*.webp).
+   * Undefined when the front matter has no "cover" or "wide" line or the files are missing:
+   * the pages then draw a generative cover, or leave the wide picture out.
+   */
+  cover?: string;
+  wide?: string;
   /** Markdown. Empty when the project has no file in content/work. */
   body: string;
 };
@@ -48,6 +60,7 @@ export type CaseStudy = {
 function caseStudy(project: Project): CaseStudy {
   const file = read(WORK_DIR, project.id);
   const data = file?.data ?? {};
+  const picture = (kind: "cover" | "wide") => (hasWorkPicture(project.id, kind) && text(data[kind])) || undefined;
   return {
     project,
     title: text(data.title) || project.name,
@@ -59,6 +72,8 @@ function caseStudy(project: Project): CaseStudy {
       const [value, ...label] = stat.split("|");
       return { value: value.trim(), label: label.join("|").trim() };
     }),
+    cover: picture("cover"),
+    wide: picture("wide"),
     body: file?.body.trim() ?? "",
   };
 }

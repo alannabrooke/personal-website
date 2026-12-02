@@ -4,6 +4,8 @@ summary: Marimbondo Type is a two-person foundry that draws loud display typefac
 services: [Web design, E-commerce, Development]
 timeline: 8 weeks, 2024
 stats: ["9 | typefaces in the catalogue", "2.4x | longer type tester sessions", "28 kB | JavaScript on a specimen page", "0 | cookie banners"]
+cover: A white sculpted letter a with a small black wasp on top and a mustard ball beside it
+wide: Rows of blank type blocks in pale wood and steel, three painted mustard yellow
 ---
 
 ## The brief

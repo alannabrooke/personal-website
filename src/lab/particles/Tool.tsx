@@ -147,5 +147,5 @@ export default function Tool({ embedded }: LabToolProps) {
     </>
   );
 
-  return <ToolFrame accent={accent} stage={stage} controls={controls} footer={footer} />;
+  return <ToolFrame tool="particles" stage={stage} controls={controls} footer={footer} />;
 }

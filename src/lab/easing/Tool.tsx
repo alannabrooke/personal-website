@@ -2,8 +2,7 @@
 
 // SVG easing editor, CSS exporter and Web Animations preview.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { Button, CopyButton, Group, Segmented, Slider, ToolFrame } from "../kit";
-import { labTool } from "../registry";
+import { Button, Chips, CopyButton, Group, Segmented, Slider, ToolFrame } from "../kit";
 import type { LabToolProps } from "../views";
 import { bezierY, clamp, round, sampleSpring, type Curve, type Point, type Spring } from "./engine";
 import "./tool.css";
@@ -32,7 +31,6 @@ const frames: Record<Motion, Keyframe[]> = {
 };
 const handles = [0, 2] as const;
 const ticks = [0, 250, 500, 750, 1000];
-const accent = labTool("easing")!.accent;
 
 function Plot({ curve, setCurve, stops, duration }: {
   curve: Curve | null;
@@ -161,7 +159,7 @@ export default function EasingTool({ embedded }: LabToolProps) {
     };
   }, [replay]);
 
-  return <ToolFrame accent={accent} stage={
+  return <ToolFrame tool="easing" stage={
     <div className="easing-stage" data-embedded={embedded || undefined}>
       <header className="easing-header"><span>Curve response</span>
         <span>{isBezier ? "Output / Time" : sampled.regime}</span></header>
@@ -179,10 +177,9 @@ export default function EasingTool({ embedded }: LabToolProps) {
   } controls={<>
     <Segmented label="Easing model" value={mode} options={["Bezier", "Spring"]} onChange={setMode} />
     {isBezier ? <Group label="Curve presets">
-      <div className="easing-presets">{presets.map(({ name, curve: preset }) =>
-        <span key={name} data-selected={curve.every((n, i) => n === preset[i]) || undefined}>
-          <Button onClick={() => setCurve(preset)}>{name}</Button>
-        </span>)}</div>
+      <Chips label="Curve presets" options={presets.map(({ name }) => ({ value: name, label: name }))}
+        value={presets.find(({ curve: preset }) => curve.every((n, i) => n === preset[i]))?.name}
+        onPick={(name) => setCurve(presets.find((preset) => preset.name === name)!.curve)} />
       <p className="easing-hint">Drag a handle or use the arrow keys. Hold Shift for larger steps.</p>
       <Slider label="Duration" min={100} max={2000} step={10} unit=" ms" value={bezierMs} onChange={setBezierMs} />
     </Group> : <Group label="Spring parameters">

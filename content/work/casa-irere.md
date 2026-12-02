@@ -4,6 +4,8 @@ summary: Casa Irerê is a fourteen-room guesthouse on the coast south of São Pa
 services: [Art direction, Web design, Development, Booking flow]
 timeline: 10 weeks, 2025
 stats: ["41% | more direct bookings", "3 | taps from room to request", "1.1 s | largest paint on 4G", "3 | languages"]
+cover: A white plaster model of a wall with a terracotta arch and two steps, under the shadow of a palm leaf
+wide: A white plaster model of a guesthouse room seen from above, with a small terracotta rug
 ---
 
 ## The brief

@@ -3,12 +3,10 @@
 /** Pairs a live editorial specimen with contrast readouts and colour controls. */
 import { useId, useMemo, useState, type CSSProperties } from "react";
 import { Button, ColorField, CopyButton, Group, Segmented, Slider, ToolFrame } from "../kit";
-import { labTool } from "../registry";
 import type { LabToolProps } from "../views";
 import { contrast, fontSizes, nearest, readHex, toCss, toHex, toLch, type LCH, type Target } from "./colour";
 import "./tool.css";
 
-const accent = labTool("contrast")!.accent;
 const start = "#a45d80";
 const targets = {
   aa: { metric: "wcag", value: 4.5 }, aaa: { metric: "wcag", value: 7 },
@@ -90,7 +88,7 @@ export default function Tool({ embedded = false }: LabToolProps) {
   };
   const targetValue = targets[target].metric === "wcag" ? `${targets[target].value}:1` : `|Lc| ${targets[target].value}`;
 
-  return <ToolFrame accent={accent} stage={
+  return <ToolFrame tool="contrast" stage={
     <div className="ct-stage" data-embedded={embedded || undefined} tabIndex={0} role="region" aria-label="Contrast preview and results">
       <div className="ct-eyebrow"><span>Pair analysis</span><span>sRGB / 8 bit</span></div>
       <div className="ct-metrics">
