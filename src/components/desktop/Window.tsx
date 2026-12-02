@@ -33,6 +33,17 @@ function resolveRect(app: AppDef, st: WinState, vw: number, vh: number, inset: {
 
 const INTERACTIVE = "button, a, input, textarea, select, [data-no-drag]";
 
+/**
+ * Where a minimized window shrinks to: its own dock icon or taskbar button, the Apps icon
+ * when it has neither, and failing that the bottom of the screen.
+ */
+function restingPlace(id: AppId, vw: number, vh: number): Rect {
+  const target = document.querySelector(`[data-dock-key="${id}"], [data-task="${id}"]`) ?? document.querySelector('[data-dock-key="launchpad"]');
+  if (!target) return { x: vw / 2 - 24, y: vh - 24, w: 48, h: 48 };
+  const { left, top, width, height } = target.getBoundingClientRect();
+  return { x: left, y: top, w: width, h: height };
+}
+
 /** How long a window takes to grow or shrink when it is zoomed. */
 const ZOOM_MS = 260;
 
@@ -54,7 +65,7 @@ const AppBody = memo(function AppBody({ id, name, View, payload }: { id: AppId; 
 
 /** One app window. Memoised on its own slice of the state, so other windows' changes pass it by. */
 export const Window = memo(function Window({ id, st, active }: { id: AppId; st: WinState; active: boolean }) {
-  const { dispatch, isMobile } = useDesktopActions();
+  const { dispatch, closeApp, isMobile } = useDesktopActions();
   const { w: vw, h: vh } = useViewport();
   const app = APPS[id];
   const frameRef = useRef<HTMLDivElement>(null);
@@ -168,16 +179,19 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
   }
 
   const hiddenOnPhone = isMobile && (!active || st.minimized);
-  // Minimizing shrinks the desktop window down towards the dock.
-  const cx0 = rect.x + rect.w / 2;
-  const cy0 = rect.y + rect.h / 2;
-  const minimizedStyle: React.CSSProperties = st.minimized && !isMobile
-    ? {
-        transform: `translate(${vw / 2 - cx0}px, ${vh - cy0}px) scale(0.06)`,
-        opacity: 0,
-        pointerEvents: "none",
-      }
-    : {};
+  // Minimizing squeezes the desktop window into its dock icon, and restoring grows it back out.
+  let minimizedStyle: React.CSSProperties = {};
+  if (st.minimized && !isMobile) {
+    const shown = st.maximized ? { x: 0, y: MENU_BAR_H, w: vw, h: vh - MENU_BAR_H - DOCK_SPACE } : rect;
+    const to = restingPlace(id, vw, vh);
+    const dx = to.x + to.w / 2 - (shown.x + shown.w / 2);
+    const dy = to.y + to.h / 2 - (shown.y + shown.h / 2);
+    minimizedStyle = {
+      transform: `translate(${dx}px, ${dy}px) scale(${to.w / shown.w}, ${to.h / shown.h})`,
+      opacity: 0,
+      pointerEvents: "none",
+    };
+  }
 
   // The window is named by its visible title where it shows one, so what is read out matches what is seen.
   const titleId = useId();
@@ -209,8 +223,10 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
         ...minimizedStyle,
         zIndex: st.z,
         transition: [
-          "transform 380ms cubic-bezier(.4,0,.2,1)",
-          "opacity 320ms ease",
+          // On the way down the window stays visible until it is nearly in the dock. On the way back it shows at once.
+          ...(st.minimized
+            ? ["transform 420ms cubic-bezier(.5,0,.2,1)", "opacity 160ms ease 260ms"]
+            : ["transform 340ms cubic-bezier(.2,.8,.2,1)", "opacity 120ms ease"]),
           ...(zooming ? ["left", "top", "width", "height"].map((prop) => `${prop} ${ZOOM_MS}ms cubic-bezier(.3,.7,.2,1)`) : []),
         ].join(", "),
       }}
@@ -238,7 +254,7 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
                 <button type="button" aria-label={st.maximized ? "Restore" : "Maximize"} title={st.maximized ? "Restore" : "Maximize"} onClick={() => dispatch({ type: "toggleMax", id })} />
               </>
             )}
-            <button type="button" aria-label="Close" title="Close" onClick={() => dispatch({ type: "close", id })} />
+            <button type="button" aria-label="Close" title="Close" onClick={() => closeApp(id)} />
           </div>
         </div>
       ) : win98 ? null : isMobile ? (
@@ -248,7 +264,7 @@ export const Window = memo(function Window({ id, st, active }: { id: AppId; st: 
         </div>
       ) : <TrafficLights
         active={active}
-        onClose={() => dispatch({ type: "close", id })}
+        onClose={() => closeApp(id)}
         onMinimize={app.resizable === false ? undefined : () => dispatch({ type: "minimize", id })}
         onZoom={app.resizable === false || isMobile ? undefined : () => dispatch({ type: "toggleMax", id })}
         className={cx("absolute z-20 left-4", app.chrome === "title" ? "top-2" : "top-5")}

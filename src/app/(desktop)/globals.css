@@ -468,6 +468,21 @@ html[data-dragging] [data-window] {
   transition: none !important;
 }
 
+/* A window that is fading out (closeApp in Desktop.tsx) no longer takes clicks. */
+[data-window][data-closing] {
+  pointer-events: none;
+}
+
+/* Dock icons dip when pressed. `scale` is its own property, so the launch bounce (a transform) still plays. */
+.dock-glass [data-dock-key] > :is(button, a) > div {
+  transition: scale 120ms ease, filter 120ms ease;
+}
+
+.dock-glass [data-dock-key] > :is(button, a):active > div {
+  scale: 0.92;
+  filter: brightness(0.76);
+}
+
 /* A window takes keyboard focus as a whole when it opens (Window.tsx). The ring shows for keyboard users only. */
 [data-window] {
   outline: none;

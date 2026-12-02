@@ -15,6 +15,8 @@ import { LibraryIcon } from "./libraryIcons";
 import type { AppId } from "./types";
 
 const DOCK_APPS: AppId[] = ["finder", "launchpad", "notes", "mail", "preview", "photos", "terminal"];
+/** Apps with a place of their own in the dock. Any other app gets an icon while it is open, as on a Mac. */
+const PINNED = new Set<AppId>([...DOCK_APPS, "linkedin", "trash"]);
 
 /** Fire this on `window` to open the Lab stack from anywhere (the Go menu, the desktop's own menu). */
 export const SHOW_LAB = "desktop:show-lab";
@@ -57,8 +59,12 @@ export function Dock() {
   };
 
   const appItem = (id: AppId, label?: string) => (
-    <AppDockItem key={id} id={id} label={label} base={base} open={state.wins[id].open} launch={state.wins[id].launch} />
+    <AppDockItem key={id} id={id} label={label} base={base} open={state.wins[id].open} minimized={state.wins[id].minimized} launch={state.wins[id].launch} />
   );
+  // In the order they were opened, so an icon never jumps when another app opens.
+  const guests = (Object.keys(state.wins) as AppId[])
+    .filter((id) => state.wins[id].open && !PINNED.has(id))
+    .sort((a, b) => state.wins[a].launch - state.wins[b].launch);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-2.5 z-[9000] flex justify-center">
@@ -72,6 +78,8 @@ export function Dock() {
       >
         {DOCK_APPS.map((id) => appItem(id))}
         <LabStack base={base} />
+        {guests.length > 0 && <Divider />}
+        {guests.map((id) => appItem(id, APPS[id].title || APPS[id].name))}
         {!isMobile && (
           <>
             <Divider />
@@ -87,7 +95,7 @@ export function Dock() {
 }
 
 /** An app's dock icon. Memoised on the two facts it shows, so other windows' changes pass it by. */
-const AppDockItem = memo(function AppDockItem({ id, label, base, open, launch }: { id: AppId; label?: string; base: number; open: boolean; launch: number }) {
+const AppDockItem = memo(function AppDockItem({ id, label, base, open, minimized, launch }: { id: AppId; label?: string; base: number; open: boolean; minimized: boolean; launch: number }) {
   const { openApp, closeApp } = useDesktopActions();
   const app = APPS[id];
   return (
@@ -97,6 +105,7 @@ const AppDockItem = memo(function AppDockItem({ id, label, base, open, launch }:
       Icon={app.Icon}
       base={base}
       running={open}
+      minimized={open && minimized}
       expanded={id === "launchpad" ? open : undefined}
       bounceKey={launch}
       // The Apps icon toggles Launchpad, like F4 on a Mac.
@@ -205,6 +214,8 @@ type ItemProps = {
   /** The resting size. The dock writes larger sizes to the element while the pointer is near. */
   base: number;
   running?: boolean;
+  /** The app's window is tucked away in this icon: the dot under it turns hollow. */
+  minimized?: boolean;
   /** For a button that shows and hides something (the Apps grid), whether it is showing. */
   expanded?: boolean;
   bounceKey?: number;
@@ -217,7 +228,7 @@ type ItemProps = {
   children?: ReactNode;
 };
 
-const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, expanded, bounceKey, onClick, onWarm, href, popup, children }: ItemProps) {
+const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, minimized, expanded, bounceKey, onClick, onWarm, href, popup, children }: ItemProps) {
   const content = (
     <>
       <span className="dock-tooltip pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-[3px] text-[13px] font-medium group-hover:block group-focus-visible:block">
@@ -226,13 +237,13 @@ const DockItem = memo(function DockItem({ dockKey, label, Icon, base, running, e
       <div key={bounceKey} className={cx("size-full", bounceKey ? "animate-dock-bounce" : "")}>
         <Icon />
       </div>
-      {running && <span className="dock-running absolute -bottom-[6px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-white/90" />}
+      {running && <span className={cx("dock-running absolute -bottom-[6px] left-1/2 -translate-x-1/2 rounded-full", minimized ? "size-[5px] border border-white/90" : "size-1 bg-white/90")} />}
     </>
   );
 
   const common = {
     // The dot under a running app is only visual, so the name says it too.
-    "aria-label": running && expanded === undefined ? `${label}, open` : label,
+    "aria-label": running && expanded === undefined ? `${label}, ${minimized ? "minimized" : "open"}` : label,
     className: "group relative block size-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
   };
 

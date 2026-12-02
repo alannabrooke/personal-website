@@ -142,6 +142,8 @@ export function Taskbar() {
             key={id}
             type="button"
             className="w98-task"
+            // Where the window shrinks to when it is minimized (Window.tsx).
+            data-task={id}
             aria-pressed={active}
             onClick={() => dispatch(active ? { type: "minimize", id } : { type: "focus", id })}
           >

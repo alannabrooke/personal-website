@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { useDesktopPreferences } from "@/components/apps/library/storage";
-import { announce, Announcer, focusIsLost, focusOrigin, toast, Toaster, usingKeyboard, windowFrame, windowName } from "./a11y";
+import { announce, Announcer, focusIsLost, focusOrigin, prefersReducedMotion, toast, Toaster, usingKeyboard, windowFrame, windowName } from "./a11y";
 import { QuietBoundary } from "./Boundary";
 import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
 import { DesktopIcons } from "./DesktopIcons";
@@ -25,6 +25,9 @@ import { Window } from "./Window";
 
 // Only phones show this, so only phones download it.
 const MobileHome = lazyView(() => import("./MobileHome").then((module) => module.MobileHome));
+
+/** How long a closing window takes to fade out. */
+const CLOSE_MS = 140;
 
 /** Fetched while the browser is idle, because they are the likeliest first clicks. */
 const WARM_APPS: AppId[] = ["notes", "finder", "launchpad"];
@@ -187,7 +190,18 @@ export function Desktop() {
     if (from && !windowFrame(id)?.contains(from)) openers.current.set(id, from);
     dispatch({ type: "open", id, payload });
   }, []);
-  const closeApp = useCallback((id: AppId) => dispatch({ type: "close", id }), []);
+  const closeApp = useCallback((id: AppId) => {
+    const close = () => dispatch({ type: "close", id });
+    const frame = id === "launchpad" ? null : windowFrame(id);
+    // A Mac window fades and shrinks a little before it goes. Phones, Windows 98, minimized
+    // windows and visitors who ask for less motion close at once.
+    if (!frame || frame.inert || isMobile || win98 || prefersReducedMotion() || typeof frame.animate !== "function") return close();
+    if (frame.dataset.closing !== undefined) return;
+    frame.dataset.closing = "";
+    const fade = frame.animate({ opacity: [1, 0], transform: ["scale(1)", "scale(0.96)"] }, { duration: CLOSE_MS, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+    // The timer is for a tab in the background, where animations stand still.
+    void Promise.race([fade.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, CLOSE_MS + 120))]).then(close);
+  }, [isMobile, win98]);
   const unlockDesktop = useCallback(() => dispatch({ type: "setLocked", locked: false }), []);
   const closeMenu = useCallback((refocus: boolean) => {
     setMenu(null);
