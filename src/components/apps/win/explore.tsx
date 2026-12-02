@@ -19,6 +19,7 @@ import {
   type FrameState, type Page, type Place, type PlaceSearch, type Quote, type StockRange, type WikiState,
 } from "../library/explore-data";
 import { useLibraryStorage } from "../library/storage";
+import { embedSandbox } from "../library/shared";
 import {
   WIN_SEP, WinApp, WinButton, WinCheck, WinDetails, WinDialog, WinGlyph, WinGroup, WinMenuBar, WinStatus, WinStatusField, WinTabs, WinTool,
   WinToolSep, WinToolbar, useExitItem, useHelpMenu, type WinMenu,
@@ -680,7 +681,7 @@ export function Atlas({ payload }: { payload?: string }) {
           <span>{placeRegion(place)}</span>
         </div>
         <div className="win-sunken atlas-frame">
-          <iframe src={view.embed} title={`Map of ${place.name}`} referrerPolicy="no-referrer" />
+          <iframe src={view.embed} title={`Map of ${place.name}`} sandbox={embedSandbox} loading="lazy" referrerPolicy="no-referrer" />
         </div>
         <p className="atlas-credit">Map data <a className="win-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
       </div>

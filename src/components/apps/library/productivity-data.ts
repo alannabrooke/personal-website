@@ -360,6 +360,20 @@ const escapeHtml = (text: string) => text.replace(/[&<>]/g, (char) => ({ "&": "&
 const textToHtml = (text: string) => text.split("\n").map((line) => `<div>${escapeHtml(line) || "<br>"}</div>`).join("");
 const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "DIV", "EM", "FONT", "H1", "H2", "H3", "I", "LI", "OL", "P", "S", "SPAN", "STRIKE", "STRONG", "SUB", "SUP", "U", "UL"]);
 const allowedAttributes = new Set(["align", "color", "face", "size", "style"]);
+// Text formatting only. Nothing here can position an element or load a file.
+const allowedStyle = /^(?:color|background-color|font-[a-z-]+|line-height|text-(?:align|indent|decoration(?:-[a-z]+)?)|vertical-align|white-space|list-style-type|(?:margin|padding)-(?:top|right|bottom|left))$/;
+// No backslash escapes, and no functions other than plain colours: that rules out url(), image-set() and the like.
+const safeStyleValue = /^(?:[^()\\]|(?:rgba?|hsla?)\([^()\\]*\))*$/i;
+
+/** Rewrites a style attribute from the properties above, as the browser parsed them, and drops the rest. */
+function cleanStyle(element: HTMLElement) {
+  const kept = Array.from(element.style)
+    .map((name) => [name, element.style.getPropertyValue(name)])
+    .filter(([name, value]) => allowedStyle.test(name) && safeStyleValue.test(value))
+    .map(([name, value]) => `${name}: ${value}`);
+  if (kept.length) element.setAttribute("style", kept.join("; "));
+  else element.removeAttribute("style");
+}
 
 /** Keeps only plain formatting tags, so a stored or opened document can never run code. */
 function cleanHtml(html: string) {
@@ -374,6 +388,7 @@ function cleanHtml(html: string) {
       for (const attribute of [...element.attributes]) {
         if (!allowedAttributes.has(attribute.name) || /url\(|expression/i.test(attribute.value)) element.removeAttribute(attribute.name);
       }
+      if (element instanceof HTMLElement && element.hasAttribute("style")) cleanStyle(element);
     }
   }
   return template.innerHTML;

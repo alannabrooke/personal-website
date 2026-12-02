@@ -1,7 +1,8 @@
-import type { AppId, DesktopAction, DesktopState, WinState } from "./types";
+import { CORE_APP_IDS, type AppId, type DesktopAction, type DesktopState, type WinState } from "./types";
 import { libraryAppIds } from "./appCatalog";
 
-const ALL: AppId[] = ["finder", "notes", "mail", "preview", "photos", "terminal", "linkedin", "trash", "about", "launchpad", ...libraryAppIds];
+// Built from the same lists as the AppId type, so an app cannot be registered without a window slot.
+const ALL: AppId[] = [...CORE_APP_IDS, ...libraryAppIds];
 
 const closed = (): WinState => ({
   open: false,

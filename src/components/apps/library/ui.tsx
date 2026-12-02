@@ -2,25 +2,6 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
 export const field = "app-ref-field w-full rounded-md px-2.5 py-1 placeholder:text-[#667487]";
-export const label = "grid gap-1.5 text-xs font-semibold";
-
-export function LibraryFrame({ title, controls, children, className }: { title?: string; controls?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <div className={cx("app-ref @container flex h-full min-h-0 flex-col", className)}>
-      {(title || controls) && (
-        <div data-drag-region className="app-ref-toolbar">
-          {title && <span className="app-ref-toolbar-title mr-2">{title}</span>}
-          {controls}
-        </div>
-      )}
-      {children}
-    </div>
-  );
-}
-
-export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("app-ref-panel rounded-lg p-4", className)}>{children}</div>;
-}
 
 export function SourceRail({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
@@ -43,19 +24,6 @@ export function SourceItem({ selected, icon, children, className, ...props }: Bu
     </button>
   );
 }
-
-export function Action({ primary = false, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }) {
-  return (
-    <button
-      type="button"
-      {...props}
-      data-primary={primary}
-      className={cx("app-ref-action", className)}
-    />
-  );
-}
-
-export const externalAction = "app-ref-action app-ref-external";
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="app-ref-empty px-5 py-4">{children}</p>;

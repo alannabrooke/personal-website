@@ -244,10 +244,6 @@
   min-height: 32px;
 }
 
-[data-mobile="true"] .w98-app .app-ref-action {
-  min-height: 32px;
-}
-
 [data-mobile="true"] .w98-app :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]), textarea, select) {
   min-height: 32px;
   font-size: 16px;

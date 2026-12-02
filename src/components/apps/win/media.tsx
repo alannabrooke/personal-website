@@ -22,6 +22,7 @@ import {
   type Book, type MusicPlayer, type Show, type SoundEffect, type StoreApp,
 } from "../library/media-data";
 import { useLibraryStorage } from "../library/storage";
+import { embedSandbox } from "../library/shared";
 import { downloadFile } from "../library/ui";
 import {
   WIN_SEP, WinApp, WinButton, WinCheck, WinDetails, WinDialog, WinGlyph, WinGroup, WinStatus, WinStatusField, WinTabs, WinTool,
@@ -752,7 +753,7 @@ export function Radio() {
       </div>
       {live && station.embed && (
         <div className="wm-radio-player win-sunken">
-          <iframe title={`${station.title} player`} src={`${station.embed}?dark=false`} />
+          <iframe title={`${station.title} player`} src={`${station.embed}?dark=false`} sandbox={embedSandbox} loading="lazy" />
         </div>
       )}
     </WinApp>

@@ -11,6 +11,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type Keyboar
 import { APPS } from "@/components/desktop/apps";
 import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { cx } from "@/lib/cx";
+import { embedSandbox } from "./shared";
 import {
   albumOf, albums, books, clock, elsewhere, memoDate, memoFileName, musicArtist, sampleClip, searchStore, showCategories, shows, stamp,
   storeApps, storeFeatured, storeGroups, trackLength, tracks, useBooks, useCamera, useCameraPrefs, useLevelHistory, useMemoPlayer,
@@ -378,7 +379,7 @@ export function Podcasts() {
             <span className="min-w-0 flex-1"><small>Featured Episode</small><b>{playing.title}</b></span>
             <button type="button" className="mx-icon-button" aria-label="Close player" onClick={() => setPlaying(null)}><X /></button>
           </header>
-          <iframe title={`${playing.title} player`} src={`${playing.embed}?dark=false`} />
+          <iframe title={`${playing.title} player`} src={`${playing.embed}?dark=false`} sandbox={embedSandbox} loading="lazy" />
         </section>
       )}
     >

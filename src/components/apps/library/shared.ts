@@ -8,6 +8,12 @@ export type Place = { id: number; name: string; admin1?: string; country?: strin
 // The city the Weather and Maps apps and the weather widget start on.
 export const homePlace: Place = { id: 3448439, name: "São Paulo", admin1: "São Paulo", country: "Brazil", latitude: -23.5475, longitude: -46.63611 };
 
+/**
+ * For the map and podcast players, which come from one known site each: they may run
+ * their scripts and open their own links in a new tab, but cannot steer this page away.
+ */
+export const embedSandbox = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox";
+
 export function conditions(code: number) {
   if (code === 0) return "Clear";
   if (code <= 3) return "Cloudy";

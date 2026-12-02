@@ -8,6 +8,7 @@ import {
 import { useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useDesktopActions } from "@/components/desktop/DesktopContext";
 import { cx } from "@/lib/cx";
+import { embedSandbox } from "./shared";
 import {
   addressPage, allSymbols, chartShape, clockText, comingDays, comingHours, compass, conditionText, externalHref, findProject, frameSandbox, homePage,
   homePlace, linkedPage, mapLayers, pageAddress, pageName, placeCoordinates, placePayload, placeRegion, price, projectPage, projectSite, projects, quoteOf, readingList,
@@ -438,7 +439,7 @@ export function Maps({ payload }: { payload?: string }) {
             </IconButton>
           </div>
           <div className="mp-map">
-            <iframe src={view.embed} title={`Map of ${place.name}`} referrerPolicy="no-referrer" />
+            <iframe src={view.embed} title={`Map of ${place.name}`} sandbox={embedSandbox} loading="lazy" referrerPolicy="no-referrer" />
             <section className="mp-card" aria-label="Place details">
               <h2>{place.name}</h2>
               <p>{placeRegion(place) || "Place"}</p>

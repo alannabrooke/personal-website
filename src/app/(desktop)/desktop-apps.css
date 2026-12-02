@@ -292,51 +292,9 @@
     outline-offset: 1px;
   }
 
-  .app-ref-panel {
-    background: var(--app-paper);
-    border: 1px solid var(--app-line);
-  }
-
-  .app-ref-action {
-    display: inline-flex;
-    min-height: 30px;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 4px 10px;
-    color: var(--app-accent);
-    background: color-mix(in srgb, var(--app-chrome) 42%, white);
-    border: 1px solid var(--app-line);
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 550;
-  }
-
-  .app-ref-action[data-primary="true"] {
-    color: white;
-    background: var(--app-accent);
-    border-color: transparent;
-  }
-
-  .app-ref-action.app-ref-external {
-    color: white;
-    background: var(--app-accent);
-    border-color: transparent;
-  }
-
-  .app-ref-action:enabled:hover {
-    filter: brightness(.96);
-  }
-
-  .app-ref-action:focus-visible,
   .app-ref-row:focus-visible {
     outline: 2px solid var(--app-accent);
     outline-offset: 1px;
-  }
-
-  .app-ref-action:disabled {
-    opacity: .45;
   }
 
   .app-ref-rail {
@@ -392,7 +350,6 @@
   }
 }
 
-.phone-window .app-ref-action,
 .phone-window .app-ref-field {
   min-height: 35px;
 }
