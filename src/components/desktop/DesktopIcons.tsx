@@ -17,7 +17,7 @@ const ENTRIES: Entry[] = [
   { key: "projects", label: "Projects", icon: <span className="block h-[56px] w-[60px]"><FolderIcon /></span>, app: "finder" },
   { key: "resume", label: "Résumé.pdf", icon: <DocumentIcon label="PDF" />, app: "preview" },
   { key: "about", label: "About Me.txt", icon: <DocumentIcon label="TXT" accent="#71717a" />, app: "notes", payload: "about" },
-  { key: "website", label: "Website", icon: <DocumentIcon label="URL" accent="#2f6ee6" />, href: "/about" },
+  { key: "website", label: "Website", icon: <DocumentIcon label="URL" accent="#2f6ee6" />, href: "/home" },
   ...desktopPhotos.map((photo): Entry => ({
     key: photo.id,
     label: photo.title,

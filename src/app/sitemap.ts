@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const page = (path: string, lastModified?: string) => ({ url: absoluteUrl(path), lastModified });
   return [
     page("/"),
+    page("/home"),
     page("/about"),
     page("/work"),
     ...projects.map((project) => page(`/work/${project.id}`)),

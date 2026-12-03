@@ -7,6 +7,7 @@ type Entry = { href: string; label: string; pages?: Entry[] };
 /** The plain pages, in the order of the site's own navigation. */
 function sections(): Entry[] {
   return [
+    { href: "/home", label: "Home" },
     { href: "/about", label: "About" },
     { href: "/work", label: "Work", pages: projects.map((project) => ({ href: `/work/${project.id}`, label: project.name })) },
     { href: "/writing", label: "Writing", pages: getPosts().map((post) => ({ href: `/writing/${post.slug}`, label: post.title })) },
@@ -26,7 +27,7 @@ export function SiteIndex() {
     <>
       {/* First in the tab order, off screen until it has focus. The lock screen sits at z-index 10000. */}
       <a
-        href="/about"
+        href="/home"
         className="fixed left-3 top-3 z-[10001] -translate-y-[200%] rounded-lg bg-[#f3f1ec] px-4 py-2.5 text-sm font-medium text-[#0e0f10] shadow-lg outline-2 outline-offset-2 outline-[#0e0f10] transition-transform focus:translate-y-0 motion-reduce:transition-none"
       >
         Skip to the plain site
