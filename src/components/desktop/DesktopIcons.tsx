@@ -10,12 +10,14 @@ import { DocumentIcon, FolderIcon } from "./icons";
 import { osInsets, useOs } from "./os";
 import type { AppId } from "./types";
 
-type Entry = { key: string; label: string; icon: ReactNode; app: AppId; payload?: string };
+/** An entry opens an app on the desktop, or with `href` it is a link to one of the plain pages. */
+type Entry = { key: string; label: string; icon: ReactNode; app?: AppId; payload?: string; href?: string };
 
 const ENTRIES: Entry[] = [
   { key: "projects", label: "Projects", icon: <span className="block h-[56px] w-[60px]"><FolderIcon /></span>, app: "finder" },
   { key: "resume", label: "Résumé.pdf", icon: <DocumentIcon label="PDF" />, app: "preview" },
   { key: "about", label: "About Me.txt", icon: <DocumentIcon label="TXT" accent="#71717a" />, app: "notes", payload: "about" },
+  { key: "website", label: "Website", icon: <DocumentIcon label="URL" accent="#2f6ee6" />, href: "/home" },
   ...desktopPhotos.map((photo): Entry => ({
     key: photo.id,
     label: photo.title,
@@ -55,15 +57,19 @@ export const DesktopIcons = memo(function DesktopIcons({
         const isSel = selected === e.key;
         const open = () => {
           onSelect(null);
-          openApp(e.app, e.payload);
+          if (e.href) window.open(e.href, "_blank", "noopener");
+          else if (e.app) openApp(e.app, e.payload);
+        };
+        const preload = () => {
+          if (e.app) preloadApp(e.app, win98);
         };
         return (
           <button
             key={e.key}
             type="button"
             style={{ animationDelay: `${100 + index * 46}ms` }}
-            onPointerEnter={() => preloadApp(e.app, win98)}
-            onFocus={() => preloadApp(e.app, win98)}
+            onPointerEnter={preload}
+            onFocus={preload}
             onPointerDown={(ev) => {
               ev.stopPropagation();
               press.current = { mouse: ev.pointerType === "mouse", selected: isSel };

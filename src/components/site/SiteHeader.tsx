@@ -7,7 +7,7 @@ export function SiteHeader() {
   return (
     <header className="masthead">
       <div className="bar bar-brand">
-        <Link className="wordmark" href="/about">
+        <Link className="wordmark" href="/home">
           {profile.name}
         </Link>
         <span className="bar-note">{profile.title}</span>

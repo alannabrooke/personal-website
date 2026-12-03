@@ -15,7 +15,11 @@ const known: Record<string, Set<string>> = {
 };
 
 export function proxy(request: NextRequest) {
-  const [, section, slug] = request.nextUrl.pathname.split("/");
+  const [, section, slug, ...rest] = request.nextUrl.pathname.split("/");
+  // A file straight inside the folder (public/work/casa-irere-cover-560.avif) is a picture, not a page.
+  // Only the dev server asks: Cloudflare serves files from public/ before this runs, and a missing
+  // one let through there would try to render a page on request and fail with a 500.
+  if (process.env.NODE_ENV !== "production" && rest.length === 0 && slug.includes(".")) return NextResponse.next();
   // While writing, a new post appears without restarting the dev server, so its page is left to answer.
   if (section === "writing" && process.env.NODE_ENV !== "production") return NextResponse.next();
   if (known[section]?.has(slug)) return NextResponse.next();
