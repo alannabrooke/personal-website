@@ -66,6 +66,7 @@ export default function Tool({ embedded }: LabToolProps) {
     releaseCamera();
     engineRef.current?.setPicture(stillRef.current?.image ?? null);
     setSource(stillRef.current?.kind ?? "portrait");
+    setNote(""); // the "Camera is live" line no longer holds
   }, [releaseCamera]);
 
   const showStill = useCallback((url: string, kind: Still["kind"]) => {
