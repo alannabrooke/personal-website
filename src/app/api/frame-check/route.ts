@@ -7,7 +7,7 @@
 // The response only ever says yes or no. Nothing from the checked site is passed on.
 
 import { lookup } from "node:dns/promises";
-import { request as httpRequest, type IncomingHttpHeaders } from "node:http";
+import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
 import { allowsFraming } from "@/lib/frame-policy";
@@ -40,6 +40,13 @@ function isInternal(address: string) {
 
 type Address = { address: string; family: number };
 
+/**
+ * Cloudflare Workers cannot look names up or open a connection to a chosen address, so there
+ * the page is requested with fetch (see `headFetch`). A Worker runs on Cloudflare's network,
+ * not next to the site's own machines, and its fetch only reaches the public internet.
+ */
+const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 /** Rejects when the check's time is up, so nothing waits past the deadline. */
 const expired = (signal: AbortSignal) => new Promise<never>((_resolve, reject) => {
   if (signal.aborted) reject(signal.reason);
@@ -60,6 +67,7 @@ async function publicAddresses(url: URL, signal: AbortSignal): Promise<Address[]
   const family = isIP(host);
   if (family) return isInternal(host) ? null : [{ address: host, family }];
   if (!host.includes(".") || /\.(?:local|localhost|internal|lan|home|test|invalid)$/i.test(host)) return null;
+  if (onWorkers) return []; // nothing to pin: `headFetch` asks by name
   // A lookup cannot be cancelled. If the resolver stalls, the ones left waiting are counted
   // here until they really finish, and no more are started while too many are outstanding.
   if (lookups >= MAX_LOOKUPS) throw new Error("Too many name lookups are waiting");
@@ -78,19 +86,33 @@ async function publicAddresses(url: URL, signal: AbortSignal): Promise<Address[]
   return addresses.length > 0 && addresses.every((entry) => !isInternal(entry.address)) ? addresses.slice(0, MAX_ADDRESSES) : null;
 }
 
+/** What the check needs from a response: the status, where a redirect points, and the two framing headers. */
+type Head = { status: number; location: string | null; policy: string | null; frameOptions: string | null };
+
+/** A header that was sent more than once, as one comma-separated value. */
+const joined = (value: string | string[] | undefined) => (Array.isArray(value) ? value.join(",") : value ?? null);
+
+const REQUEST_HEADERS = { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; frame-check)" };
+
 /** Requests a page from one fixed address and returns its status and headers. The body is never read. */
 function head(url: URL, { address, family }: Address, signal: AbortSignal) {
   const pinned: LookupFunction = (_hostname, options, callback) => {
     if (options.all) callback(null, [{ address, family }]);
     else callback(null, address, family);
   };
-  return new Promise<{ status: number; headers: IncomingHttpHeaders }>((resolve, reject) => {
+  return new Promise<Head>((resolve, reject) => {
     const request = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, {
       lookup: pinned,
       signal,
-      headers: { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; frame-check)" },
+      headers: REQUEST_HEADERS,
     }, (response) => {
-      resolve({ status: response.statusCode ?? 0, headers: response.headers });
+      const { headers } = response;
+      resolve({
+        status: response.statusCode ?? 0,
+        location: headers.location ?? null,
+        policy: joined(headers["content-security-policy"]),
+        frameOptions: joined(headers["x-frame-options"]),
+      });
       response.destroy();
     });
     request.on("error", reject);
@@ -112,8 +134,13 @@ async function headAny(url: URL, addresses: Address[], signal: AbortSignal) {
   throw failure;
 }
 
-/** A header that was sent more than once, as one comma-separated value. */
-const joined = (value: string | string[] | undefined) => (Array.isArray(value) ? value.join(",") : value ?? null);
+/** The same request on Cloudflare Workers. Redirects are not followed here either, and the body is dropped unread. */
+async function headFetch(url: URL, signal: AbortSignal): Promise<Head> {
+  const response = await fetch(url, { redirect: "manual", signal, headers: REQUEST_HEADERS });
+  void response.body?.cancel().catch(() => {});
+  const { headers } = response;
+  return { status: response.status, location: headers.get("location"), policy: headers.get("content-security-policy"), frameOptions: headers.get("x-frame-options") };
+}
 
 type Verdict = { frame: true; src: string } | { frame: false; reason: "refused" | "unreachable" | "invalid" };
 
@@ -126,14 +153,14 @@ async function check(url: URL, origin: URL): Promise<Verdict> {
       if (url.origin === origin.origin) return { frame: true, src: url.href };
       const addresses = await publicAddresses(url, signal);
       if (!addresses) return { frame: false, reason: hop ? "unreachable" : "invalid" };
-      const { status, headers } = await headAny(url, addresses, signal);
-      if (status >= 300 && status < 400 && headers.location) {
-        url = new URL(headers.location, url);
+      const { status, location, policy, frameOptions } = onWorkers ? await headFetch(url, signal) : await headAny(url, addresses, signal);
+      if (status >= 300 && status < 400 && location) {
+        url = new URL(location, url);
         continue;
       }
       // A secure page cannot show an insecure one, so the page has to end up on https.
       if (url.protocol !== "https:") return { frame: false, reason: "refused" };
-      return allowsFraming(joined(headers["content-security-policy"]), joined(headers["x-frame-options"]), origin, url)
+      return allowsFraming(policy, frameOptions, origin, url)
         ? { frame: true, src: url.href }
         : { frame: false, reason: "refused" };
     }

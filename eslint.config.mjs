@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Other sessions' working copies of this repository, each with its own build output.
     ".claude/worktrees/**",
+    // Output of the Cloudflare build and its local preview.
+    ".open-next/**",
+    ".wrangler/**",
   ]),
 ]);
 

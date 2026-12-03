@@ -1,5 +1,21 @@
+import { readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import site from "./content/site.json";
+
+/**
+ * The addresses of the published posts, for src/proxy.ts, which cannot read files where it runs.
+ * Same rule as getPosts in src/lib/content: every .md file in content/writing without "draft: true".
+ */
+function postSlugs() {
+  try {
+    return readdirSync("content/writing")
+      .filter((file) => file.endsWith(".md"))
+      .filter((file) => !/^draft:\s*true\s*$/m.test(/^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(`content/writing/${file}`, "utf8"))?.[1] ?? ""))
+      .map((file) => file.slice(0, -3));
+  } catch {
+    return []; // no folder yet: no posts
+  }
+}
 
 /**
  * Sent with every response. Deliberately no full Content-Security-Policy: the desktop's
@@ -24,6 +40,7 @@ const assetCache = [{ key: "Cache-Control", value: "public, max-age=604800, stal
 const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
+  env: { POST_SLUGS: postSlugs().join(",") },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
