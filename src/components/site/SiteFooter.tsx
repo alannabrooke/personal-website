@@ -40,12 +40,20 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="label">The other half</p>
-          <p>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the desktop is a full page load */}
-            <a className="wipe" href="/">
-              Back to the desktop
-            </a>
-          </p>
+          <ul role="list">
+            <li>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the desktop is a full page load */}
+              <a className="wipe" href="/">
+                Back to the desktop
+              </a>
+            </li>
+            <li>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a className="wipe" href="/?os=win98">
+                Boot Windows 98
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
