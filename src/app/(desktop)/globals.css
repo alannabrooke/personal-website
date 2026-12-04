@@ -49,7 +49,7 @@ textarea {
 }
 
 .wallpaper {
-  background: linear-gradient(180deg, #8f938f, #a3a7a3 46%, #787c78);
+  background: linear-gradient(180deg, #aeb2b0, #bfc3c1 46%, #9ca09e);
 }
 
 /* The desktop portrait is built from real layers (components/desktop/portrait). */
@@ -58,9 +58,9 @@ textarea {
   --wallpaper-zoom: clamp(0px, calc((100vw - 900px) * 0.25), 20vh);
   position: absolute;
   z-index: -1;
-  top: calc(-10% - var(--wallpaper-zoom) / 2);
+  top: calc(-6% - var(--wallpaper-zoom) / 2);
   left: 50%;
-  height: calc(116% + var(--wallpaper-zoom));
+  height: calc(112% + var(--wallpaper-zoom));
   aspect-ratio: 2 / 3;
   translate: -50% 0;
   pointer-events: none;
@@ -81,12 +81,22 @@ textarea {
   object-fit: cover;
 }
 
-/* Darkens the studio backdrop enough for white labels and the menu bar to read. */
+/* Darkens the studio backdrop enough for white labels and the menu bar to read,
+   and adds a subtle interactive studio spotlight under the pointer. */
 .portrait-stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(21 24 27 / 34%), rgb(21 24 27 / 20%) 50%, rgb(21 24 27 / 34%));
+  background:
+    radial-gradient(circle 340px at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 255 255 / 0%), transparent 70%),
+    linear-gradient(180deg, rgb(21 24 27 / 34%), rgb(21 24 27 / 20%) 50%, rgb(21 24 27 / 34%));
+  transition: opacity 280ms ease;
+}
+
+.portrait-stage[data-hover="true"]::after {
+  background:
+    radial-gradient(circle 340px at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 255 255 / 14%), transparent 70%),
+    linear-gradient(180deg, rgb(21 24 27 / 34%), rgb(21 24 27 / 20%) 50%, rgb(21 24 27 / 34%));
 }
 
 /* The second frame of the shoot dissolves in over the first. It leaves a little faster than it arrives,
@@ -133,8 +143,9 @@ textarea {
 
 .portrait-lens {
   overflow: hidden;
+  opacity: 0;
   clip-path: circle(0% at 50% 50%);
-  transition: clip-path 240ms cubic-bezier(0.5, 0, 0.9, 0.4);
+  transition: clip-path 240ms cubic-bezier(0.5, 0, 0.9, 0.4), opacity 180ms ease;
 }
 
 .portrait-lens-photo {
@@ -143,30 +154,34 @@ textarea {
   left: 0;
   /* The photo is wider than the lens, so the reset's max-width: 100% must not squash it. */
   max-width: none;
+  scale: 1.035;
+  filter: contrast(1.03) saturate(1.05);
   will-change: translate;
 }
 
 .portrait-lens-ring {
   scale: 0;
   opacity: 0;
-  /* A fine light edge and a soft shadow underneath: a piece of glass, with nothing darkened inside it. */
+  /* A fine light edge, subtle top-left glass specular highlight, and a soft shadow underneath. */
+  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / 24%), transparent 52%);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 62%),
-    inset 0 1px 14px rgb(255 255 255 / 16%),
-    0 0 0 0.5px rgb(0 0 0 / 22%),
-    0 22px 56px rgb(8 12 18 / 34%);
+    inset 0 0 0 1.5px rgb(255 255 255 / 72%),
+    inset 0 2px 16px rgb(255 255 255 / 22%),
+    0 0 0 0.5px rgb(0 0 0 / 24%),
+    0 24px 60px rgb(8 12 18 / 38%);
   transition: scale 240ms cubic-bezier(0.5, 0, 0.9, 0.4), opacity 200ms ease-in;
 }
 
 .portrait-stage[data-lens="true"] .portrait-lens {
+  opacity: var(--lens-edge, 1);
   clip-path: circle(50% at 50% 50%);
-  transition: clip-path 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out;
 }
 
 .portrait-stage[data-lens="true"] .portrait-lens-ring {
   scale: 1;
-  opacity: 1;
-  transition: scale 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out;
+  opacity: var(--lens-edge, 1);
+  transition: scale 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
