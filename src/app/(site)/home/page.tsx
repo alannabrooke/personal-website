@@ -56,7 +56,7 @@ export default function HomePage() {
       </header>
 
       <Section title="Selected work" className="home-wide">
-        <ul className="tiles" role="list">
+        <ul className="tiles tiles-captioned" role="list">
           {studies.map(({ project, cover }, index) => (
             <li key={project.id} className="reveal" style={{ "--i": index % 4 } as CSSProperties}>
               <Link className="tile-link" href={`/work/${project.id}`} prefetch data-cursor={project.name} data-cursor-note={`${project.role}, ${project.year}`}>
@@ -111,7 +111,7 @@ export default function HomePage() {
       )}
 
       <Section title="The Lab" className="home-wide">
-        <ul className="tiles" role="list">
+        <ul className="tiles tiles-captioned" role="list">
           {tools.map((tool, index) => (
             <li key={tool.slug} className="reveal" style={{ "--i": index % 4 } as CSSProperties}>
               <Link className="tile-link" href={`/lab/${tool.slug}`} prefetch data-cursor={tool.title} data-cursor-note={tool.kicker}>
@@ -132,6 +132,30 @@ export default function HomePage() {
           </Link>
         </p>
       </Section>
+
+      {profile.now.length > 0 && (
+        <Section title="Now">
+          <ul className="now-list" role="list">
+            {profile.now.map((item) => {
+              const colon = item.indexOf(":");
+              const prefix = colon === -1 ? null : item.slice(0, colon + 1);
+              const rest = colon === -1 ? item : item.slice(colon + 1);
+              return (
+                <li key={item}>
+                  {prefix ? (
+                    <>
+                      <strong>{prefix}</strong>
+                      {rest}
+                    </>
+                  ) : (
+                    item
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
 
       <Section title="Contact">
         <p className="lead">{profile.availability}.</p>

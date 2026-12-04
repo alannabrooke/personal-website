@@ -296,6 +296,20 @@ html[data-early-open] .lock-screen button {
     transition-delay: 0s, var(--lock-screen-fade);
   }
 
+  .lock-pill-progress {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: rgb(255 255 255 / 55%);
+    transform-origin: left;
+    animation: lock-pill-fill 3s linear forwards;
+  }
+
+  @keyframes lock-pill-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   [data-revealed="true"] .desktop-file {
     animation-name: desktop-file-reveal;
     animation-duration: 410ms;

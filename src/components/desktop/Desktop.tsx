@@ -5,7 +5,7 @@ import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { announce, Announcer, focusIsLost, focusOrigin, prefersReducedMotion, toast, Toaster, usingKeyboard, windowFrame, windowName } from "./a11y";
 import { DismissBoundary, QuietBoundary } from "./Boundary";
 import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
-import { DesktopIcons } from "./DesktopIcons";
+import { DesktopIcons, type DesktopEntry } from "./DesktopIcons";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { barrelRoll, signConsole, useIdle, useKonami } from "./eggs";
@@ -46,7 +46,7 @@ export function Desktop() {
   const { wallpaper, lab } = useWallpaper();
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   // The desktop's own menu (right click, or Shift+F10 with the desktop focused), and where it opened.
-  const [menu, setMenu] = useState<{ x: number; y: number; keys: boolean } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; keys: boolean; entry?: DesktopEntry } | null>(null);
   const desktopRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const mounted = useMounted();
@@ -144,7 +144,19 @@ export function Desktop() {
     if (before.locked !== state.locked) {
       announce(state.locked ? "Screen locked" : "Desktop unlocked");
       if (state.locked) lockButton();
-      else ((state.focused && windowFrame(state.focused)) || desktopRef.current)?.focus({ preventScroll: true });
+      else {
+        ((state.focused && windowFrame(state.focused)) || desktopRef.current)?.focus({ preventScroll: true });
+        if (before.locked && !state.locked && !isMobile && openIds.length === 0) {
+          try {
+            if (!sessionStorage.getItem("desktop-welcomed")) {
+              sessionStorage.setItem("desktop-welcomed", "1");
+              toast(win98 ? "Double-click any icon or press Ctrl+K to search" : "Double-click any icon or press ⌘K to search");
+            }
+          } catch {
+            // Storage may be unavailable in restricted browsing modes.
+          }
+        }
+      }
       return;
     }
 
@@ -183,7 +195,7 @@ export function Desktop() {
       target?.focus({ preventScroll: true });
     }
     if (left && !state.wins[left].open) openers.current.delete(left);
-  }, [state, win98, isMobile, desktopAvailable]);
+  }, [state, win98, isMobile, desktopAvailable, openIds.length]);
 
   // The browser tab is named after the window in front.
   const front = state.focused && state.wins[state.focused].open && !state.wins[state.focused].minimized
@@ -342,13 +354,13 @@ export function Desktop() {
         )}
         {/* Each part of the chrome has its own boundary, so one failing never takes the others with it. */}
         {isMobile ? <QuietBoundary>{w98 ? <w98.PocketHome /> : <Suspense><MobileHome /></Suspense>}</QuietBoundary> : w98 ? <>
-          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} onContextMenu={(entry, at) => setMenu({ ...at, entry })} /></QuietBoundary>
           <QuietBoundary><w98.Taskbar /></QuietBoundary>
         </> : <>
           <QuietBoundary><MenuBar /></QuietBoundary>
           <div className="contents" inert={behindApps}>
             <QuietBoundary><DesktopWidgets /></QuietBoundary>
-            <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+            <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} onContextMenu={(entry, at) => setMenu({ ...at, entry })} /></QuietBoundary>
           </div>
           <QuietBoundary><Dock /></QuietBoundary>
         </>}
@@ -357,7 +369,7 @@ export function Desktop() {
           {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
         </div>
         {mounted && state.wins.launchpad.open && <DismissBoundary onFail={launcherFailed}><Suspense>{labGrid ? <LabLauncher /> : <Launchpad />}</Suspense></DismissBoundary>}
-        {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} onClose={closeMenu} /></QuietBoundary>}
+        {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} entry={menu.entry} onClose={closeMenu} /></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />

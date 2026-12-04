@@ -131,6 +131,7 @@ export function Taskbar() {
             <li role="none"><hr /></li>
             {appItem("launchpad", "Programs")}
             {item("The Lab", <PixelIcon name="lab-particles" accent="#ff6b57" />, () => window.dispatchEvent(new Event(SHOW_LAB)))}
+            {item("Classic Website", <PixelIcon name="safari" />, () => window.open("/home", "_blank", "noopener"))}
             {appItem("settings", "Control Panel")}
             {item("Find…", <PixelIcon name="search" />, () => setSearchOpen(true))}
             <li role="none"><hr /></li>
@@ -143,6 +144,12 @@ export function Taskbar() {
       <div className="vertical-bar" />
       <button type="button" className="w98-quick" aria-label="Show Desktop" title="Show Desktop" onClick={() => dispatch({ type: "showDesktop" })}>
         <span className="w98-icon"><PixelIcon name="computer" /></span>
+      </button>
+      <button type="button" className="w98-quick" aria-label="Open The Lab" title="The Lab" onClick={() => window.dispatchEvent(new Event(SHOW_LAB))}>
+        <span className="w98-icon"><PixelIcon name="lab-particles" accent="#ff6b57" /></span>
+      </button>
+      <button type="button" className="w98-quick" aria-label="Open Classic Website" title="Classic Website" onClick={() => window.open("/home", "_blank", "noopener")}>
+        <span className="w98-icon"><PixelIcon name="safari" /></span>
       </button>
       <div className="vertical-bar" />
 

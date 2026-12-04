@@ -672,6 +672,22 @@
   .site:not([data-pointer]) .tile-link:hover .tile-caption {
     opacity: 1;
   }
+
+  .tiles-captioned .tile-caption {
+    position: static;
+    max-width: none;
+    padding: 0.55rem var(--pad) 0.9rem;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .tiles-captioned .tile-caption > :first-child {
+    color: var(--fg);
+  }
 }
 
 /* The label that follows the pointer (components/site/SiteMotion.tsx). */
@@ -1951,4 +1967,19 @@
 .home-wide .section-body {
   grid-column: 1 / -1;
   max-width: none;
+}
+
+.now-list li {
+  padding-block: 0.9rem;
+  border-top: 1px dashed var(--rule);
+  color: var(--muted);
+}
+
+.now-list li:last-child {
+  border-bottom: 1px dashed var(--rule);
+}
+
+.now-list strong {
+  color: var(--fg);
+  font-weight: 600;
 }

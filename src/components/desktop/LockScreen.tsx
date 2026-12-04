@@ -112,7 +112,7 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
               event.stopPropagation();
               onOpen();
             }}
-            className="group flex max-w-full items-center gap-3.5 rounded-full border border-white/30 bg-black/25 py-2 pr-4 pl-2 text-left shadow-lg transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="group relative overflow-hidden flex max-w-full items-center gap-3.5 rounded-full border border-white/30 bg-black/25 py-2 pr-4 pl-2 text-left shadow-lg transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <span className="size-12 shrink-0 overflow-hidden rounded-full ring-1 ring-white/35">
               {/* Resized by the image optimizer: a 48px avatar does not need the full portrait. */}
@@ -130,6 +130,7 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
               <span className="text-[13px] leading-5 text-white/85">Open desktop</span>
             </span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-white/85 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+            {locked && !paused && !win98 && <span aria-hidden="true" className="lock-pill-progress" />}
           </button>
           <p className="text-center text-xs leading-5 text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.7)]">
             {touch ? "Tap to enter" : "Click or press any key to enter"}
