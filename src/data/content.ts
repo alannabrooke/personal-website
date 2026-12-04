@@ -37,7 +37,7 @@ export const linkedinLink = social("linkedin");
 export const portraitPhoto = {
   id: "alanna-portrait",
   title: "Alanna Portrait",
-  src: "/portraits/smile-1333.webp",
+  src: "/portraits/smile-1333-v2.webp",
   alt: "Portrait of Alanna smiling, with long dark hair, against a pale gray studio backdrop",
 };
 
@@ -45,7 +45,7 @@ export const desktopPhotos = [
   {
     id: "baby-alanna",
     title: "Baby Alanna",
-    src: "/photos/baby-alanna.webp",
+    src: "/photos/baby-alanna-v2.webp",
     alt: "Alanna as a baby wearing a straw hat",
   },
   portraitPhoto,
