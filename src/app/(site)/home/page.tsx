@@ -49,7 +49,7 @@ export default function HomePage() {
             Open the desktop
           </a>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="arrow-link ghost" href="/?os=win98">
+          <a className="arrow-link outline" href="/?os=win98">
             Boot Windows 98
           </a>
         </p>
