@@ -11,5 +11,11 @@
 	"services": [
 		{ "binding": "WORKER_SELF_REFERENCE", "service": "personal-website" }
 	],
-	"images": { "binding": "IMAGES" }
+	"images": { "binding": "IMAGES" },
+	// Pull request branches are built as Worker Previews (`wrangler preview`), which only get the
+	// bindings listed here. Without this block that command stops with an error and the
+	// "Workers Builds" check on every pull request fails.
+	"previews": {
+		"images": { "binding": "IMAGES" }
+	}
 }
