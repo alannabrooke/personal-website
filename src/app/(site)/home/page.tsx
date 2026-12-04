@@ -32,7 +32,7 @@ export default function HomePage() {
         <h1 className="display display-long">{profile.tagline}</h1>
         <p className="lead">{profile.bio[0]}</p>
         <p className="home-links">
-          <Link className="arrow-link" href="/work">
+          <Link className="arrow-link primary" href="/work">
             See the work
           </Link>
           <Link className="arrow-link" href="/about">
@@ -40,7 +40,7 @@ export default function HomePage() {
           </Link>
           {/* A plain link: the desktop has its own styles, so going there is a full page load. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="arrow-link" href="/">
+          <a className="arrow-link outline" href="/">
             Open the desktop
           </a>
         </p>
@@ -113,10 +113,10 @@ export default function HomePage() {
       <Section title="Contact">
         <p className="lead">{profile.availability}.</p>
         <p className="home-links">
-          <a className="arrow-link arrow-out" href={`mailto:${profile.email}`}>
+          <a className="arrow-link arrow-out primary" href={`mailto:${profile.email}`}>
             {profile.email}
           </a>
-          <Link className="arrow-link" href="/resume">
+          <Link className="arrow-link outline" href="/resume">
             Read the résumé
           </Link>
         </p>

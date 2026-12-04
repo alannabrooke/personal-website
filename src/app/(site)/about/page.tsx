@@ -133,7 +133,7 @@ export default function AboutPage() {
           <p className="lead">{profile.availability}.</p>
           <ul className="card-links" role="list">
             <li>
-              <a className="arrow-link arrow-out" href={`mailto:${profile.email}`}>
+              <a className="arrow-link arrow-out primary" href={`mailto:${profile.email}`}>
                 {profile.email}
               </a>
             </li>
