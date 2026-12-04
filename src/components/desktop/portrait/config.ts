@@ -22,10 +22,10 @@ export const portraitSources = (name: "smile" | "glance" | "calm", type: "avif" 
 export const THROWBACK = {
   src: "/photos/baby-alanna-1520.webp",
   avif: "/photos/baby-alanna-1520.avif",
-  box: { x: -0.244, y: 0.065, w: 1.2, h: 1.0105 },
+  box: { x: -0.212, y: 0.09, w: 1.25, h: 1.0526 },
   /** Lens radius as a fraction of the stage width. */
-  radius: 0.2,
+  radius: 0.22,
 };
 
 /** Her face on the stage, used to decide when she glances and where the hint points. */
-export const FACE = { x: 0.48, y: 0.475 };
+export const FACE = { x: 0.5, y: 0.49 };

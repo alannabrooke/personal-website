@@ -2,9 +2,9 @@
 
 import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import { useMediaQuery, useMounted } from "../hooks";
-import { FACE, PORTRAIT_SIZES, THROWBACK, portraitSources } from "./config";
+import { PORTRAIT_SIZES, THROWBACK, portraitSources } from "./config";
 
-function Frame({ name, className, priority, onReady }: { name: "smile" | "glance"; className?: string; priority?: boolean; onReady?: () => void }) {
+function Frame({ name, className, priority }: { name: "smile"; className?: string; priority?: boolean }) {
   return (
     <picture>
       <source type="image/avif" srcSet={portraitSources(name, "avif")} sizes={PORTRAIT_SIZES} />
@@ -16,15 +16,13 @@ function Frame({ name, className, priority, onReady }: { name: "smile" | "glance
         decoding={priority ? "sync" : "async"}
         fetchPriority={priority ? "high" : "low"}
         className={className}
-        // Decoded before it is ever shown, so the first cross-fade does not stall on it.
-        onLoad={onReady && ((event) => void event.currentTarget.decode().catch(() => {}).then(onReady))}
       />
     </picture>
   );
 }
 
 /** How quickly the lens catches up with the pointer: the time, in ms, to close about two thirds of the gap. */
-const LENS_EASE_MS = 60;
+const LENS_EASE_MS = 48;
 /** The stage drifts for this long after the pointer stops (see the transition in globals.css), and the lens stays with the pointer. */
 const DRIFT_MS = 1000;
 
@@ -49,8 +47,6 @@ export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMa
   const lensRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLImageElement>(null);
-  const [glance, setGlance] = useState(false);
-  const [glanceReady, setGlanceReady] = useState(false);
   // The blurred copy is fetched the first time a window opens, then kept so it can fade both ways.
   const [softLoaded, setSoftLoaded] = useState(false);
   if (soft && !softLoaded) setSoftLoaded(true);
@@ -81,20 +77,22 @@ export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMa
         handled = event;
         movedAt = now;
         if (finePointer) {
-          // She looks at a pointer that is well off to her right (the viewer's left), and keeps
-          // looking until it has come some way back, so a pointer on the line does not flicker.
-          const side = x / rect.width;
-          setGlance((looking) => (side < FACE.x - 0.34 ? true : side > FACE.x - 0.25 ? false : looking));
+          const overDesktop = event.target === surface.current && event.type !== "pointerup" && event.type !== "pointercancel";
+          stage.dataset.hover = String(overDesktop);
+          stage.style.setProperty("--spot-x", `${((x / rect.width) * 100).toFixed(2)}%`);
+          stage.style.setProperty("--spot-y", `${((y / rect.height) * 100).toFixed(2)}%`);
           if (!reducedMotion) {
-            stage.style.setProperty("--drift-x", `${((event.clientX / window.innerWidth) * 2 - 1) * -7}px`);
-            stage.style.setProperty("--drift-y", `${((event.clientY / window.innerHeight) * 2 - 1) * -5}px`);
+            stage.style.setProperty("--drift-x", `${((event.clientX / window.innerWidth) * 2 - 1) * -10}px`);
+            stage.style.setProperty("--drift-y", `${((event.clientY / window.innerHeight) * 2 - 1) * -7}px`);
           }
         }
       }
       if (!timeMachine) return;
 
-      // Only where the whole circle fits on the picture: towards the sides the stage fades out, and half a lens looks broken.
-      const fits = x > rect.width * THROWBACK.radius && x < rect.width * (1 - THROWBACK.radius);
+      // Soft horizontal fade near the stage's mask boundary so the lens never pops in or out abruptly.
+      const fits = x > rect.width * 0.14 && x < rect.width * 0.86;
+      const edgeFade = Math.min(1, Math.max(0, (Math.min(x, rect.width - x) - rect.width * 0.14) / (rect.width * 0.08)));
+      stage.style.setProperty("--lens-edge", edgeFade.toFixed(3));
       const inside = fits && event.target === surface.current && event.type !== "pointerup" && event.type !== "pointercancel";
       // It opens where the pointer is, and from then on glides after it.
       if (inside && !lens.on) Object.assign(lens, { x, y });
@@ -127,7 +125,7 @@ export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMa
       latest = null;
       lens.on = false;
       stage.dataset.lens = "false";
-      setGlance(false);
+      stage.dataset.hover = "false";
     };
 
     const events = ["pointermove", "pointerdown", "pointerup", "pointercancel"] as const;
@@ -138,15 +136,14 @@ export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMa
       events.forEach((name) => window.removeEventListener(name, onPointer));
       document.documentElement.removeEventListener("pointerleave", onLeave);
       delete stage.dataset.lens;
+      delete stage.dataset.hover;
     };
   }, [surface, finePointer, reducedMotion, timeMachine]);
 
   const { box, radius } = THROWBACK;
   return (
-    <div ref={stageRef} aria-hidden="true" data-glance={glance && glanceReady} data-soft={soft} className="portrait-stage">
+    <div ref={stageRef} aria-hidden="true" data-soft={soft} className="portrait-stage">
       <Frame name="smile" priority />
-      {/* Fetched after the first paint: nobody needs the second frame to see the page. */}
-      {mounted && finePointer && <Frame name="glance" className="portrait-glance" onReady={() => setGlanceReady(true)} />}
       {/* A small copy, blurred once and cross-faded in, is far cheaper than animating a blur. */}
       {mounted && softLoaded && (
         <picture>
