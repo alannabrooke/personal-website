@@ -174,11 +174,12 @@
 
 /* ---------- Type and shared pieces ---------- */
 
+/* Small print: dates, counts and the line above a heading. Plain text, a size down and muted,
+   the same voice as the quiet intro on the Work and Lab pages. */
 .label {
   color: var(--muted);
-  font: 500 0.6875rem / 1.4 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 0.875rem / 1.4 var(--sans);
+  letter-spacing: -0.005em;
 }
 
 /* Headings are modest on purpose: the pictures are the loud part of a page. */
@@ -396,9 +397,8 @@
 .section-title,
 .prose h2::before {
   color: var(--muted);
-  font: 500 0.6875rem / 1.4 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 0.875rem / 1.4 var(--sans);
+  letter-spacing: -0.005em;
 }
 
 .section-title::before,
@@ -1683,7 +1683,7 @@
 
   .label,
   .section-title {
-    font-size: 7pt;
+    font-size: 9pt;
   }
 
   .section {
