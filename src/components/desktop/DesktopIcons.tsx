@@ -4,14 +4,16 @@ import Image from "next/image";
 import { memo, useRef, type ReactNode } from "react";
 import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
+import { usingKeyboard } from "./a11y";
 import { preloadApp } from "./apps";
 import { useDesktopActions } from "./DesktopContext";
-import { DocumentIcon, FolderIcon } from "./icons";
+import { DocumentIcon, FolderIcon, TrashIcon } from "./icons";
 import { osInsets, useOs } from "./os";
 import type { AppId } from "./types";
 
 /** An entry opens an app on the desktop, or with `href` it is a link to one of the plain pages. */
-type Entry = { key: string; label: string; icon: ReactNode; app?: AppId; payload?: string; href?: string };
+export type DesktopEntry = { key: string; label: string; app?: AppId; payload?: string; href?: string };
+type Entry = DesktopEntry & { icon: ReactNode };
 
 const ENTRIES: Entry[] = [
   { key: "projects", label: "Projects", icon: <span className="block h-[56px] w-[60px]"><FolderIcon /></span>, app: "finder" },
@@ -34,9 +36,11 @@ const ENTRIES: Entry[] = [
 export const DesktopIcons = memo(function DesktopIcons({
   selected,
   onSelect,
+  onContextMenu,
 }: {
   selected: string | null;
   onSelect: (key: string | null) => void;
+  onContextMenu?: (entry: DesktopEntry, at: { x: number; y: number; keys: boolean }) => void;
 }) {
   const { openApp, isMobile } = useDesktopActions();
   const os = useOs();
@@ -44,6 +48,9 @@ export const DesktopIcons = memo(function DesktopIcons({
   const inset = osInsets(os);
   /** How the press under way began: with a mouse or not, and on the icon that was already selected or not. */
   const press = useRef({ mouse: false, selected: false });
+  const entries: Entry[] = win98
+    ? [...ENTRIES, { key: "trash", label: "Recycle Bin", icon: <TrashIcon />, app: "trash" }]
+    : ENTRIES;
 
   return (
     <div
@@ -53,7 +60,7 @@ export const DesktopIcons = memo(function DesktopIcons({
         win98 ? "left-2 flex-wrap" : "right-2 flex-wrap-reverse",
       )}
     >
-      {ENTRIES.map((e, index) => {
+      {entries.map((e, index) => {
         const isSel = selected === e.key;
         const open = () => {
           onSelect(null);
@@ -80,6 +87,20 @@ export const DesktopIcons = memo(function DesktopIcons({
             // readers, voice control and switches send (those arrive with a detail of 0).
             onClick={(ev) => {
               if (isMobile || ev.detail === 0 || !press.current.mouse || press.current.selected) open();
+            }}
+            onContextMenu={(ev) => {
+              if (isMobile || !onContextMenu) return;
+              ev.preventDefault();
+              ev.stopPropagation();
+              onSelect(e.key);
+              const keys = usingKeyboard();
+              const rect = ev.currentTarget.getBoundingClientRect();
+              const x = keys ? rect.left + rect.width / 2 : ev.clientX;
+              const y = keys ? rect.top + rect.height / 2 : ev.clientY;
+              onContextMenu(
+                { key: e.key, label: e.label, app: e.app, payload: e.payload, href: e.href },
+                { x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(win98 ? 8 : 30, Math.min(y, window.innerHeight - 160)), keys },
+              );
             }}
             className="desktop-file pointer-events-auto flex w-[96px] shrink-0 flex-col items-center gap-1 rounded-md focus-visible:outline-2 focus-visible:outline-white"
           >

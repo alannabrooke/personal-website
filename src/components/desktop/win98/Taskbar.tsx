@@ -6,7 +6,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { focusMenuItem, menuKeyDown } from "../a11y";
 import { APPS } from "../apps";
 import { useDesktop } from "../DesktopContext";
-import { DesktopSearch } from "../DesktopSearch";
+import { DesktopSearch, TOGGLE_SEARCH } from "../DesktopSearch";
+import { SHOW_LAB } from "../Dock";
 import { useNowMinutes } from "../hooks";
 import { useSwitchOs } from "../os";
 import { WIN98_NAMES } from "./names";
@@ -55,6 +56,15 @@ export function Taskbar() {
       window.removeEventListener("keydown", onKey);
     };
   }, [startOpen, searchOpen]);
+
+  useEffect(() => {
+    const toggle = () => {
+      setStart(null);
+      setSearchOpen((prev) => !prev);
+    };
+    window.addEventListener(TOGGLE_SEARCH, toggle);
+    return () => window.removeEventListener(TOGGLE_SEARCH, toggle);
+  }, []);
 
   const open = (Object.keys(state.wins) as AppId[])
     .filter((id) => id !== "launchpad" && state.wins[id].open)
@@ -120,18 +130,26 @@ export function Taskbar() {
             {START_APPS.map((id) => appItem(id, WIN98_NAMES[id] ?? APPS[id].name))}
             <li role="none"><hr /></li>
             {appItem("launchpad", "Programs")}
+            {item("The Lab", <PixelIcon name="lab-particles" accent="#ff6b57" />, () => window.dispatchEvent(new Event(SHOW_LAB)))}
+            {item("Classic Website", <PixelIcon name="safari" />, () => window.open("/home", "_blank", "noopener"))}
             {appItem("settings", "Control Panel")}
-            {item("Find…", <Search className="size-full" strokeWidth={2.5} />, () => setSearchOpen(true))}
+            {item("Find…", <PixelIcon name="search" />, () => setSearchOpen(true))}
             <li role="none"><hr /></li>
             {item("Switch to Mac", <BrandMark className="size-full" />, () => switchOs(document.querySelector("[data-os-toggle]")))}
-            {item("Lock Screen", null, () => dispatch({ type: "setLocked", locked: true }))}
-            {item("Shut Down…", null, () => dispatch({ type: "power", power: "off" }))}
+            {item("Lock Screen", <PixelIcon name="lock" />, () => dispatch({ type: "setLocked", locked: true }))}
+            {item("Shut Down…", <PixelIcon name="shutdown" />, () => dispatch({ type: "power", power: "off" }))}
           </ul>
         </div>
       )}
       <div className="vertical-bar" />
       <button type="button" className="w98-quick" aria-label="Show Desktop" title="Show Desktop" onClick={() => dispatch({ type: "showDesktop" })}>
         <span className="w98-icon"><PixelIcon name="computer" /></span>
+      </button>
+      <button type="button" className="w98-quick" aria-label="Open The Lab" title="The Lab" onClick={() => window.dispatchEvent(new Event(SHOW_LAB))}>
+        <span className="w98-icon"><PixelIcon name="lab-particles" accent="#ff6b57" /></span>
+      </button>
+      <button type="button" className="w98-quick" aria-label="Open Classic Website" title="Classic Website" onClick={() => window.open("/home", "_blank", "noopener")}>
+        <span className="w98-icon"><PixelIcon name="safari" /></span>
       </button>
       <div className="vertical-bar" />
 

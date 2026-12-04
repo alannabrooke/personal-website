@@ -296,6 +296,20 @@ html[data-early-open] .lock-screen button {
     transition-delay: 0s, var(--lock-screen-fade);
   }
 
+  .lock-pill-progress {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: rgb(255 255 255 / 55%);
+    transform-origin: left;
+    animation: lock-pill-fill 3s linear forwards;
+  }
+
+  @keyframes lock-pill-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   [data-revealed="true"] .desktop-file {
     animation-name: desktop-file-reveal;
     animation-duration: 410ms;
@@ -486,6 +500,7 @@ html[data-os-boot="win98"] .lock-screen > * {
   view-transition-name: os-wipe;
 }
 
+html.os-switching::view-transition-group(root),
 html.os-switching::view-transition-old(root),
 html.os-switching::view-transition-new(root),
 html.os-switching::view-transition-group(os-wipe),
@@ -494,15 +509,15 @@ html.os-switching::view-transition-new(os-wipe) {
   mix-blend-mode: normal;
 }
 
-/* Going to Mac the edge is soft: a mask whose radius os.ts animates. */
+/* The new desktop is revealed by a growing circle whose radius os.ts animates. */
 @property --os-r {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
 }
 
-html.os-smooth::view-transition-new(root) {
-  mask-image: radial-gradient(circle at var(--os-x) var(--os-y), #000 calc(var(--os-r) - 144px), transparent var(--os-r));
+html.os-switching::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--os-x) var(--os-y), #000 calc(var(--os-r) - var(--os-feather, 1px)), transparent var(--os-r));
 }
 
 html.os-switching::view-transition-old(os-wipe) {

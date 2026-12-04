@@ -161,7 +161,8 @@ const preferences = {
   magnification: true,
   os: "mac" as "mac" | "win98",
   /** Hovering the portrait wallpaper shows a childhood photo beneath it. */
-  timeMachine: false,
+  timeMachine: true,
+  showWidgets: true,
 };
 
 export function useDesktopPreferences() {

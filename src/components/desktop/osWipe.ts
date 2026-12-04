@@ -68,7 +68,7 @@ const PALETTES = {
   mac: [0.36, 0.62, 0.95, 0.93, 0.95, 0.98, 0.55, 0.45, 0.9, 1, 0.74, 0.3],
 };
 
-export type Wipe = { draw: (radius: number, time: number) => void; destroy: () => void };
+export type Wipe = { draw: (radius: number, time: number) => void; clear: () => void; destroy: () => void };
 
 /** Radii and the origin are in CSS pixels. Returns null if WebGL is unavailable. */
 export function createWipe(origin: { x: number; y: number }, to: "mac" | "win98", band: number): Wipe | null {
@@ -112,6 +112,8 @@ export function createWipe(origin: { x: number; y: number }, to: "mac" | "win98"
   const uTime = uniform("uTime");
   gl.uniform1f(uniform("uScale"), dpr);
   gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
 
   document.body.appendChild(canvas);
 
@@ -121,6 +123,9 @@ export function createWipe(origin: { x: number; y: number }, to: "mac" | "win98"
       gl.uniform1f(uTick, Math.floor(time / 70) % 512);
       gl.uniform1f(uTime, (time / 1000) % 600);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    clear() {
+      gl.clear(gl.COLOR_BUFFER_BIT);
     },
     destroy() {
       canvas.remove();

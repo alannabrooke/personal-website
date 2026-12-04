@@ -1,9 +1,11 @@
 "use client";
 
 import { Cloud, CloudLightning, CloudRain, CloudSun, Moon, Snowflake, Sun } from "lucide-react";
-import { memo, useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { conditions, dayKey, defaultWatchlist, noEvents, homePlace, readEvents, tickers } from "@/components/apps/library/shared";
-import { useLibraryStorage } from "@/components/apps/library/storage";
+import { memo, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { conditions, dayKey, homePlace, noEvents, readEvents } from "@/components/apps/library/shared";
+import { useDesktopPreferences, useLibraryStorage } from "@/components/apps/library/storage";
+import { LocalTime } from "@/components/site/LocalTime";
+import { profile } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { preloadApp } from "./apps";
 import { QuietBoundary } from "./Boundary";
@@ -26,21 +28,22 @@ function useToday() {
 
 export const DesktopWidgets = memo(function DesktopWidgets() {
   const mounted = useMounted();
+  const [preferences] = useDesktopPreferences();
   // Widgets read the clock and local storage, so they render in the browser only.
-  if (!mounted) return null;
+  if (!mounted || !preferences.showWidgets) return null;
   return (
     <aside aria-label="Widgets" className="desktop-widgets" style={{ top: MENU_BAR_H + 14 }}>
       <QuietBoundary><CalendarWidget /></QuietBoundary>
       <QuietBoundary><WeatherWidget /></QuietBoundary>
-      <QuietBoundary><StocksWidget /></QuietBoundary>
+      <QuietBoundary><NowWidget /></QuietBoundary>
     </aside>
   );
 });
 
-function Widget({ app, label, className, children }: { app: AppId; label: string; className?: string; children: ReactNode }) {
+function Widget({ app, payload, label, className, children }: { app: AppId; payload?: string; label: string; className?: string; children: ReactNode }) {
   const { openApp } = useDesktopActions();
   return (
-    <button type="button" aria-label={label} className={cx("widget", className)} onPointerEnter={() => preloadApp(app)} onFocus={() => preloadApp(app)} onClick={() => openApp(app)}>
+    <button type="button" aria-label={label} className={cx("widget", className)} onPointerEnter={() => preloadApp(app)} onFocus={() => preloadApp(app)} onClick={() => openApp(app, payload)}>
       {children}
     </button>
   );
@@ -153,45 +156,36 @@ function WeatherWidget() {
   );
 }
 
-function Spark({ values, up }: { values: readonly number[]; up: boolean }) {
-  const id = useId();
-  const min = Math.min(...values), max = Math.max(...values);
-  const points = values.map((v, i) => `${(i * 100) / (values.length - 1)},${28 - ((v - min) * 24) / Math.max(1, max - min)}`).join(" ");
-  const color = up ? "#28a745" : "#e5483d";
-  return (
-    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="widget-spark" aria-hidden="true">
-      <defs><linearGradient id={id} x2="0" y2="1"><stop stopColor={color} stopOpacity=".28" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-      <polygon points={`0,30 ${points} 100,30`} fill={`url(#${id})`} />
-      <polyline points={points} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
+function splitNowItem(item: string): [string | null, string] {
+  const separator = item.indexOf(": ");
+  if (separator <= 0) return [null, item];
+  return [item.slice(0, separator), item.slice(separator + 2)];
 }
 
-function StocksWidget() {
-  const [watchlist] = useLibraryStorage("stocks", defaultWatchlist);
-  const rows = watchlist.filter((symbol) => Object.hasOwn(tickers, symbol)).slice(0, 3);
+function NowWidget() {
+  const items = (profile.now ?? []).slice(0, 3);
   return (
-    <Widget app="stocks" label="Stocks watchlist, sample data. Open Stocks" className="widget-stocks">
-      <span className="widget-stocks-head">
-        <span className="widget-title">Stocks</span>
-        <span className="widget-muted">Sample data</span>
+    <Widget app="notes" payload="about" label="Availability and current focus. Open About Me in Notes" className="widget-now">
+      <span className="widget-now-head">
+        <span className="widget-title">Now</span>
+        <span className="widget-muted">São Paulo · <LocalTime timeZone="America/Sao_Paulo" /></span>
       </span>
-      {rows.length ? rows.map((symbol) => {
-        const { name, values } = tickers[symbol];
-        const last = values[values.length - 1], prev = values[values.length - 2];
-        const change = ((last - prev) / prev) * 100;
-        const up = change >= 0;
-        return (
-          <span key={symbol} className="widget-stock">
-            <span className="widget-stock-sym"><b>{symbol}</b><span className="widget-muted">{name}</span></span>
-            <Spark values={values} up={up} />
-            <span className="widget-stock-num">
-              <b>{last.toFixed(2)}</b>
-              <span className={up ? "up" : "down"}>{up ? "+" : ""}{change.toFixed(2)}%</span>
-            </span>
-          </span>
-        );
-      }) : <span className="widget-muted">Add tickers in Stocks</span>}
+      <span className="widget-now-status">
+        <span className="widget-now-dot" aria-hidden="true" />
+        <span>{profile.availability}</span>
+      </span>
+      {items.length > 0 && (
+        <span className="widget-now-list">
+          {items.map((item) => {
+            const [topic, detail] = splitNowItem(item);
+            return (
+              <span key={item} className="widget-now-item">
+                {topic ? <><b>{topic}:</b> {detail}</> : item}
+              </span>
+            );
+          })}
+        </span>
+      )}
     </Widget>
   );
 }

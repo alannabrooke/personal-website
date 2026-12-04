@@ -5,10 +5,11 @@ import { useDesktopPreferences } from "@/components/apps/library/storage";
 import { announce, Announcer, focusIsLost, focusOrigin, prefersReducedMotion, toast, Toaster, usingKeyboard, windowFrame, windowName } from "./a11y";
 import { DismissBoundary, QuietBoundary } from "./Boundary";
 import { DesktopActionsContext, DesktopStateContext, type DesktopActions } from "./DesktopContext";
-import { DesktopIcons } from "./DesktopIcons";
+import { DesktopIcons, type DesktopEntry } from "./DesktopIcons";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { barrelRoll, signConsole, useIdle, useKonami } from "./eggs";
+import { TOGGLE_SEARCH } from "./DesktopSearch";
 import { Dock, SHOW_LAB } from "./Dock";
 import { useIsMobile, useMediaQuery, useMounted } from "./hooks";
 import { LAB_WALLPAPER, useWallpaper } from "./labWallpaper";
@@ -45,7 +46,7 @@ export function Desktop() {
   const { wallpaper, lab } = useWallpaper();
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   // The desktop's own menu (right click, or Shift+F10 with the desktop focused), and where it opened.
-  const [menu, setMenu] = useState<{ x: number; y: number; keys: boolean } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; keys: boolean; entry?: DesktopEntry } | null>(null);
   const desktopRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const mounted = useMounted();
@@ -110,10 +111,10 @@ export function Desktop() {
   const desktopAvailable = state.power === "on" && !state.locked;
   const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
   // The Mac and phone app grid is modal: what lies behind it is out of reach until it closes.
-  // The dock and menu bar stay live, as on a Mac. On the Windows desktop Programs is a plain window.
-  const behindApps = state.wins.launchpad.open && !(win98 && !isMobile);
-  // The Lab icon opens the Lab's own grid in Launchpad's place. The Windows desktop has no dock, so it keeps Programs.
-  const labGrid = state.wins.launchpad.payload === LAB_LAUNCHER && !(win98 && !isMobile);
+  // The dock and menu bar stay live, as on a Mac. On the Windows desktop Programs is a plain window,
+  // while The Lab still uses the full-screen grid.
+  const labGrid = state.wins.launchpad.payload === LAB_LAUNCHER;
+  const behindApps = state.wins.launchpad.open && (!(win98 && !isMobile) || labGrid);
 
   // What had focus when each window was opened, so closing it can hand focus back.
   const openers = useRef(new Map<AppId, HTMLElement>());
@@ -143,7 +144,19 @@ export function Desktop() {
     if (before.locked !== state.locked) {
       announce(state.locked ? "Screen locked" : "Desktop unlocked");
       if (state.locked) lockButton();
-      else ((state.focused && windowFrame(state.focused)) || desktopRef.current)?.focus({ preventScroll: true });
+      else {
+        ((state.focused && windowFrame(state.focused)) || desktopRef.current)?.focus({ preventScroll: true });
+        if (before.locked && !state.locked && !isMobile && openIds.length === 0) {
+          try {
+            if (!sessionStorage.getItem("desktop-welcomed")) {
+              sessionStorage.setItem("desktop-welcomed", "1");
+              toast(win98 ? "Double-click any icon or press Ctrl+K to search" : "Double-click any icon or press ⌘K to search");
+            }
+          } catch {
+            // Storage may be unavailable in restricted browsing modes.
+          }
+        }
+      }
       return;
     }
 
@@ -155,7 +168,7 @@ export function Desktop() {
       const now = state.wins[id];
       if (was === now) continue;
       // Launchpad's slot may be showing the Lab's grid. Once closed, only the old state says which it was.
-      const name = id === "launchpad" && (now.open ? now : was).payload === LAB_LAUNCHER && !(win98 && !isMobile) ? "Lab" : windowName(id, win98);
+      const name = id === "launchpad" && (now.open ? now : was).payload === LAB_LAUNCHER ? "Lab" : windowName(id, win98);
       if (was.open && !was.minimized && (!now.open || now.minimized)) {
         said.push(`${name} ${now.open ? "minimized" : "closed"}`);
         if (!left || id === before.focused) left = id;
@@ -182,7 +195,7 @@ export function Desktop() {
       target?.focus({ preventScroll: true });
     }
     if (left && !state.wins[left].open) openers.current.delete(left);
-  }, [state, win98, isMobile, desktopAvailable]);
+  }, [state, win98, isMobile, desktopAvailable, openIds.length]);
 
   // The browser tab is named after the window in front.
   const front = state.focused && state.wins[state.focused].open && !state.wins[state.focused].minimized
@@ -210,6 +223,17 @@ export function Desktop() {
   useEffect(() => {
     window.addEventListener("keydown", nextWindow);
     return () => window.removeEventListener("keydown", nextWindow);
+  }, []);
+
+  // Command+K / Ctrl+K toggles Spotlight / Find from anywhere on the desktop.
+  const toggleSearch = useEffectEvent((event: KeyboardEvent) => {
+    if (!desktopAvailable || event.repeat || event.altKey || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+    event.preventDefault();
+    window.dispatchEvent(new Event(TOGGLE_SEARCH));
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", toggleSearch);
+    return () => window.removeEventListener("keydown", toggleSearch);
   }, []);
 
   // Windows that are fading out, and how to call each fade off.
@@ -303,14 +327,14 @@ export function Desktop() {
         style={wallpaper === "lab" ? ({ "--lab-wallpaper": `url("${lab}")` } as CSSProperties) : undefined}
         className="wallpaper fixed inset-0 overflow-clip outline-none select-none"
         onContextMenu={(e) => {
-          // Only the bare Mac desktop has a menu of its own. Everything else keeps the browser's.
-          if (e.target !== e.currentTarget || win98 || isMobile) return;
+          // Only the bare desktop has a menu of its own. Everything else keeps the browser's.
+          if (e.target !== e.currentTarget || isMobile) return;
           e.preventDefault();
           const keys = usingKeyboard();
           // The keyboard has no pointer position, so the menu opens in the middle.
           const x = keys ? window.innerWidth / 2 - 110 : e.clientX;
           const y = keys ? window.innerHeight / 2 - 70 : e.clientY;
-          setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(MENU_BAR_H + 4, Math.min(y, window.innerHeight - 150)), keys });
+          setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(win98 ? 8 : MENU_BAR_H + 4, Math.min(y, window.innerHeight - (win98 ? 190 : 180))), keys });
         }}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) {
@@ -330,13 +354,13 @@ export function Desktop() {
         )}
         {/* Each part of the chrome has its own boundary, so one failing never takes the others with it. */}
         {isMobile ? <QuietBoundary>{w98 ? <w98.PocketHome /> : <Suspense><MobileHome /></Suspense>}</QuietBoundary> : w98 ? <>
-          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+          <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} onContextMenu={(entry, at) => setMenu({ ...at, entry })} /></QuietBoundary>
           <QuietBoundary><w98.Taskbar /></QuietBoundary>
         </> : <>
           <QuietBoundary><MenuBar /></QuietBoundary>
           <div className="contents" inert={behindApps}>
             <QuietBoundary><DesktopWidgets /></QuietBoundary>
-            <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} /></QuietBoundary>
+            <QuietBoundary><DesktopIcons selected={selectedIcon} onSelect={setSelectedIcon} onContextMenu={(entry, at) => setMenu({ ...at, entry })} /></QuietBoundary>
           </div>
           <QuietBoundary><Dock /></QuietBoundary>
         </>}
@@ -345,7 +369,7 @@ export function Desktop() {
           {mounted && openIds.map((id) => <QuietBoundary key={id}><Window id={id} st={state.wins[id]} active={state.focused === id} /></QuietBoundary>)}
         </div>
         {mounted && state.wins.launchpad.open && <DismissBoundary onFail={launcherFailed}><Suspense>{labGrid ? <LabLauncher /> : <Launchpad />}</Suspense></DismissBoundary>}
-        {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} onClose={closeMenu} /></QuietBoundary>}
+        {menu && <QuietBoundary><DesktopMenu at={menu} keys={menu.keys} entry={menu.entry} onClose={closeMenu} /></QuietBoundary>}
       </main>
       {state.power === "on" && (
         <LockScreen locked={state.locked} onOpen={unlockDesktop} />

@@ -631,7 +631,8 @@
    and on a touch screen by one small line under the tile. */
 .tile-caption {
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
   justify-content: space-between;
   padding: 0.55rem var(--pad) 0.9rem;
   color: var(--muted);
@@ -651,8 +652,9 @@
     position: absolute;
     z-index: 1;
     inset: auto auto clamp(0.6rem, 1.2vw, 1.1rem) clamp(0.6rem, 1.2vw, 1.1rem);
+    max-width: calc(100% - 2 * clamp(0.6rem, 1.2vw, 1.1rem));
     padding: 0.4rem 0.75rem;
-    border-radius: 99rem;
+    border-radius: 1.125rem;
     background: rgb(255 255 255 / 88%);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
@@ -669,6 +671,24 @@
   .tile-link:focus-visible .tile-caption,
   .site:not([data-pointer]) .tile-link:hover .tile-caption {
     opacity: 1;
+  }
+
+  .tiles-captioned .tile-caption {
+    position: static;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: none;
+    padding: 0.55rem var(--pad) 0.9rem;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .tiles-captioned .tile-caption > :first-child {
+    color: var(--fg);
   }
 }
 
@@ -1949,4 +1969,19 @@
 .home-wide .section-body {
   grid-column: 1 / -1;
   max-width: none;
+}
+
+.now-list li {
+  padding-block: 0.9rem;
+  border-top: 1px dashed var(--rule);
+  color: var(--muted);
+}
+
+.now-list li:last-child {
+  border-bottom: 1px dashed var(--rule);
+}
+
+.now-list strong {
+  color: var(--fg);
+  font-weight: 600;
 }

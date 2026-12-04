@@ -49,10 +49,12 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
 
   // The Windows log on step, reset whenever the screen locks or unlocks.
   const [loggingIn, setLoggingIn] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [wasLocked, setWasLocked] = useState(locked);
   if (wasLocked !== locked) {
     setWasLocked(locked);
     setLoggingIn(false);
+    setPaused(false);
   }
   useEffect(() => {
     if (!locked || !loggingIn) return;
@@ -65,8 +67,8 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
     const enter = win98 ? () => setLoggingIn(true) : onOpen;
 
     // The screen lets itself in after a pause, but never under someone who is finding their way
-    // by keyboard, and not at all with reduced motion.
-    const timeout = prefersReducedMotion() ? 0 : window.setTimeout(() => {
+    // by keyboard, while hovering the button, or with reduced motion.
+    const timeout = paused || prefersReducedMotion() ? 0 : window.setTimeout(() => {
       if (!usingKeyboard()) enter();
     }, (win98 ? win98AutoOpenSeconds : autoOpenSeconds) * 1000);
 
@@ -87,7 +89,7 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
       window.clearTimeout(timeout);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [locked, onOpen, win98, pending]);
+  }, [locked, onOpen, win98, pending, paused]);
 
   return (
     <section
@@ -104,11 +106,13 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
         <div className="flex max-w-full flex-col items-center gap-3">
           <button
             type="button"
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
             onClick={(event) => {
               event.stopPropagation();
               onOpen();
             }}
-            className="group flex max-w-full items-center gap-3.5 rounded-full border border-white/30 bg-black/25 py-2 pr-4 pl-2 text-left shadow-lg transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="group relative overflow-hidden flex max-w-full items-center gap-3.5 rounded-full border border-white/30 bg-black/25 py-2 pr-4 pl-2 text-left shadow-lg transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <span className="size-12 shrink-0 overflow-hidden rounded-full ring-1 ring-white/35">
               {/* Resized by the image optimizer: a 48px avatar does not need the full portrait. */}
@@ -126,6 +130,7 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
               <span className="text-[13px] leading-5 text-white/85">Open desktop</span>
             </span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-white/85 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+            {locked && !paused && !win98 && <span aria-hidden="true" className="lock-pill-progress" />}
           </button>
           <p className="text-center text-xs leading-5 text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.7)]">
             {touch ? "Tap to enter" : "Click or press any key to enter"}
