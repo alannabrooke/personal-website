@@ -48,13 +48,13 @@ export default function LabPage() {
           },
         }}
       />
-      {/* A lot of white, one small line, then the pictures: the same opening as the work index. */}
-      <header className="intro intro-quiet wrap">
+      {/* The index header shared with Work and Writing: a band of air, the title, a small lead, the count. */}
+      <header className="head wrap">
         <h1 className="display">The Lab</h1>
         <p className="lead">
           Small tools and demos I built for my own work, then tidied up for yours. Everything runs in the browser and nothing is uploaded.
         </p>
-        <p className="intro-count">{labTools.length} tools</p>
+        <p className="head-end">{labTools.length} tools</p>
       </header>
       {/* Eight tools fill whole rows, four across or two on a phone, so the grid needs no closing tile. */}
       <ul className="tiles bleed" role="list">

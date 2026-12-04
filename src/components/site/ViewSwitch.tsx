@@ -93,7 +93,7 @@ const names: Record<View, string> = { list: "List", grid: "Grid", desk: "Desk" }
  *
  * On the desk, pages can be dragged about with a mouse. A drag never opens the essay; a click does.
  */
-export function ViewSwitch({ target }: { target: string }) {
+export function ViewSwitch({ target, className }: { target: string; className?: string }) {
   const view = useSyncExternalStore(subscribe, read, () => "list" as View);
 
   // A saved choice arrives after the first paint, and the list follows every change.
@@ -172,7 +172,7 @@ export function ViewSwitch({ target }: { target: string }) {
 
   return (
     <div
-      className="view-switch"
+      className={className ? `view-switch ${className}` : "view-switch"}
       role="radiogroup"
       aria-label="Layout"
       style={{ "--at": VIEWS.indexOf(view) } as CSSProperties}

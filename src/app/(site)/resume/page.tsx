@@ -1,4 +1,4 @@
-import { Page, Section } from "@/components/site/Page";
+import { Page } from "@/components/site/Page";
 import { PrintButton } from "@/components/site/PrintButton";
 import { pageMeta } from "@/components/site/seo";
 import { profile, resume } from "@/data/content";
@@ -33,42 +33,58 @@ export default function ResumePage() {
         <PrintButton />
       </header>
 
-      <Section title="Experience">
-        {resume.experience.map((job) => (
-          <article key={job.company + job.period} className="job">
-            <header>
-              <h3>{job.role}</h3>
-              <p>{job.company}</p>
+      {/* Each part: its name in the margin, then dates beside the job, so the left half of the page is used. */}
+      <section className="cv wrap" aria-labelledby="cv-experience">
+        <h2 id="cv-experience" className="section-title">
+          Experience
+        </h2>
+        <div className="cv-body">
+          {resume.experience.map((job) => (
+            <article key={job.company + job.period} className="cv-job">
               <p className="label">{job.period}</p>
-            </header>
-            <ul>
-              {job.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </Section>
-
-      <Section title="Education">
-        {resume.education.map((entry) => (
-          <article key={entry.school + entry.period} className="job">
-            <header>
-              <h3>{entry.degree}</h3>
-              <p>{entry.school}</p>
-              <p className="label">{entry.period}</p>
-            </header>
-          </article>
-        ))}
-      </Section>
-
-      <Section title="Skills">
-        <ul className="tags" role="list">
-          {resume.skills.map((skill) => (
-            <li key={skill}>{skill}</li>
+              <div>
+                <h3>{job.role}</h3>
+                <p>{job.company}</p>
+                <ul>
+                  {job.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            </article>
           ))}
-        </ul>
-      </Section>
+        </div>
+      </section>
+
+      <section className="cv wrap" aria-labelledby="cv-education">
+        <h2 id="cv-education" className="section-title">
+          Education
+        </h2>
+        <div className="cv-body">
+          {resume.education.map((entry) => (
+            <article key={entry.school + entry.period} className="cv-job">
+              <p className="label">{entry.period}</p>
+              <div>
+                <h3>{entry.degree}</h3>
+                <p>{entry.school}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="cv wrap" aria-labelledby="cv-skills">
+        <h2 id="cv-skills" className="section-title">
+          Skills
+        </h2>
+        <div className="cv-body">
+          <ul className="tags" role="list">
+            {resume.skills.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </Page>
   );
 }

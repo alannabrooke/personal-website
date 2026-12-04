@@ -4,20 +4,28 @@ import { LocalTime } from "./LocalTime";
 // Where Alanna works. Keep it in step with "location" in content/site.json.
 const TIME_ZONE = "America/Sao_Paulo";
 
-/** A few small lines at the foot of every page. */
+/** The foot of every page: the contact first, large, then a few small lines. */
 export function SiteFooter() {
   const city = profile.location.split(",")[0];
   return (
     <footer className="footer">
-      <div className="footer-grid">
+      <div className="close-top">
+        <p className="label">Contact</p>
         <div>
-          <p className="label">Contact</p>
-          <p>
+          <p className="close-mail">
             <a className="wipe" href={`mailto:${profile.email}`}>
               {profile.email}
             </a>
           </p>
           <p className="footer-note">{profile.availability}</p>
+        </div>
+      </div>
+      <div className="footer-grid">
+        <div>
+          <p className="label">Local time</p>
+          <p>
+            <LocalTime timeZone={TIME_ZONE} /> in {city}
+          </p>
         </div>
         <div>
           <p className="label">Elsewhere</p>
@@ -31,12 +39,6 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
-        </div>
-        <div>
-          <p className="label">Local time</p>
-          <p>
-            <LocalTime timeZone={TIME_ZONE} /> in {city}
-          </p>
         </div>
         <div>
           <p className="label">The other half</p>

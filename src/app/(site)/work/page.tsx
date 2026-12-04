@@ -39,11 +39,11 @@ export default function WorkPage() {
           },
         }}
       />
-      {/* A lot of white, one small line, then the pictures. */}
-      <header className="intro intro-quiet wrap">
+      {/* The index header shared with Lab and Writing: a band of air, the title, a small lead, the count. */}
+      <header className="head wrap">
         <h1 className="display">Selected work</h1>
         <p className="lead">Websites, brand systems and small tools. Each one designed and built by the same pair of hands.</p>
-        <p className="intro-count">
+        <p className="head-end">
           {studies.length} projects, {years[0]} to {years.at(-1)}
         </p>
       </header>

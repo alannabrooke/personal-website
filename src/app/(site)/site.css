@@ -16,7 +16,8 @@
   --bg: #fff;
   /* A soft black. Most of the chrome is set in --muted, and nothing on the pages is a solid black block. */
   --fg: #1b1b1d;
-  --muted: #6f7176;
+  /* #696b70 holds 4.8:1 on surface (the old #6f7176 was 4.4:1) and 5.3:1 on bg. */
+  --muted: #696b70;
   /* The grey of the header pills and of every quiet card. */
   --surface: #f3f3f4;
   --surface-2: #e8e8ea;
@@ -24,17 +25,16 @@
   /* --accent decorates (dots, marks). --accent-text is the blue that passes 4.5:1 as text. */
   --accent: #2b59ff;
   --accent-text: #1f47e0;
-  /* The raised paper of a primary button and of a page on the writing desk, the soft shadow under it, and the desk. */
+  /* The raised paper of a primary button and of a page on the writing desk, the one soft shadow
+     (buttons, the toggle thumb, the nav marker, the pointer label, desk pages), and the desk. */
   --sheet: #fff;
-  --sheet-shadow: rgb(10 10 11 / 12%);
+  --shadow: rgb(10 10 11 / 12%);
   --desk: #f3f3f4;
 
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --step-1: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
   --step-2: clamp(1.375rem, 1.2rem + 0.9vw, 2rem);
   --step-3: clamp(1.75rem, 1.35rem + 2vw, 3rem);
-  --step-4: clamp(2.25rem, 1.4rem + 4.2vw, 5rem);
-  --step-5: clamp(2.75rem, 1rem + 8.8vw, 10rem);
 
   /* --edge is the margin of the page and the gap between tiles. Text sits a pill's padding
      further in (--gutter), so headings line up with the name in the header. */
@@ -42,6 +42,8 @@
   --pad: clamp(0.9rem, 1.6vw, 1.5rem);
   --gutter: calc(var(--edge) + var(--pad));
   --space: clamp(3rem, 7vw, 7rem);
+  /* Padding above and below a section, between its dashed rule and its content. */
+  --space-s: clamp(2rem, 4.5vw, 4rem);
   --r-tile: clamp(1.75rem, 3.7vw, 4.5rem);
   --r-card: clamp(1.25rem, 2vw, 2rem);
   --bar: 2.5rem;
@@ -62,7 +64,7 @@
     --rule: rgb(245 245 246 / 16%);
     --accent-text: #8ea5ff;
     --sheet: #222327;
-    --sheet-shadow: rgb(0 0 0 / 50%);
+    --shadow: rgb(0 0 0 / 50%);
     --desk: #131416;
   }
 }
@@ -266,8 +268,8 @@
   background: var(--btn-fill-hover);
   color: var(--btn-ink-hover);
   box-shadow:
-    0 1px 2px var(--sheet-shadow),
-    0 6px 14px -6px var(--sheet-shadow);
+    0 1px 2px var(--shadow),
+    0 6px 14px -6px var(--shadow);
 }
 
 :is(.arrow-link, .button):active {
@@ -281,14 +283,14 @@
   --btn-ink: var(--fg);
   --btn-line: var(--rule);
   box-shadow:
-    0 1px 2px var(--sheet-shadow),
-    0 3px 10px -4px var(--sheet-shadow);
+    0 1px 2px var(--shadow),
+    0 3px 10px -4px var(--shadow);
 }
 
 :is(.arrow-link, .button).primary:hover {
   box-shadow:
-    0 2px 4px var(--sheet-shadow),
-    0 8px 18px -6px var(--sheet-shadow);
+    0 2px 4px var(--shadow),
+    0 8px 18px -6px var(--shadow);
 }
 
 :is(.arrow-link, .button).outline {
@@ -475,7 +477,7 @@
 .section {
   display: grid;
   gap: 1.25rem var(--edge);
-  padding-block: clamp(2rem, 4.5vw, 4rem);
+  padding-block: var(--space-s);
   border-top: 1px dashed var(--rule);
 }
 
@@ -1062,7 +1064,7 @@
 .stats dt {
   max-width: 14em;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.3;
 }
 
@@ -1488,7 +1490,7 @@
   margin-bottom: 2.5rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px dashed var(--rule);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .toc ol {
@@ -1594,7 +1596,7 @@
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .job header {
@@ -1851,7 +1853,7 @@
 .view-switch button:hover, .view-switch button[aria-checked="true"] { color: var(--fg); }
 .view-thumb {
   position: absolute; inset: .25rem auto .25rem .25rem; width: calc((100% - .5rem) / 3); border-radius: 99rem;
-  background: var(--bg); box-shadow: 0 1px 2px var(--sheet-shadow);
+  background: var(--bg); box-shadow: 0 1px 2px var(--shadow);
   translate: calc(var(--at) * 100%) 0; transition: translate .5s var(--ease-out);
 }
 @media (min-width: 64rem) {
@@ -1919,7 +1921,7 @@
   top: calc(var(--mat) + var(--my) * (100% - var(--sheet-h) - 2 * var(--mat)));
   translate: var(--dx, 0px) var(--dy, 0px); rotate: var(--r); z-index: var(--z, 0);
   border-radius: .35rem; background: var(--sheet);
-  box-shadow: 0 0 0 1px var(--rule), 0 1px 2px var(--sheet-shadow), 0 .9rem 1.8rem -.9rem var(--sheet-shadow);
+  box-shadow: 0 0 0 1px var(--rule), 0 1px 2px var(--shadow), 0 .9rem 1.8rem -.9rem var(--shadow);
   transition: rotate .45s var(--ease-out), scale .45s var(--ease-out), box-shadow .3s;
 }
 @media (min-width: 48rem) {
@@ -1931,7 +1933,7 @@
 }
 .essays[data-view="desk"] .essay:is(:hover, :focus-within, [data-drag]) {
   rotate: 0deg; scale: 1.03; z-index: 99;
-  box-shadow: 0 0 0 1px var(--rule), 0 2px 4px var(--sheet-shadow), 0 1.6rem 2.6rem -1rem var(--sheet-shadow);
+  box-shadow: 0 0 0 1px var(--rule), 0 2px 4px var(--shadow), 0 1.6rem 2.6rem -1rem var(--shadow);
 }
 .essays[data-view="desk"] .essay[data-drag] { transition: none; cursor: grabbing; }
 .essays[data-view="desk"] .essay[data-drag] a { cursor: grabbing; }
@@ -1984,4 +1986,158 @@
 .now-list strong {
   color: var(--fg);
   font-weight: 600;
+}
+
+/* ---------- The December 2026 redesign (drawn on the design canvas, tried in the plain site prototype) ---------- */
+
+/* One header for every index page: Work, Lab and Writing. A tall band of air above, the text
+   sitting on its floor: the title on the left, a small muted lead, and a count or a control on the right. */
+.head {
+  display: grid; gap: 1rem var(--edge); align-content: end; align-items: end;
+  min-height: clamp(11rem, 24vw, 19rem); padding-block: 2rem clamp(1.5rem, 3vw, 2.5rem);
+}
+.head > .lead { max-width: 30em; color: var(--muted); font-size: 0.875rem; line-height: 1.4; letter-spacing: -0.005em; }
+.head-end { color: var(--muted); font-size: 0.875rem; letter-spacing: -0.005em; }
+@media (min-width: 64rem) {
+  .head { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .head > .display { grid-column: 1 / span 2; }
+  .head > .lead { grid-column: 3; padding-left: var(--pad); }
+  .head > .head-end { grid-column: 4; justify-self: end; }
+}
+
+/* The header's current-page marker slides from link to link, like the thumb of the writing toggle. SiteNav places it. */
+.bar-nav { position: relative; }
+.nav-thumb {
+  position: absolute; left: 0; top: 50%; width: var(--w, 0); height: var(--h, 2.1rem);
+  border-radius: 99rem; background: var(--bg); box-shadow: 0 1px 2px var(--shadow);
+  opacity: 0; translate: var(--x, 0) -50%;
+}
+.nav-thumb[data-on] { opacity: 1; }
+.nav-thumb[data-moving] { transition: translate 0.5s var(--ease-out), width 0.5s var(--ease-out), opacity 0.3s; }
+.bar-nav a { position: relative; z-index: 1; }
+.bar-nav a[aria-current] { background: none; }
+
+/* On a phone or any touch screen, the header links and the layout toggle are 44px tall, like the buttons. */
+@media (pointer: coarse), (max-width: 40rem) {
+  :root:has(.site) { --bar: 2.75rem; }
+  .bar-nav a { padding-block: 0.65rem; }
+  .view-switch button { min-height: 2.75rem; }
+}
+
+/* The footer opens with the contact: one place for the email, on every page. */
+.close-top { display: grid; gap: 1rem var(--edge); padding-block: var(--space-s); border-top: 1px dashed var(--rule); }
+.close-mail { color: var(--fg); font-size: var(--step-3); letter-spacing: -0.035em; line-height: 1.02; }
+.close-top .footer-note { margin-top: 1rem; }
+.footer .footer-grid { border-top-style: dashed; }
+@media (min-width: 64rem) {
+  .close-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .close-top > div { grid-column: 3 / -1; padding-left: var(--pad); }
+  .footer .footer-grid > :first-child { grid-column: 1 / span 2; }
+}
+
+/* Essay covers: one drawn picture per essay (EssayCover), in the flat shapes of the Lab's pattern covers.
+   Shown in Grid and List, not on the Desk. */
+.essay-cover { display: none; aspect-ratio: 4 / 3; border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.essay-cover svg { display: block; width: 100%; height: 100%; transition: scale 1.2s var(--ease-soft); }
+.essay:hover .essay-cover svg { scale: 1.06; }
+
+/* Grid: big round tiles like the work index, then the title, two lines of summary and the date. No box, no tags.
+   The corner is the card radius, not the tile's: a very round corner would curve away from the words under it. */
+.essays[data-view="grid"] .essay, .essays[data-view="grid"] .essay:hover { background: none; }
+.essays[data-view="grid"] article { gap: 0.55rem; min-height: 0; padding: 0 0 1rem; }
+.essays[data-view="grid"] .essay-cover { display: block; aspect-ratio: 4 / 4.6; border-radius: var(--r-card); }
+.essays[data-view="grid"] :is(.essay-top, .essay-main) { padding-inline: 0; }
+.essays[data-view="grid"] .essay-main { order: 2; margin-top: 0.35rem; }
+.essays[data-view="grid"] .essay-top { order: 3; justify-content: flex-start; padding-right: 0; }
+.essays[data-view="grid"] .essay-title { font-size: var(--step-1); letter-spacing: -0.02em; line-height: 1.2; }
+.essays[data-view="grid"] .essay-summary {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 0.4rem; overflow: hidden;
+}
+.essays[data-view="grid"] :is(.essay-tags, .essay-go) { display: none; }
+
+/* List: tags sit under the summary, and a small cover sits under the reading time on wide screens. */
+@media (min-width: 64rem) {
+  .essays[data-view="list"] article { grid-template-rows: auto auto auto; }
+  .essays[data-view="list"] .essay-main { grid-area: 1 / 2 / 3 / 4; }
+  .essays[data-view="list"] .essay-tags { grid-area: 3 / 2 / 4 / 4; justify-content: start; }
+  .essays[data-view="list"] .essay-cover {
+    display: block; grid-area: 2 / 4 / 4 / 5; justify-self: end; width: min(100%, 10rem); border-radius: 1rem;
+  }
+}
+
+/* About: both halves of the job, what I draw beside what I ship. */
+.halves-sec { display: grid; gap: 2rem var(--edge); align-items: end; padding-block: var(--space-s) var(--space); border-top: 1px dashed var(--rule); }
+.halves-say { display: grid; gap: 1.25rem; align-content: end; }
+.halves-say .lead { max-width: 26em; color: var(--muted); }
+.halves { display: grid; gap: var(--edge); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.half { display: flex; flex-direction: column; gap: 1.25rem; min-height: 20rem; padding: var(--pad); border-radius: var(--r-card); background: var(--surface); }
+.half-stage {
+  display: grid; place-items: center; flex: 1; border-radius: calc(var(--r-card) - 0.5rem);
+  background: radial-gradient(circle, var(--rule) 1px, #0000 1.5px) 0 0 / 1rem 1rem var(--bg);
+}
+.half-code {
+  flex: 1; margin: 0; padding: 1.1rem 1.25rem; border-radius: calc(var(--r-card) - 0.5rem); background: var(--bg);
+  font: 0.8125rem / 1.7 var(--mono); white-space: pre; overflow: hidden;
+}
+.half-code i { color: var(--muted); font-style: normal; }
+@media (min-width: 64rem) { .halves-sec { grid-template-columns: repeat(2, minmax(0, 1fr)); } .halves-say { padding-right: var(--pad); } }
+@media (max-width: 30rem) { .halves-sec .halves { grid-template-columns: minmax(0, 1fr); } }
+
+/* About bento, drawn for a developer portfolio: seven cards of mixed size on four columns (two on a phone). */
+.bento-dev { display: grid; gap: var(--edge); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bento-dev > .card { grid-column: span 2; min-height: 0; }
+.bento-dev > .card-s { grid-column: span 1; min-height: 12rem; }
+@media (min-width: 64rem) {
+  .bento-dev { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(16rem, auto); }
+  .bento-dev > .card-tall { grid-row: span 2; }
+}
+.card-big { color: var(--fg); font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem); letter-spacing: -0.05em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.card-small, .card-status { color: var(--muted); font-size: 0.875rem; line-height: 1.4; letter-spacing: -0.005em; }
+.card-status::before {
+  content: ""; display: inline-block; width: 0.4rem; height: 0.4rem; margin-right: 0.5rem;
+  border-radius: 50%; background: #35b877; vertical-align: 0.1em;
+}
+.card-code { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 2rem; margin: 0; font: 0.8125rem / 1.6 var(--mono); }
+.card-code dt { color: var(--muted); }
+/* Software marks: the official Simple Icons glyphs (CC0), in ink on paper tiles, each with its name. */
+.logos { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.logos li { display: grid; justify-items: center; gap: 0.45rem; width: 4rem; color: var(--muted); font-size: 0.75rem; line-height: 1.2; text-align: center; }
+.logo { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: var(--bg); color: var(--fg); transition: translate 0.4s var(--ease-out); }
+.logos li:hover .logo { translate: 0 -0.2rem; }
+.logo svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+.card-pic { position: relative; overflow: hidden; padding: 0; }
+.card-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease-soft); }
+.card-pic:hover img { scale: 1.05; }
+.card-pill {
+  position: relative; align-self: flex-start; margin: auto 0 var(--pad) var(--pad); padding: 0.4rem 0.75rem;
+  border-radius: 99rem; background: #ffffffe0; color: #1b1b1d; font-size: 0.8125rem; line-height: 1.3;
+}
+
+/* Résumé: section name, dates, then the job, so the left half of the page is used. Print sits on the right. */
+.cv { display: grid; gap: 1.25rem var(--edge); padding-block: var(--space-s); border-top: 1px dashed var(--rule); }
+.cv-job { display: grid; gap: 0.4rem var(--edge); padding-block: 1.5rem; border-top: 1px dashed var(--rule); }
+.cv-job:first-child { padding-top: 0; border-top: 0; }
+.cv-job:last-child { padding-bottom: 0; }
+.cv-job h3 { font-size: var(--step-1); letter-spacing: -0.015em; line-height: 1.25; }
+.cv-job h3 + p { color: var(--muted); }
+.cv-job ul { margin-top: 0.9rem; padding-left: 1.2em; max-width: 44rem; }
+.cv-job li + li { margin-top: 0.4em; }
+.cv-job li::marker { color: var(--muted); }
+@media (min-width: 64rem) {
+  .cv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cv-body { grid-column: 2 / -1; }
+  .cv-job { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cv-job > .label { padding-left: var(--pad); padding-top: 0.3rem; }
+  .cv-job > div { grid-column: 2 / -1; padding-left: var(--pad); }
+  .cv-body > .tags { padding-left: var(--pad); }
+  .resume .intro > .button { grid-column: 4; justify-self: end; }
+}
+
+/* The résumé on paper: the same rows, a little tighter, and solid rules like the rest of the printout. */
+@media print {
+  .cv { grid-template-columns: 30mm minmax(0, 1fr); gap: 0 6mm; padding-block: 10pt; border-top-style: solid; }
+  .cv-body { grid-column: auto; }
+  .cv-job { grid-template-columns: 24mm minmax(0, 1fr); gap: 0 4mm; padding-block: 8pt; border-top-style: solid; break-inside: avoid; }
+  .cv-job > .label, .cv-job > div, .cv-body > .tags { grid-column: auto; padding: 0; }
+  .cv-job h3 { font-size: 13pt; }
 }
