@@ -314,6 +314,14 @@
   font-size: 0.9375rem;
 }
 
+/* On a phone or any touch screen, no button is shorter than 44px, the usual size for a finger. */
+@media (pointer: coarse), (max-width: 40rem) {
+  :is(.arrow-link, .button),
+  :is(.arrow-link, .button).sm {
+    min-height: 2.75rem;
+  }
+}
+
 /* The arrow is a mask, so it takes the colour of the label in every variation. */
 .arrow-link::after {
   content: "";
