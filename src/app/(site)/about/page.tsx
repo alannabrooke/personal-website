@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { LocalTime } from "@/components/site/LocalTime";
 import { Page } from "@/components/site/Page";
 import { JsonLd, pageMeta, person } from "@/components/site/seo";
+import { StackLogos, stackNames } from "@/components/site/StackLogos";
+import { WorkImage } from "@/components/site/WorkImage";
 import { profile, projects, resume, socials } from "@/data/content";
 import { labTools } from "@/lab/registry";
-import { getPosts, now, siteKeywords } from "@/lib/content";
+import { getPosts, hasWorkPicture, now, siteKeywords } from "@/lib/content";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata = pageMeta({
@@ -18,12 +21,22 @@ const PORTRAIT = "/portraits/calm";
 const sizes = "(min-width: 64rem) 25vw, 96vw";
 
 export default function AboutPage() {
-  const [intro, ...bio] = profile.bio;
-  const counts: [count: number, label: string, href: string][] = [
-    [projects.length, "projects", "/work"],
-    [labTools.length, "Lab tools", "/lab"],
-    [getPosts().length, "essays", "/writing"],
-  ];
+  // The second paragraph of the bio ("I do both halves of the job. ...") becomes its own section:
+  // its first sentence is the heading, the rest the lead.
+  const [intro, halves = "", ...bio] = profile.bio;
+  const halvesBreak = halves.indexOf(". ") + 1;
+  const halvesTitle = halves.slice(0, halvesBreak);
+  const halvesLead = halves.slice(halvesBreak).trim();
+  // Years of work: from the earliest start in the résumé to the newest dated thing on the site.
+  // Not today's date, because every page here is built ahead of time.
+  const posts = getPosts();
+  const firstYear = Math.min(...resume.experience.map((job) => Number.parseInt(job.period, 10)));
+  const lastYear = Math.max(...projects.map((project) => Number(project.year)), ...posts.map((post) => Number(post.date.slice(0, 4))));
+  const years = lastYear - firstYear;
+  const essays = posts.length;
+  // Skills with a mark of their own sit in the logos; the rest stay as tags.
+  const otherSkills = resume.skills.filter((skill) => !stackNames.includes(skill));
+  const github = socials.find((social) => social.id === "github");
   return (
     <Page className="about">
       <JsonLd
@@ -80,9 +93,50 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="bento bleed">
+      {halvesTitle && (
+        <section className="halves-sec wrap" aria-labelledby="halves-title">
+          <div className="halves-say">
+            <p className="label">How I work</p>
+            <h2 id="halves-title" className="display">
+              {halvesTitle}
+            </h2>
+            {halvesLead && <p className="lead">{halvesLead}</p>}
+          </div>
+          <div className="halves">
+            <section className="half" aria-labelledby="half-draw">
+              <h3 id="half-draw" className="label">
+                What I draw
+              </h3>
+              <div className="half-stage">
+                <Link className="arrow-link primary lg" href="/work">
+                  See the work
+                </Link>
+              </div>
+            </section>
+            <section className="half" aria-labelledby="half-ship">
+              <h3 id="half-ship" className="label">
+                What I ship
+              </h3>
+              <pre className="half-code">
+                <i>.button</i>
+                {` {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 99rem;
+  background: var(--sheet);
+  box-shadow: 0 1px 2px
+    var(--shadow);
+}`}
+              </pre>
+            </section>
+          </div>
+        </section>
+      )}
+
+      {/* Seven cards of mixed size, drawn for a developer portfolio. */}
+      <div className="bento-dev bleed">
         {now.length > 0 && (
-          <section className="card card-now reveal" aria-labelledby="about-now">
+          <section className="card card-tall reveal" aria-labelledby="about-now">
             <h2 id="about-now" className="label">
               Now
             </h2>
@@ -94,31 +148,36 @@ export default function AboutPage() {
           </section>
         )}
 
-        <section className="card card-count reveal" aria-labelledby="about-count" style={{ "--i": 1 } as CSSProperties}>
-          <h2 id="about-count" className="label">
-            On this site
+        <section className="card card-s reveal" aria-labelledby="about-time" style={{ "--i": 1 } as CSSProperties}>
+          <h2 id="about-time" className="label">
+            {profile.location.split(",")[0]}
           </h2>
-          <ul role="list">
-            {counts.map(([count, label, href]) => (
-              <li key={href}>
-                <Link href={href}>
-                  <span className="card-number">{count}</span>
-                  <span>{label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <p className="card-big">
+            <LocalTime timeZone="America/Sao_Paulo" />
+          </p>
+          <p className="card-status">{profile.availability}</p>
         </section>
 
-        <section className="card card-skills reveal" aria-labelledby="about-skills">
-          <h2 id="about-skills" className="label">
-            Skills
+        <section className="card card-s reveal" aria-labelledby="about-years" style={{ "--i": 2 } as CSSProperties}>
+          <h2 id="about-years" className="label">
+            Experience
           </h2>
-          <ul className="tags" role="list">
-            {resume.skills.map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </ul>
+          <p className="card-big">{years}</p>
+          <p className="card-small">years across brand, web and product</p>
+        </section>
+
+        <section className="card reveal" aria-labelledby="about-stack">
+          <h2 id="about-stack" className="label">
+            Stack
+          </h2>
+          <StackLogos />
+          {otherSkills.length > 0 && (
+            <ul className="tags" role="list">
+              {otherSkills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          )}
           <p>
             <Link className="arrow-link" href="/resume">
               Read the full résumé
@@ -126,26 +185,49 @@ export default function AboutPage() {
           </p>
         </section>
 
-        <section className="card card-contact reveal" aria-labelledby="about-contact" style={{ "--i": 1 } as CSSProperties}>
-          <h2 id="about-contact" className="label">
-            Contact
+        <Link className="card card-s card-pic reveal" href="/lab" style={{ "--i": 1 } as CSSProperties}>
+          <WorkImage
+            id="lab"
+            kind="cover"
+            alt={hasWorkPicture("lab") ? "A small white instrument with three black sliders and a round dial" : undefined}
+            color="#d9d8d5"
+            sizes="(min-width: 64rem) 25vw, 50vw"
+          />
+          <span className="card-pill">{labTools.length} Lab tools</span>
+        </Link>
+
+        <section className="card card-s reveal" aria-labelledby="about-shipped" style={{ "--i": 2 } as CSSProperties}>
+          <h2 id="about-shipped" className="label">
+            Shipped
           </h2>
-          <p className="lead">{profile.availability}.</p>
-          <ul className="card-links" role="list">
-            <li>
-              <a className="arrow-link arrow-out primary" href={`mailto:${profile.email}`}>
-                {profile.email}
+          <p className="card-big">20+</p>
+          <p className="card-small">projects designed and built solo</p>
+        </section>
+
+        <section className="card reveal" aria-labelledby="about-site">
+          <h2 id="about-site" className="label">
+            This site
+          </h2>
+          <dl className="card-code">
+            <dt>framework</dt>
+            <dd>Next.js</dd>
+            <dt>hosting</dt>
+            <dd>Cloudflare Workers</dd>
+            <dt>type</dt>
+            <dd>Geist, Geist Mono</dd>
+            <dt>pages</dt>
+            <dd>
+              {projects.length} projects, {labTools.length} tools, {essays} essays
+            </dd>
+          </dl>
+          {github && (
+            <p>
+              <a className="arrow-link arrow-out" href={github.href} target="_blank" rel="noopener noreferrer me">
+                {github.label}
+                <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
-            </li>
-            {socials.map((social) => (
-              <li key={social.id}>
-                <a className="arrow-link arrow-out" href={social.href} target="_blank" rel="noopener noreferrer me">
-                  {social.label}
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+            </p>
+          )}
         </section>
       </div>
     </Page>
