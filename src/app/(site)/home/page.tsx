@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { LocalTime } from "@/components/site/LocalTime";
 import { Page, Section } from "@/components/site/Page";
 import { JsonLd, pageMeta, person } from "@/components/site/seo";
 import { WorkImage } from "@/components/site/WorkImage";
 import { profile } from "@/data/content";
 import { labTools } from "@/lab/registry";
-import { formatDate, getCaseStudies, getPosts, siteKeywords } from "@/lib/content";
+import { formatDate, getCaseStudies, getPosts, hasWorkPicture, siteKeywords } from "@/lib/content";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata = pageMeta({
@@ -21,6 +22,7 @@ const TILE_SIZES = "(min-width: 64rem) 25vw, 50vw";
 export default function HomePage() {
   const studies = getCaseStudies().slice(0, 4);
   const posts = getPosts().slice(0, 3);
+  const tools = labTools.slice(0, 4);
   return (
     <Page>
       <JsonLd data={{ "@type": "WebSite", name: profile.name, url: absoluteUrl("/home"), author: person }} />
@@ -31,6 +33,9 @@ export default function HomePage() {
         </p>
         <h1 className="display display-long">{profile.tagline}</h1>
         <p className="lead">{profile.bio[0]}</p>
+        <p className="label">
+          {profile.availability} <span aria-hidden="true">·</span> São Paulo <LocalTime timeZone="America/Sao_Paulo" />
+        </p>
         <p className="home-links">
           <Link className="arrow-link primary" href="/work">
             See the work
@@ -42,6 +47,10 @@ export default function HomePage() {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="arrow-link outline" href="/">
             Open the desktop
+          </a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="arrow-link ghost" href="/?os=win98">
+            Boot Windows 98
           </a>
         </p>
       </header>
@@ -56,7 +65,9 @@ export default function HomePage() {
                 </span>
                 <span className="tile-caption">
                   <h3>{project.name}</h3>
-                  <span>{project.year}</span>
+                  <span>
+                    {project.role} · {project.year}
+                  </span>
                 </span>
               </Link>
             </li>
@@ -99,13 +110,25 @@ export default function HomePage() {
         </Section>
       )}
 
-      <Section title="The Lab">
-        <p className="lead">
-          {labTools.length} small tools and demos that run in the browser: {labTools.map((tool) => tool.title).join(", ")}.
-        </p>
+      <Section title="The Lab" className="home-wide">
+        <ul className="tiles" role="list">
+          {tools.map((tool, index) => (
+            <li key={tool.slug} className="reveal" style={{ "--i": index % 4 } as CSSProperties}>
+              <Link className="tile-link" href={`/lab/${tool.slug}`} prefetch data-cursor={tool.title} data-cursor-note={tool.kicker}>
+                <span className="tile media">
+                  <WorkImage id={`lab-${tool.slug}`} kind="cover" alt={hasWorkPicture(`lab-${tool.slug}`) ? tool.kicker : undefined} color={tool.accent} sizes={TILE_SIZES} />
+                </span>
+                <span className="tile-caption">
+                  <h3>{tool.title}</h3>
+                  <span>{tool.kicker}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
         <p>
           <Link className="arrow-link" href="/lab">
-            Open the Lab
+            Open the Lab ({labTools.length} tools)
           </Link>
         </p>
       </Section>

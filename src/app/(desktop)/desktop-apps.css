@@ -856,67 +856,70 @@
   color: #fff;
 }
 
-/* Stocks */
-.widget-stocks-head {
+/* Now */
+.widget-now-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.widget-stock {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  padding: 6px 0;
-  border-top: 0.5px solid rgb(60 60 67 / 18%);
 }
 
-.widget-stock-sym {
-  display: flex;
-  flex-direction: column;
-  width: 64px;
-  min-width: 0;
-  font-size: 13px;
-}
-
-.widget-stock-sym .widget-muted {
-  overflow: hidden;
-  font-size: 10.5px;
-  text-overflow: ellipsis;
+.widget-now-head .widget-muted {
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.widget-spark {
-  flex: 1;
-  min-width: 30px;
-  height: 26px;
-}
-
-.widget-stock-num {
+.widget-now-status {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  min-width: 62px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 6px 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
-.widget-stock-num > span {
-  margin-top: 1px;
-  padding: 1px 5px;
-  border-radius: 5px;
-  color: #fff;
-  font-size: 10.5px;
-  font-weight: 600;
-}
-
-.widget-stock-num .up {
+.widget-now-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 50%;
   background: #1a7f37;
 }
 
-.widget-stock-num .down {
-  background: #c9342a;
+.widget-now-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.widget-now-item {
+  padding: 6px 0;
+  border-top: 0.5px solid rgb(60 60 67 / 18%);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.widget-now-item:last-child {
+  padding-bottom: 0;
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .widget-now-item {
+    border-top-color: rgb(60 60 67 / 42%);
+  }
+}
+
+@media (forced-colors: active) {
+  .widget-now-dot {
+    forced-color-adjust: none;
+    background: Highlight;
+    border: 1px solid CanvasText;
+  }
+
+  .widget-now-item {
+    border-top-color: CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

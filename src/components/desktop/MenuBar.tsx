@@ -8,7 +8,7 @@ import { announce, focusMenuItem, menuKeyDown, windowFrame } from "./a11y";
 import { APPS, LAB_LAUNCHER } from "./apps";
 import { BrandMark } from "./BrandMark";
 import { useDesktop } from "./DesktopContext";
-import { DesktopSearch, SITE_PAGES } from "./DesktopSearch";
+import { DesktopSearch, SITE_PAGES, TOGGLE_SEARCH } from "./DesktopSearch";
 import { SHOW_LAB } from "./Dock";
 import { useNowMinutes } from "./hooks";
 import { useWallpaper } from "./labWallpaper";
@@ -65,6 +65,12 @@ export function MenuBar() {
       window.removeEventListener("keydown", onKey);
     };
   }, [openMenu]);
+
+  useEffect(() => {
+    const toggle = () => setMenu((prev) => (prev?.id === "search" ? null : { id: "search" }));
+    window.addEventListener(TOGGLE_SEARCH, toggle);
+    return () => window.removeEventListener(TOGGLE_SEARCH, toggle);
+  }, []);
 
   const openWindows = (Object.keys(state.wins) as AppId[])
     .filter((id) => state.wins[id].open)
@@ -229,7 +235,7 @@ export function MenuBar() {
       id: "help",
       label: "Help",
       items: [
-        { label: "Search this Desktop…", action: () => setOpenMenu("search") },
+        { label: "Search this Desktop…", hint: "⌘K", action: () => setOpenMenu("search") },
         ...(app === "terminal" ? [{ label: "Terminal Commands", action: command("terminal-help") }] : []),
         { label: "Contact Me", action: () => openApp("mail") },
       ],

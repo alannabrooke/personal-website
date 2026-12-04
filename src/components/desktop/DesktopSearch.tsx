@@ -22,6 +22,9 @@ type Result = {
   color?: string;
 };
 
+/** Fire this on `window` to toggle the desktop search dialog from anywhere. */
+export const TOGGLE_SEARCH = "desktop:toggle-search";
+
 /** The pages beside the desktop: the same content as plain, linkable web pages. */
 export const SITE_PAGES = [
   { title: "Work", href: "/work", keywords: "case studies projects portfolio" },

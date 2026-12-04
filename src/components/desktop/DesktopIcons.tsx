@@ -6,7 +6,7 @@ import { desktopPhotos } from "@/data/content";
 import { cx } from "@/lib/cx";
 import { preloadApp } from "./apps";
 import { useDesktopActions } from "./DesktopContext";
-import { DocumentIcon, FolderIcon } from "./icons";
+import { DocumentIcon, FolderIcon, TrashIcon } from "./icons";
 import { osInsets, useOs } from "./os";
 import type { AppId } from "./types";
 
@@ -44,6 +44,9 @@ export const DesktopIcons = memo(function DesktopIcons({
   const inset = osInsets(os);
   /** How the press under way began: with a mouse or not, and on the icon that was already selected or not. */
   const press = useRef({ mouse: false, selected: false });
+  const entries: Entry[] = win98
+    ? [...ENTRIES, { key: "trash", label: "Recycle Bin", icon: <TrashIcon />, app: "trash" }]
+    : ENTRIES;
 
   return (
     <div
@@ -53,7 +56,7 @@ export const DesktopIcons = memo(function DesktopIcons({
         win98 ? "left-2 flex-wrap" : "right-2 flex-wrap-reverse",
       )}
     >
-      {ENTRIES.map((e, index) => {
+      {entries.map((e, index) => {
         const isSel = selected === e.key;
         const open = () => {
           onSelect(null);

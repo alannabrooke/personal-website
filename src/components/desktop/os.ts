@@ -101,31 +101,43 @@ async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => 
   } catch {
     // The reveal still runs without the WebGL edge.
   }
+  if (to === "mac") {
+    const img = new Image();
+    img.src = "/portraits/smile-1333.webp";
+    await Promise.race([img.decode().catch(() => {}), new Promise<void>((r) => setTimeout(r, 80))]);
+  }
   root.classList.add("os-switching");
+  root.style.setProperty("--os-x", `${origin.x}px`);
+  root.style.setProperty("--os-y", `${origin.y}px`);
   if (smooth) {
     // The soft edge is a CSS mask that reads these (see globals.css).
     root.classList.add("os-smooth");
-    root.style.setProperty("--os-x", `${origin.x}px`);
-    root.style.setProperty("--os-y", `${origin.y}px`);
+    root.style.setProperty("--os-feather", `${band * 0.6}px`);
   }
   const transition = document.startViewTransition(() => flushSync(apply));
 
   transition.ready
     .then(() => {
       const { x, y } = origin;
-      const max = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + band;
+      const overshoot = smooth ? band * 1.45 : band * 1.15;
+      const max = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + overshoot;
       const radii = Array.from({ length: STEPS + 1 }, (_, i) => ease(i / STEPS) * max);
       const animation = root.animate(
-        smooth
-          ? { "--os-r": radii.map((r) => `${r}px`) }
-          : { clipPath: radii.map((r) => `circle(${r}px at ${x}px ${y}px)`) },
-        { duration, easing: "linear", pseudoElement: "::view-transition-new(root)" },
+        { "--os-r": radii.map((r) => `${r}px`) },
+        { duration, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(root)" },
       );
+      const started = performance.now();
       const tick = () => {
         if (!switching) return;
-        const t = Math.min(Number(animation.currentTime ?? 0) / duration, 1);
-        wipe?.draw(ease(t) * max, performance.now());
-        if (t < 1) requestAnimationFrame(tick);
+        const rawTime = animation.currentTime;
+        const elapsed = typeof rawTime === "number" ? rawTime : performance.now() - started;
+        const t = Math.min(Math.max(elapsed / duration, 0), 1);
+        if (t < 1) {
+          wipe?.draw(ease(t) * max, performance.now());
+          requestAnimationFrame(tick);
+        } else {
+          wipe?.clear();
+        }
       };
       tick();
     })
@@ -137,6 +149,7 @@ async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => 
     root.classList.remove("os-switching", "os-smooth");
     root.style.removeProperty("--os-x");
     root.style.removeProperty("--os-y");
+    root.style.removeProperty("--os-feather");
   });
 }
 

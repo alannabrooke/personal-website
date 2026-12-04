@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { useDesktopPreferences } from "@/components/apps/library/storage";
+import { cx } from "@/lib/cx";
 import { useDesktopActions } from "./DesktopContext";
 import { SHOW_LAB } from "./Dock";
 import { MenuDropdown, SEP, type MenuItem } from "./MenuBar";
+import { useOs, useSwitchOs } from "./os";
 import { useTimeMachine } from "./portrait/timeMachine";
 
 /** The menu a right click (or Shift+F10) on the bare desktop opens. */
@@ -15,7 +18,10 @@ export function DesktopMenu({ at, keys, onClose }: {
   onClose: (refocus: boolean) => void;
 }) {
   const { openApp } = useDesktopActions();
+  const [preferences, setPreferences] = useDesktopPreferences();
   const [timeMachine, setTimeMachine] = useTimeMachine();
+  const win98 = useOs() === "win98";
+  const switchOs = useSwitchOs();
 
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
@@ -35,16 +41,27 @@ export function DesktopMenu({ at, keys, onClose }: {
     };
   }, [onClose]);
 
-  const items: MenuItem[] = [
-    { label: "Change Wallpaper…", action: () => openApp("settings") },
-    { label: "Time Machine", checked: timeMachine, action: () => setTimeMachine(!timeMachine) },
-    SEP,
-    { label: "Show Lab", action: () => window.dispatchEvent(new Event(SHOW_LAB)) },
-    { label: "About This Site", action: () => openApp("about") },
-  ];
+  const items: MenuItem[] = win98
+    ? [
+        { label: "The Lab", action: () => window.dispatchEvent(new Event(SHOW_LAB)) },
+        { label: "New Note", action: () => openApp("notes") },
+        { label: "Classic Website", hint: "↗", action: () => window.open("/home", "_blank", "noopener") },
+        SEP,
+        { label: "Switch to Mac", action: () => switchOs() },
+        SEP,
+        { label: "Properties…", action: () => openApp("settings") },
+      ]
+    : [
+        { label: "Change Wallpaper…", action: () => openApp("settings") },
+        { label: "Time Machine", checked: timeMachine, action: () => setTimeMachine(!timeMachine) },
+        { label: "Show Widgets", checked: preferences.showWidgets, action: () => setPreferences((c) => ({ ...c, showWidgets: !c.showWidgets })) },
+        SEP,
+        { label: "Show Lab", action: () => window.dispatchEvent(new Event(SHOW_LAB)) },
+        { label: "About This Site", action: () => openApp("about") },
+      ];
 
   return (
-    <div data-desktop-menu>
+    <div data-desktop-menu className={cx(win98 && "w98 win-desktop-menu")}>
       <MenuDropdown items={items} label="Desktop" at={at} focus={keys ? "first" : undefined} onDone={() => onClose(false)} onLeave={() => onClose(true)} />
     </div>
   );

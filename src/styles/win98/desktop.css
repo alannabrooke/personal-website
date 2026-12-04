@@ -317,6 +317,69 @@
   border-bottom: 1px solid var(--button-highlight);
 }
 
+/* Desktop right-click menu in Windows 98 mode (DesktopMenu.tsx) */
+.win-desktop-menu * {
+  border-radius: 0;
+  font-weight: normal;
+}
+
+.win-desktop-menu [role="menu"] {
+  min-width: 170px;
+  padding: 3px;
+  border: none;
+  border-radius: 0;
+  color: #000000;
+  background: var(--surface);
+  box-shadow: var(--border-window-outer), var(--border-window-inner);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: "Pixelated MS Sans Serif", Arial;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  animation: none;
+}
+
+.win-desktop-menu [role="menuitem"],
+.win-desktop-menu [role="menuitem"]:not(:disabled):active {
+  min-width: 0;
+  min-height: 0;
+  height: 20px;
+  padding: 0 10px 0 4px;
+  color: #000000;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  text-shadow: none;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.win-desktop-menu [role="menuitem"]:enabled:hover,
+.win-desktop-menu [role="menuitem"]:focus-visible {
+  color: #ffffff;
+  background: var(--dialog-blue);
+  outline: none;
+  text-shadow: none;
+}
+
+.win-desktop-menu [role="menuitem"]:enabled:hover *,
+.win-desktop-menu [role="menuitem"]:focus-visible * {
+  color: #ffffff;
+}
+
+.win-desktop-menu [role="menuitem"]:disabled {
+  color: var(--button-shadow);
+  text-shadow: 1px 1px 0 var(--button-highlight);
+}
+
+.win-desktop-menu [role="menu"] > [role="separator"] {
+  height: 2px;
+  margin: 3px 1px;
+  background: none;
+  border-top: 1px solid var(--button-shadow);
+  border-bottom: 1px solid var(--button-highlight);
+}
+
 /* Programs: the app grid (Launchpad.tsx) drawn as a folder window */
 .launchpad.win-programs {
   /* Position and size come from Launchpad.tsx. */
@@ -562,9 +625,25 @@
   box-shadow: var(--border-field);
 }
 
+.win-lock-dialog .status-bar {
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 2px;
+}
+
 .win-lock-dialog .status-bar-field {
   padding: 3px 6px;
   font-size: 12px;
+}
+
+.win-lock-dialog .win-lock-switch {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 /* Chunky blocks that fill up while the settings "load". */

@@ -13,7 +13,7 @@ function Frame({ name, className, priority, onReady }: { name: "smile" | "glance
         src={`/portraits/${name}-1333.webp`}
         alt=""
         draggable={false}
-        decoding="async"
+        decoding={priority ? "sync" : "async"}
         fetchPriority={priority ? "high" : "low"}
         className={className}
         // Decoded before it is ever shown, so the first cross-fade does not stall on it.

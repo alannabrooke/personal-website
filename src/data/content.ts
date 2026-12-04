@@ -25,6 +25,7 @@ export const profile = {
   tagline: site.tagline,
   description: site.description,
   availability: site.availability,
+  now: site.now as string[],
   bio: site.bio as string[],
 };
 

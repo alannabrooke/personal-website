@@ -49,10 +49,12 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
 
   // The Windows log on step, reset whenever the screen locks or unlocks.
   const [loggingIn, setLoggingIn] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [wasLocked, setWasLocked] = useState(locked);
   if (wasLocked !== locked) {
     setWasLocked(locked);
     setLoggingIn(false);
+    setPaused(false);
   }
   useEffect(() => {
     if (!locked || !loggingIn) return;
@@ -65,8 +67,8 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
     const enter = win98 ? () => setLoggingIn(true) : onOpen;
 
     // The screen lets itself in after a pause, but never under someone who is finding their way
-    // by keyboard, and not at all with reduced motion.
-    const timeout = prefersReducedMotion() ? 0 : window.setTimeout(() => {
+    // by keyboard, while hovering the button, or with reduced motion.
+    const timeout = paused || prefersReducedMotion() ? 0 : window.setTimeout(() => {
       if (!usingKeyboard()) enter();
     }, (win98 ? win98AutoOpenSeconds : autoOpenSeconds) * 1000);
 
@@ -87,7 +89,7 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
       window.clearTimeout(timeout);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [locked, onOpen, win98, pending]);
+  }, [locked, onOpen, win98, pending, paused]);
 
   return (
     <section
@@ -104,6 +106,8 @@ export const LockScreen = memo(function LockScreen({ locked, onOpen }: { locked:
         <div className="flex max-w-full flex-col items-center gap-3">
           <button
             type="button"
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
             onClick={(event) => {
               event.stopPropagation();
               onOpen();

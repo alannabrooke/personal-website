@@ -9,6 +9,7 @@ import { DesktopIcons } from "./DesktopIcons";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopWidgets } from "./DesktopWidgets";
 import { barrelRoll, signConsole, useIdle, useKonami } from "./eggs";
+import { TOGGLE_SEARCH } from "./DesktopSearch";
 import { Dock, SHOW_LAB } from "./Dock";
 import { useIsMobile, useMediaQuery, useMounted } from "./hooks";
 import { LAB_WALLPAPER, useWallpaper } from "./labWallpaper";
@@ -110,10 +111,10 @@ export function Desktop() {
   const desktopAvailable = state.power === "on" && !state.locked;
   const openIds = (Object.keys(state.wins) as AppId[]).filter((id) => id !== "launchpad" && state.wins[id].open);
   // The Mac and phone app grid is modal: what lies behind it is out of reach until it closes.
-  // The dock and menu bar stay live, as on a Mac. On the Windows desktop Programs is a plain window.
-  const behindApps = state.wins.launchpad.open && !(win98 && !isMobile);
-  // The Lab icon opens the Lab's own grid in Launchpad's place. The Windows desktop has no dock, so it keeps Programs.
-  const labGrid = state.wins.launchpad.payload === LAB_LAUNCHER && !(win98 && !isMobile);
+  // The dock and menu bar stay live, as on a Mac. On the Windows desktop Programs is a plain window,
+  // while The Lab still uses the full-screen grid.
+  const labGrid = state.wins.launchpad.payload === LAB_LAUNCHER;
+  const behindApps = state.wins.launchpad.open && (!(win98 && !isMobile) || labGrid);
 
   // What had focus when each window was opened, so closing it can hand focus back.
   const openers = useRef(new Map<AppId, HTMLElement>());
@@ -155,7 +156,7 @@ export function Desktop() {
       const now = state.wins[id];
       if (was === now) continue;
       // Launchpad's slot may be showing the Lab's grid. Once closed, only the old state says which it was.
-      const name = id === "launchpad" && (now.open ? now : was).payload === LAB_LAUNCHER && !(win98 && !isMobile) ? "Lab" : windowName(id, win98);
+      const name = id === "launchpad" && (now.open ? now : was).payload === LAB_LAUNCHER ? "Lab" : windowName(id, win98);
       if (was.open && !was.minimized && (!now.open || now.minimized)) {
         said.push(`${name} ${now.open ? "minimized" : "closed"}`);
         if (!left || id === before.focused) left = id;
@@ -210,6 +211,17 @@ export function Desktop() {
   useEffect(() => {
     window.addEventListener("keydown", nextWindow);
     return () => window.removeEventListener("keydown", nextWindow);
+  }, []);
+
+  // Command+K / Ctrl+K toggles Spotlight / Find from anywhere on the desktop.
+  const toggleSearch = useEffectEvent((event: KeyboardEvent) => {
+    if (!desktopAvailable || event.repeat || event.altKey || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+    event.preventDefault();
+    window.dispatchEvent(new Event(TOGGLE_SEARCH));
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", toggleSearch);
+    return () => window.removeEventListener("keydown", toggleSearch);
   }, []);
 
   // Windows that are fading out, and how to call each fade off.
@@ -303,14 +315,14 @@ export function Desktop() {
         style={wallpaper === "lab" ? ({ "--lab-wallpaper": `url("${lab}")` } as CSSProperties) : undefined}
         className="wallpaper fixed inset-0 overflow-clip outline-none select-none"
         onContextMenu={(e) => {
-          // Only the bare Mac desktop has a menu of its own. Everything else keeps the browser's.
-          if (e.target !== e.currentTarget || win98 || isMobile) return;
+          // Only the bare desktop has a menu of its own. Everything else keeps the browser's.
+          if (e.target !== e.currentTarget || isMobile) return;
           e.preventDefault();
           const keys = usingKeyboard();
           // The keyboard has no pointer position, so the menu opens in the middle.
           const x = keys ? window.innerWidth / 2 - 110 : e.clientX;
           const y = keys ? window.innerHeight / 2 - 70 : e.clientY;
-          setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(MENU_BAR_H + 4, Math.min(y, window.innerHeight - 150)), keys });
+          setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(win98 ? 8 : MENU_BAR_H + 4, Math.min(y, window.innerHeight - (win98 ? 190 : 180))), keys });
         }}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) {

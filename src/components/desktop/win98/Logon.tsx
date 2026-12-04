@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { portraitPhoto, profile } from "@/data/content";
 import { useNowMinutes } from "../hooks";
+import { useSwitchOs } from "../os";
 import { WindowsFlag } from "./WindowsFlag";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -14,6 +15,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: 
 export function Win98Logon({ touch, loggingIn, onLogOn }: { touch: boolean; loggingIn: boolean; onLogOn: () => void }) {
   const now = useNowMinutes();
   const date = now === null ? null : new Date(now * 60_000);
+  const switchOs = useSwitchOs();
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto p-4">
       <div className="w98 window win-lock-dialog my-auto">
@@ -50,6 +52,11 @@ export function Win98Logon({ touch, loggingIn, onLogOn }: { touch: boolean; logg
             <time dateTime={date?.toISOString()}>{date && `${dateFormat.format(date)}, ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}</time>
           </p>
           <p className="status-bar-field">{loggingIn ? "Logging on…" : touch ? "Tap your name" : "Or press any key"}</p>
+          {!loggingIn && (
+            <button type="button" data-os-toggle className="win-lock-switch" onClick={(e) => switchOs(e.currentTarget)}>
+              Switch to Mac
+            </button>
+          )}
         </div>
       </div>
     </div>
