@@ -24,6 +24,10 @@
   /* --accent decorates (dots, marks). --accent-text is the blue that passes 4.5:1 as text. */
   --accent: #2b59ff;
   --accent-text: #1f47e0;
+  /* The raised paper of a primary button and of a page on the writing desk, the soft shadow under it, and the desk. */
+  --sheet: #fff;
+  --sheet-shadow: rgb(10 10 11 / 12%);
+  --desk: #f3f3f4;
 
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --step-1: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
@@ -57,6 +61,9 @@
     --surface-2: #232427;
     --rule: rgb(245 245 246 / 16%);
     --accent-text: #8ea5ff;
+    --sheet: #222327;
+    --sheet-shadow: rgb(0 0 0 / 50%);
+    --desk: #131416;
   }
 }
 
@@ -219,61 +226,139 @@
   background-size: 100% 1px;
 }
 
-/* A pill with an arrow in a disc. The disc rolls across on hover. */
+/* Buttons. A pill in four variations (secondary by default, .primary, .outline, .ghost) and three
+   sizes (.sm, default, .lg). Secondary is a grey pill. Labels start in ink and fade to muted on hover;
+   primary is a raised paper pill with a hairline and a soft shadow.
+   .button is for a <button> or a link; .arrow-link is the same pill with an arrow after the label. */
 .arrow-link,
 .button {
+  --btn-fill: var(--surface);
+  --btn-fill-hover: var(--surface);
+  --btn-ink: var(--fg);
+  --btn-ink-hover: var(--muted);
+  --btn-line: transparent;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
-  gap: 0.7rem;
+  gap: 0.45rem;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0.35rem 0.4rem 0.35rem 1.1rem;
-  border: 0;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 1.2rem;
+  border: 1px solid var(--btn-line);
   border-radius: 99rem;
-  background: var(--surface);
-  color: var(--fg);
-  font: 400 0.875rem / 1.2 var(--sans);
+  background: var(--btn-fill);
+  color: var(--btn-ink);
+  font: 400 0.875rem / 1 var(--sans);
   letter-spacing: -0.005em;
+  text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.button {
-  padding-inline: 1.1rem;
-}
-
-.arrow-link::after {
-  content: "\2192";
-  content: "\2192" / "";
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--fg);
-  font-size: 0.875rem;
   transition:
-    rotate 0.5s var(--ease-out),
-    background-color 0.3s;
+    color 0.3s,
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    scale 0.3s var(--ease-out);
 }
 
+/* On hover the label fades a little and the pill lifts onto a soft shadow. */
+:is(.arrow-link, .button):hover {
+  background: var(--btn-fill-hover);
+  color: var(--btn-ink-hover);
+  box-shadow:
+    0 1px 2px var(--sheet-shadow),
+    0 6px 14px -6px var(--sheet-shadow);
+}
+
+:is(.arrow-link, .button):active {
+  scale: 0.98;
+}
+
+/* Variations. */
+:is(.arrow-link, .button).primary {
+  --btn-fill: var(--sheet);
+  --btn-fill-hover: var(--sheet);
+  --btn-ink: var(--fg);
+  --btn-line: var(--rule);
+  box-shadow:
+    0 1px 2px var(--sheet-shadow),
+    0 3px 10px -4px var(--sheet-shadow);
+}
+
+:is(.arrow-link, .button).primary:hover {
+  box-shadow:
+    0 2px 4px var(--sheet-shadow),
+    0 8px 18px -6px var(--sheet-shadow);
+}
+
+:is(.arrow-link, .button).outline {
+  --btn-fill: transparent;
+  --btn-fill-hover: transparent;
+  --btn-line: var(--muted);
+}
+
+:is(.arrow-link, .button).outline:hover {
+  --btn-line: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+:is(.arrow-link, .button).ghost {
+  --btn-fill: transparent;
+}
+
+/* Sizes. */
+:is(.arrow-link, .button).sm {
+  min-height: 2rem;
+  padding: 0 0.9rem;
+  font-size: 0.8125rem;
+}
+
+:is(.arrow-link, .button).lg {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-size: 0.9375rem;
+}
+
+/* On a phone or any touch screen, no button is shorter than 44px, the usual size for a finger. */
+@media (pointer: coarse), (max-width: 40rem) {
+  :is(.arrow-link, .button),
+  :is(.arrow-link, .button).sm {
+    min-height: 2.75rem;
+  }
+}
+
+/* The arrow is a mask, so it takes the colour of the label in every variation. */
+.arrow-link::after {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: translate 0.4s var(--ease-out), rotate 0.4s var(--ease-out);
+}
+
+.arrow-link:is(:hover, :focus-visible)::after {
+  translate: 0.1875rem 0;
+}
+
+/* Leaves the site: the same arrow, pointing up and out. */
 .arrow-out::after {
-  content: "\2197\FE0E";
-  content: "\2197\FE0E" / "";
-}
-
-.arrow-link:hover,
-.button:hover {
-  background: var(--surface-2);
-}
-
-.arrow-link:hover::after {
   rotate: -45deg;
 }
 
-.arrow-out:hover::after {
-  rotate: 45deg;
+.arrow-out:is(:hover, :focus-visible)::after {
+  translate: 0.125rem -0.125rem;
+}
+
+.button:disabled,
+:is(.arrow-link, .button)[aria-disabled="true"] {
+  --btn-fill-hover: var(--btn-fill);
+  --btn-ink: color-mix(in srgb, var(--muted) 55%, transparent);
+  --btn-ink-hover: var(--btn-ink);
+  box-shadow: none;
+  scale: none;
+  cursor: not-allowed;
 }
 
 .tags {
@@ -1303,12 +1388,18 @@
   gap: 0.375rem;
 }
 
-.card :is(.tags li, .arrow-link) {
+.card .tags li {
   background: var(--bg);
 }
 
-.card .arrow-link::after {
-  background: var(--surface);
+/* On a grey card the secondary pill goes a step darker so it still shows; the primary stays paper. */
+.card :is(.arrow-link, .button):not(.primary, .outline, .ghost) {
+  --btn-fill: var(--surface-2);
+  --btn-fill-hover: var(--surface-2);
+}
+
+.card :is(.arrow-link, .button).ghost {
+  --btn-fill-hover: var(--surface-2);
 }
 
 @media (min-width: 64rem) {
@@ -1726,12 +1817,132 @@
   }
 }
 
+/* ---------- Writing: one list of essays, three layouts (List, Grid, Desk). components/site/ViewSwitch.tsx sets data-view. ---------- */
+
+.view-switch {
+  position: relative; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-self: start; padding: .25rem; border-radius: 99rem; background: var(--surface);
+}
+.view-switch button {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 2.25rem; padding: 0 .95rem; border: 0; border-radius: 99rem; background: none; cursor: pointer;
+  color: var(--muted); font: 400 .875rem/1 var(--sans); letter-spacing: -.005em; transition: color .3s;
+}
+.view-switch button:hover, .view-switch button[aria-checked="true"] { color: var(--fg); }
+.view-thumb {
+  position: absolute; inset: .25rem auto .25rem .25rem; width: calc((100% - .5rem) / 3); border-radius: 99rem;
+  background: var(--bg); box-shadow: 0 1px 2px var(--sheet-shadow);
+  translate: calc(var(--at) * 100%) 0; transition: translate .5s var(--ease-out);
+}
+@media (min-width: 64rem) {
+  .intro > .view-switch { grid-column: 4; justify-self: end; }
+}
+
+.essays { margin-top: 1rem; }
+.essay { position: relative; }
+.essay article { position: relative; }
+.essay-top { display: flex; justify-content: space-between; gap: 1rem; }
+.essay-main { min-width: 0; }
+.essay-title {
+  font-size: var(--step-2); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; text-wrap: balance;
+  transition: translate .45s var(--ease-out);
+}
+.essay-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.essay-summary { max-width: 40rem; margin-top: .75rem; color: var(--muted); text-wrap: pretty; }
+.essay-opening, .essay-go, .essays-hint { display: none; }
+
+/* List: dated rows on dashed rules */
+.essays[data-view="list"] .essay { border-top: 1px dashed var(--rule); }
+.essays[data-view="list"] .essay:last-child { border-bottom: 1px dashed var(--rule); }
+.essays[data-view="list"] article { display: grid; gap: .9rem var(--edge); padding-block: clamp(1.25rem, 2.5vw, 2.25rem); }
+.essays[data-view="list"] .essay:hover .essay-title { translate: .6rem; }
+@media (min-width: 64rem) {
+  .essays[data-view="list"] article { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .essays[data-view="list"] .essay-top { display: contents; }
+  .essays[data-view="list"] time { grid-area: 1 / 1; padding-top: .5rem; }
+  .essays[data-view="list"] .essay-main { grid-area: 1 / 2 / 3 / 4; }
+  .essays[data-view="list"] .essay-read { grid-area: 1 / 4; justify-self: end; padding-top: .5rem; }
+  .essays[data-view="list"] .essay-tags { grid-area: 2 / 4; justify-content: end; align-self: start; }
+}
+
+/* Grid: one card per essay */
+.essays[data-view="grid"] { display: grid; gap: var(--edge); }
+@media (min-width: 40rem) { .essays[data-view="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 80rem) { .essays[data-view="grid"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.essays[data-view="grid"] .essay { border-radius: var(--r-card); background: var(--surface); transition: background-color .3s; }
+.essays[data-view="grid"] .essay:hover { background: var(--surface-2); }
+.essays[data-view="grid"] article {
+  display: flex; flex-direction: column; gap: 1rem; height: 100%; min-height: clamp(19rem, 30vw, 26rem);
+  padding: clamp(1.1rem, 1.6vw, 1.6rem);
+}
+.essays[data-view="grid"] .essay-top { align-items: center; padding-right: 2.75rem; }
+.essays[data-view="grid"] .essay-main { margin-top: auto; }
+.essays[data-view="grid"] .essay-summary { font-size: .875rem; line-height: 1.45; }
+.essays[data-view="grid"] .essay-tags li { background: var(--bg); }
+.essays[data-view="grid"] .essay-go {
+  position: absolute; top: clamp(.8rem, 1.2vw, 1.2rem); right: clamp(.8rem, 1.2vw, 1.2rem);
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--bg); font-size: .875rem; transition: rotate .5s var(--ease-out);
+}
+.essays[data-view="grid"] .essay:hover .essay-go { rotate: -45deg; }
+
+/* Desk: the essays as loose first pages on a desk mat */
+.essays[data-view="desk"] {
+  --sheet-w: clamp(14rem, 21vw, 18rem); --sheet-h: calc(var(--sheet-w) * 1.32); --mat: clamp(.9rem, 2.5vw, 2.5rem);
+  position: relative; height: calc(var(--sheet-h) * 3.05 + 2 * var(--mat)); border-radius: var(--r-card);
+  background: radial-gradient(circle, var(--rule) 1px, #0000 1.5px) 0 0 / 1.25rem 1.25rem var(--desk);
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+.essays[data-view="desk"] .essay {
+  position: absolute; width: var(--sheet-w); height: var(--sheet-h);
+  left: calc(var(--mat) + var(--mx) * (100% - var(--sheet-w) - 2 * var(--mat)));
+  top: calc(var(--mat) + var(--my) * (100% - var(--sheet-h) - 2 * var(--mat)));
+  translate: var(--dx, 0px) var(--dy, 0px); rotate: var(--r); z-index: var(--z, 0);
+  border-radius: .35rem; background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--rule), 0 1px 2px var(--sheet-shadow), 0 .9rem 1.8rem -.9rem var(--sheet-shadow);
+  transition: rotate .45s var(--ease-out), scale .45s var(--ease-out), box-shadow .3s;
+}
+@media (min-width: 48rem) {
+  .essays[data-view="desk"] { height: calc(var(--sheet-h) * 1.5 + 2 * var(--mat)); }
+  .essays[data-view="desk"] .essay {
+    left: calc(var(--mat) + var(--x) * (100% - var(--sheet-w) - 2 * var(--mat)));
+    top: calc(var(--mat) + var(--y) * (100% - var(--sheet-h) - 2 * var(--mat)));
+  }
+}
+.essays[data-view="desk"] .essay:is(:hover, :focus-within, [data-drag]) {
+  rotate: 0deg; scale: 1.03; z-index: 99;
+  box-shadow: 0 0 0 1px var(--rule), 0 2px 4px var(--sheet-shadow), 0 1.6rem 2.6rem -1rem var(--sheet-shadow);
+}
+.essays[data-view="desk"] .essay[data-drag] { transition: none; cursor: grabbing; }
+.essays[data-view="desk"] .essay[data-drag] a { cursor: grabbing; }
+.essays[data-view="desk"] article { display: flex; flex-direction: column; gap: .8rem; height: 100%; padding: 1.1rem 1.15rem; }
+.essays[data-view="desk"] .essay-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.essays[data-view="desk"] .essay-title { font-size: 1.375rem; line-height: 1.08; }
+.essays[data-view="desk"] .essay-summary { display: none; }
+.essays[data-view="desk"] .essay-opening {
+  display: block; flex: 1; min-height: 0; margin-top: .7rem; overflow: hidden; color: var(--muted);
+  font-size: .78rem; line-height: 1.5; -webkit-mask-image: linear-gradient(#000 55%, #0000); mask-image: linear-gradient(#000 55%, #0000);
+}
+.essays[data-view="desk"] .essay-tags li { padding: .25rem .6rem; font-size: .75rem; }
+.essays[data-view="desk"] ~ .essays-hint { display: block; margin-top: .9rem; text-align: center; }
+.hint-coarse { display: none; }
+@media not ((hover: hover) and (pointer: fine)) {
+  .hint-fine { display: none; }
+  .hint-coarse { display: inline; }
+}
+
+/* Changing layout: only the essays travel, the rest of the page stays put. */
+:root[data-view-switch] { view-transition-name: none; }
+::view-transition-group(.essay) { animation-duration: .6s; animation-timing-function: var(--ease-out); }
+::view-transition-old(.essay), ::view-transition-new(.essay) { height: 100%; }
+.essay-top .label { white-space: nowrap; }
+
 /* ---------- Home ---------- */
 
 .home-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.75rem;
+  gap: var(--edge);
 }
 
 /* The work tiles want the full width under the title, not the reading measure of a section. */

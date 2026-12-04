@@ -11,5 +11,14 @@
 	"services": [
 		{ "binding": "WORKER_SELF_REFERENCE", "service": "personal-website" }
 	],
-	"images": { "binding": "IMAGES" }
+	"images": { "binding": "IMAGES" },
+	// Pull request branches are built as Worker Previews (`wrangler preview`), which only get the
+	// bindings listed here. Without this block that command stops with an error and the
+	// "Workers Builds" check on every pull request fails.
+	// The preview command is set in the Cloudflare dashboard (Settings, Builds, Previews) to
+	// `npx opennextjs-cloudflare populateCache remote && npx wrangler preview`: a preview needs its
+	// page cache filled first, as the production deploy does for itself.
+	"previews": {
+		"images": { "binding": "IMAGES" }
+	}
 }
