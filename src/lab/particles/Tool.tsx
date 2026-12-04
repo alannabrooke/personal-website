@@ -14,7 +14,7 @@ const modes = ["Portrait", "Depth", "Scatter"] as const;
 const tones = ["Photo", "Ink", "Duotone"] as const;
 const defaults: Settings = { mode: "Portrait", tone: "Photo", density: 100, size: 1.2, force: 0.6 };
 // Head and shoulders of the 2:3 studio portrait.
-const portrait = { src: "/portraits/smile-800.webp", crop: [0.08, 0.275, 0.74, 0.53] as Crop, label: "Portrait of Alanna, smiling, drawn with thousands of particles" };
+const portrait = { src: "/portraits/smile-800-v2.webp", crop: [0.08, 0.275, 0.74, 0.53] as Crop, label: "Portrait of Alanna, smiling, drawn with thousands of particles" };
 const whole: Crop = [0, 0, 1, 1];
 const moves: Record<string, readonly [number, number] | undefined> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 

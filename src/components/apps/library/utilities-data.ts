@@ -480,7 +480,7 @@ export function nightStrips(ms: number) {
 /* --- Settings -------------------------------------------------------------- */
 
 export const WALLPAPERS = [
-  { id: "portrait", name: "Alanna Portrait", src: "/portraits/smile-800.webp" },
+  { id: "portrait", name: "Alanna Portrait", src: "/portraits/smile-800-v2.webp" },
   { id: "coast", name: "Coastal Dusk", src: "/wallpapers/coastal-dusk.webp" },
 ] as const;
 

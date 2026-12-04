@@ -103,7 +103,7 @@ async function runSwitch(to: Os, origin: { x: number; y: number }, apply: () => 
   }
   if (to === "mac") {
     const img = new Image();
-    img.src = "/portraits/smile-1333.webp";
+    img.src = "/portraits/smile-1333-v2.webp";
     await Promise.race([img.decode().catch(() => {}), new Promise<void>((r) => setTimeout(r, 80))]);
   }
   root.classList.add("os-switching");

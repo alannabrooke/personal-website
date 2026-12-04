@@ -5,8 +5,20 @@
  */
 export const PORTRAIT_SIZES = "(max-width: 767px) 120vw, 92vh";
 
-export const portraitSources = (name: "smile" | "glance" | "calm", type: "avif" | "webp") =>
-  `/portraits/${name}-800.${type} 800w, /portraits/${name}-1333.${type} 1333w`;
+type PortraitName = "smile" | "glance" | "calm";
+
+/**
+ * Browsers keep files in public/ for a week by name, so a frame whose files are replaced
+ * gets a new suffix here and on its four files. Other files spell the path out: search for
+ * the old name when changing one.
+ */
+const PORTRAIT_VERSION: Record<PortraitName, string> = { smile: "-v2", glance: "", calm: "" };
+
+export const portraitFile = (name: PortraitName, size: 800 | 1333, type: "avif" | "webp") =>
+  `/portraits/${name}-${size}${PORTRAIT_VERSION[name]}.${type}`;
+
+export const portraitSources = (name: PortraitName, type: "avif" | "webp") =>
+  `${portraitFile(name, 800, type)} 800w, ${portraitFile(name, 1333, type)} 1333w`;
 
 /**
  * Time Machine: the childhood photo seen through a round lens that follows the pointer.

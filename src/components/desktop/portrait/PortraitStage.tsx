@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import { useMediaQuery, useMounted } from "../hooks";
-import { PORTRAIT_SIZES, THROWBACK, portraitSources } from "./config";
+import { PORTRAIT_SIZES, THROWBACK, portraitFile, portraitSources } from "./config";
 
 function Frame({ name, className, priority }: { name: "smile"; className?: string; priority?: boolean }) {
   return (
@@ -10,7 +10,7 @@ function Frame({ name, className, priority }: { name: "smile"; className?: strin
       <source type="image/avif" srcSet={portraitSources(name, "avif")} sizes={PORTRAIT_SIZES} />
       <source type="image/webp" srcSet={portraitSources(name, "webp")} sizes={PORTRAIT_SIZES} />
       <img
-        src={`/portraits/${name}-1333.webp`}
+        src={portraitFile(name, 1333, "webp")}
         alt=""
         draggable={false}
         decoding={priority ? "sync" : "async"}
@@ -147,8 +147,8 @@ export const PortraitStage = memo(function PortraitStage({ surface, soft, timeMa
       {/* A small copy, blurred once and cross-faded in, is far cheaper than animating a blur. */}
       {mounted && softLoaded && (
         <picture>
-          <source type="image/avif" srcSet="/portraits/smile-800.avif" />
-          <img src="/portraits/smile-800.webp" alt="" draggable={false} decoding="async" className="portrait-soft" />
+          <source type="image/avif" srcSet={portraitFile("smile", 800, "avif")} />
+          <img src={portraitFile("smile", 800, "webp")} alt="" draggable={false} decoding="async" className="portrait-soft" />
         </picture>
       )}
       {/* The photo is only downloaded once Time Machine is switched on. Sizes are in cqw: 1cqw is 1% of the stage's width. */}
