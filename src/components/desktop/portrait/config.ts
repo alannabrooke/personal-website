@@ -20,8 +20,8 @@ export const portraitSources = (name: "smile" | "glance" | "calm", type: "avif" 
  * crisper on a dense screen than letting the browser stretch the small one.
  */
 export const THROWBACK = {
-  src: "/photos/baby-alanna-1520.webp",
-  avif: "/photos/baby-alanna-1520.avif",
+  src: "/photos/baby-alanna-1520-v2.webp",
+  avif: "/photos/baby-alanna-1520-v2.avif",
   box: { x: -0.212, y: 0.09, w: 1.25, h: 1.0526 },
   /** Lens radius as a fraction of the stage width. */
   radius: 0.22,

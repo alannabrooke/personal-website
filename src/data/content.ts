@@ -45,7 +45,7 @@ export const desktopPhotos = [
   {
     id: "baby-alanna",
     title: "Baby Alanna",
-    src: "/photos/baby-alanna.webp",
+    src: "/photos/baby-alanna-v2.webp",
     alt: "Alanna as a baby wearing a straw hat",
   },
   portraitPhoto,
